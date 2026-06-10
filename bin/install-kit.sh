@@ -12,6 +12,11 @@ cp "$TPL"/hooks/*.sh "$TARGET/.claude/hooks/"
 chmod +x "$TARGET/.claude/hooks/"*.sh
 touch "$TARGET/.claude/state/QUESTIONS.md"
 
+# Machine-local files must never be committed in the managed project.
+for ig in ".claude/settings.local.json" ".claude/state/"; do
+  grep -qxF "$ig" "$TARGET/.gitignore" 2>/dev/null || echo "$ig" >> "$TARGET/.gitignore"
+done
+
 if [ -f "$TARGET/.claude/settings.json" ]; then
   if command -v jq >/dev/null; then
     # Merge: existing settings win on conflicts other than hooks; hook entries are

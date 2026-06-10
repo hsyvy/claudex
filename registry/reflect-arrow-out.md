@@ -1,0 +1,32 @@
+---
+remote: git@github.com:hsyvy/reflect-arrow-out.git
+default_path: ~/Projects/reflect-arrow-out
+permission_mode: bypassPermissions
+---
+# reflect-arrow-out
+
+## Purpose
+Mobile-portrait Unity puzzle game ("arrow-out" genre): tap an arrow and if its path is clear it slides off the board; clear all arrows to win. The repo pairs the Unity project with HTML mockups that prototype every mechanic before porting to C#. Current focus: wordless first-run onboarding (merged) and mirror-themed levels (in progress).
+
+## Structure
+- Unity 6.4 + URP 2D, C#, Input System, UI Toolkit HUD; manual iOS builds via Unity Hub/Xcode.
+- `ReflectArrowOut/` — the Unity project (only buildable target; not a monorepo).
+- `ReflectArrowOut/Assets/ReflectArrowOut/` — first-party code: `Scripts/Runtime`, `Scripts/Editor`, `Data/` (level assets), `Art/`, `UI/`.
+- `mockups/` — HTML design proofs (`interactive.html` is a playable prototype).
+- `docs/onboarding/` — first-play design spec + brainstorm log.
+- `refs/unity6-2d-mobile.md` — Unity/URP/Input System reference.
+
+## Agents
+none yet
+
+## Skills
+none yet
+
+## Memory links
+none
+
+## Routing notes
+- 2026-06-10 Working tree had significant uncommitted WIP (mirror-level campaign, ~30 untracked .asset files) — check the user isn't mid-Unity-session before dispatching work that touches Assets/.
+- 2026-06-10 No test runner found; builds are manual Unity/Xcode. Verification = git log + CHANGELOG.agent.md + asking the user to play-test; .asset/scene diffs are hard to review textually.
+- 2026-06-10 README status checklist (scene wiring, audio+haptics, undo) is a reliable backlog source.
+- 2026-06-10 A twin clone `~/Projects/reflect-arrow-out-bk` shares the same remote; doctor.sh prefers the dossier's `default_path`, so the canonical `~/Projects/reflect-arrow-out` wins (it warns about the duplicate). Never dispatch to the -bk copy.

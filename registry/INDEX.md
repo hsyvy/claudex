@@ -2,5 +2,4 @@
 
 | project | remote | purpose | status | dossier |
 |---|---|---|---|---|
-
-*No projects onboarded yet. Use `/onboard <name>` to register one.*
+| reflect-arrow-out | gh:hsyvy/reflect-arrow-out | Unity mobile puzzle game (arrow-out genre) | active | registry/reflect-arrow-out.md |

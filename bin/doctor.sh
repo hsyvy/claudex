@@ -28,12 +28,22 @@ for dossier in "$ROOT"/registry/*.md; do
   [ "$base" = "INDEX.md" ] && continue
   name="${base%.md}"
   remote="$(grep -E '^remote:' "$dossier" | head -1 | sed 's/^remote:[[:space:]]*//')"
-  path="$(awk -F'\t' -v r="$remote" '$1==r{print $2; exit}' "$TMP_SCAN")"
-  if [ -z "$path" ]; then
-    # fall back to default_path from the dossier
-    path="$(grep -E '^default_path:' "$dossier" | head -1 | sed 's/^default_path:[[:space:]]*//' | sed "s|^~|$HOME|")"
-    [ -d "$path" ] || path=""
+  dp="$(grep -E '^default_path:' "$dossier" | head -1 | sed 's/^default_path:[[:space:]]*//' | sed "s|^~|$HOME|")"
+
+  # Prefer the dossier's default_path when it exists and its remote matches —
+  # a twin clone of the same remote (e.g. a -bk backup) must not win over it.
+  path=""
+  if [ -n "$dp" ] && [ -d "$dp" ]; then
+    dpr="$(git -C "$dp" remote get-url origin 2>/dev/null || echo no-remote)"
+    [ "$dpr" = "$remote" ] && path="$dp"
   fi
+  # Otherwise resolve by remote from the scan (discovery on a new machine)
+  [ -z "$path" ] && path="$(awk -F'\t' -v r="$remote" '$1==r{print $2; exit}' "$TMP_SCAN")"
+  # Last resort: default_path even if its remote could not be verified
+  if [ -z "$path" ] && [ -n "$dp" ] && [ -d "$dp" ]; then path="$dp"; fi
+
+  dups="$(awk -F'\t' -v r="$remote" '$1==r' "$TMP_SCAN" | wc -l | tr -d ' ')"
+  [ "${dups:-0}" -gt 1 ] && echo "warn: $name — $dups local clones share remote $remote; using $path"
   if [ -n "$path" ]; then
     echo "ok: $name -> $path"
     printf '%s\t%s\n' "$name" "$path" >> "$TMP_MAP"

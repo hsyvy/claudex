@@ -81,6 +81,16 @@ else
   event dispatch_started ",\"agent\":\"${AGENT:-default}\",\"permission_mode\":\"$PERM_MODE\""
   set_status dispatched "dispatched (agent=${AGENT:-default}, mode=$PERM_MODE)"
 fi
+# Strip session-scoped auth/env injected when dispatch runs from inside a
+# Claude Code session — the child must authenticate as the plain CLI, not
+# inherit this session's API routing (causes 401s).
+SCRUB=(ANTHROPIC_BASE_URL ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN CLAUDECODE
+       CLAUDE_CODE_ENTRYPOINT CLAUDE_CODE_SESSION_ID CLAUDE_AGENT_SDK_VERSION
+       CLAUDE_CODE_SDK_HAS_OAUTH_REFRESH CLAUDE_CODE_SDK_HAS_HOST_AUTH_REFRESH
+       CLAUDE_CODE_EXECPATH CLAUDE_EFFORT AI_AGENT BAGGAGE)
+ENVARGS=()
+for v in "${SCRUB[@]}"; do ENVARGS+=(-u "$v"); done
+RUNNER=(env "${ENVARGS[@]}" "${RUNNER[@]}")
 # Use gtimeout when available.
 if command -v gtimeout >/dev/null; then RUNNER=(gtimeout "$TIMEOUT" "${RUNNER[@]}"); fi
 

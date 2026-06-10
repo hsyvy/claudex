@@ -2,7 +2,7 @@
 
 | id | project | status | title |
 |---|---|---|---|
-| T-0001 | reflect-arrow-out | open | Land the 30-level campaign + fix stale docs |
+| T-0001 | reflect-arrow-out | blocked-needs-input | Land the 30-level campaign + fix stale docs |
 | T-0002 | reflect-arrow-out | open | Solvability validator, certify all 40 levels |
 | T-0003 | reflect-arrow-out | open | Implement undo + lose/retry flow |
 | T-0004 | reflect-arrow-out | open | Release polish pass (settings, debug strips, purge) |

@@ -1,0 +1,116 @@
+#!/bin/bash
+# dispatch.sh <project> <task-id> [agent]
+# dispatch.sh <project> <task-id> --resume <session-id> "<message>"
+# The only way work is delegated — or resumed for corrections and answers to
+# QUESTIONS.md. Writes ledger events itself (before and after) so the child
+# session cannot fail to be recorded. One in-flight dispatch per project.
+set -uo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+USAGE='usage: dispatch.sh <project> <task-id> [agent]  |  dispatch.sh <project> <task-id> --resume <session-id> "<message>"'
+PROJECT="${1:?$USAGE}"
+TASK="${2:?$USAGE}"
+AGENT=""; RESUME_SESSION=""; RESUME_MSG=""
+if [ "${3:-}" = "--resume" ]; then
+  RESUME_SESSION="${4:?$USAGE}"
+  RESUME_MSG="${5:?$USAGE}"
+else
+  AGENT="${3:-}"
+fi
+# These get interpolated into events.jsonl — keep them JSON-safe.
+PROJECT="${PROJECT//[\"\\]/}"; TASK="${TASK//[\"\\]/}"; AGENT="${AGENT//[\"\\]/}"
+
+TASK_FILE="$ROOT/ledger/tasks/$TASK.md"
+DOSSIER="$ROOT/registry/$PROJECT.md"
+EVENTS="$ROOT/ledger/events.jsonl"
+TIMEOUT="$(grep -E '^dispatch_timeout_secs:' "$ROOT/policies.md" | awk '{print $2}' || echo 3600)"
+TIMEOUT="${TIMEOUT:-3600}"
+
+die() { echo "dispatch.sh: $1" >&2; "$ROOT/bin/notify.sh" "$TASK failed to dispatch" "$1"; exit 1; }
+ts() { date -u +%Y-%m-%dT%H:%M:%SZ; }
+event() {
+  "$ROOT/bin/append.sh" "$EVENTS" "{\"ts\":\"$(ts)\",\"event\":\"$1\",\"task\":\"$TASK\",\"project\":\"$PROJECT\"$2}" \
+    || echo "dispatch.sh: WARNING — failed to append '$1' event to ledger" >&2
+}
+set_status() {
+  /usr/bin/sed -i '' "s/^status: .*/status: $1/" "$TASK_FILE"
+  printf -- '- %s %s\n' "$(ts)" "$2" >> "$TASK_FILE"
+}
+
+[ -f "$TASK_FILE" ] || die "no task file $TASK_FILE"
+[ -f "$DOSSIER" ] || die "no dossier for project '$PROJECT' — /onboard it first"
+command -v jq >/dev/null || die "jq is required"
+
+# Resolve local path from paths.local.json (project name -> path)
+PROJ_PATH="$(jq -r --arg p "$PROJECT" '.[$p] // empty' "$ROOT/paths.local.json" 2>/dev/null)"
+[ -n "$PROJ_PATH" ] && [ -d "$PROJ_PATH" ] || die "project '$PROJECT' is ABSENT on this machine (run bin/doctor.sh)"
+
+# Per-project permission mode from dossier frontmatter (user decision: supports bypassPermissions)
+PERM_MODE="$(grep -E '^permission_mode:' "$DOSSIER" | head -1 | awk '{print $2}')"
+PERM_MODE="${PERM_MODE:-acceptEdits}"
+
+if [ -z "$RESUME_SESSION" ]; then
+  # Directive = section between '## Directive' and the next '## '
+  DIRECTIVE="$(awk '/^## Directive/{f=1;next} /^## /{f=0} f' "$TASK_FILE")"
+  [ -n "$DIRECTIVE" ] || die "task $TASK has an empty '## Directive' section"
+fi
+
+# One in-flight dispatch per project (mkdir lock; reclaim if the holder died)
+LOCKDIR="$ROOT/.locks/dispatch-$PROJECT.lock"
+mkdir -p "$ROOT/.locks"
+if ! mkdir "$LOCKDIR" 2>/dev/null; then
+  HOLDER="$(cat "$LOCKDIR/pid" 2>/dev/null || true)"
+  if [ -n "$HOLDER" ] && kill -0 "$HOLDER" 2>/dev/null; then
+    die "a dispatch to '$PROJECT' is already in flight (pid $HOLDER)"
+  fi
+  rm -rf "$LOCKDIR"
+  mkdir "$LOCKDIR" 2>/dev/null || die "a dispatch to '$PROJECT' is already in flight"
+fi
+echo $$ > "$LOCKDIR/pid"
+trap 'rm -rf "$LOCKDIR" 2>/dev/null' EXIT
+
+QUESTIONS="$PROJ_PATH/.claude/state/QUESTIONS.md"
+Q_BEFORE=$(wc -l < "$QUESTIONS" 2>/dev/null || echo 0)
+
+if [ -n "$RESUME_SESSION" ]; then
+  RUNNER=(claude -p "$RESUME_MSG" --resume "$RESUME_SESSION" --permission-mode "$PERM_MODE" --output-format json)
+  event dispatch_resumed ",\"session\":\"$RESUME_SESSION\",\"permission_mode\":\"$PERM_MODE\""
+  set_status dispatched "resumed session $RESUME_SESSION (mode=$PERM_MODE)"
+else
+  RUNNER=(claude -p "$DIRECTIVE" --permission-mode "$PERM_MODE" --output-format json)
+  [ -n "$AGENT" ] && RUNNER+=(--agent "$AGENT")
+  event dispatch_started ",\"agent\":\"${AGENT:-default}\",\"permission_mode\":\"$PERM_MODE\""
+  set_status dispatched "dispatched (agent=${AGENT:-default}, mode=$PERM_MODE)"
+fi
+# Use gtimeout when available.
+if command -v gtimeout >/dev/null; then RUNNER=(gtimeout "$TIMEOUT" "${RUNNER[@]}"); fi
+
+OUT="$(cd "$PROJ_PATH" && "${RUNNER[@]}" 2>>"$ROOT/.locks/dispatch-$PROJECT.stderr")"
+RC=$?
+
+SESSION_ID="$(echo "$OUT" | jq -r '.session_id // empty' 2>/dev/null)"
+COST="$(echo "$OUT" | jq -r '.total_cost_usd // empty' 2>/dev/null)"
+case "$COST" in (''|*[!0-9.]*) COST="" ;; esac   # only a plain number may enter the JSON event
+IS_ERROR="$(echo "$OUT" | jq -r '.is_error // false' 2>/dev/null)"
+[ -n "$SESSION_ID" ] && /usr/bin/sed -i '' "s/^session: .*/session: $SESSION_ID/" "$TASK_FILE"
+
+Q_AFTER=$(wc -l < "$QUESTIONS" 2>/dev/null || echo 0)
+
+if [ "$RC" -eq 124 ]; then
+  set_status stalled "timed out after ${TIMEOUT}s"
+  event dispatch_finished ",\"outcome\":\"stalled\""
+  "$ROOT/bin/notify.sh" "$TASK stalled" "$PROJECT dispatch timed out"
+elif [ "$Q_AFTER" -gt "$Q_BEFORE" ]; then
+  set_status blocked-needs-input "session asked a question (see $QUESTIONS)"
+  event dispatch_finished ",\"outcome\":\"blocked-needs-input\",\"session\":\"$SESSION_ID\""
+  "$ROOT/bin/notify.sh" "$TASK needs input" "$PROJECT has a question in QUESTIONS.md"
+elif [ "$RC" -ne 0 ] || [ "$IS_ERROR" = "true" ]; then
+  set_status failed "run failed (rc=$RC)"
+  event dispatch_finished ",\"outcome\":\"failed\",\"session\":\"$SESSION_ID\""
+  "$ROOT/bin/notify.sh" "$TASK failed" "$PROJECT dispatch failed (rc=$RC)"
+else
+  set_status review "session claims done — verify against git log + CHANGELOG.agent.md${COST:+ (cost \$$COST)}"
+  event dispatch_finished ",\"outcome\":\"review\",\"session\":\"$SESSION_ID\"${COST:+,\"cost_usd\":$COST}"
+  "$ROOT/bin/notify.sh" "$TASK ready for review" "$PROJECT finished — verify before marking done"
+fi
+
+echo "$OUT" | jq -r '.result // empty' 2>/dev/null || echo "$OUT"

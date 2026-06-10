@@ -1,0 +1,10 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "compact",
+        "hooks": [{ "type": "command", "command": "cat \"$CLAUDE_PROJECT_DIR\"/ledger/INDEX.md \"$CLAUDE_PROJECT_DIR\"/registry/INDEX.md" }]
+      }
+    ]
+  }
+}

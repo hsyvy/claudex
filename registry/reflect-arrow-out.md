@@ -26,6 +26,7 @@ none yet
 none
 
 ## Routing notes
+- 2026-06-10 Publish push (T-0001..T-0008): full v1 scope; implement undo+hearts; FREE, no monetization; display name "Reflect: Arrow Out"; level gating stays off. Readiness verdict: gameplay near-done, blockers are packaging (campaign uncommitted, icon, screenshots, privacy policy, metadata) + unproven solvability of levels 11-30.
 - 2026-06-10 Working tree had significant uncommitted WIP (mirror-level campaign, ~30 untracked .asset files) — check the user isn't mid-Unity-session before dispatching work that touches Assets/.
 - 2026-06-10 No test runner found; builds are manual Unity/Xcode. Verification = git log + CHANGELOG.agent.md + asking the user to play-test; .asset/scene diffs are hard to review textually.
 - 2026-06-10 README status checklist (scene wiring, audio+haptics, undo) is a reliable backlog source.

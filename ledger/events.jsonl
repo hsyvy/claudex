@@ -1,0 +1,2 @@
+{"ts":"2026-06-10T17:56:48Z","event":"dispatch_started","task":"T-0001","project":"reflect-arrow-out","agent":"default","permission_mode":"bypassPermissions"}
+{"ts":"2026-06-10T17:56:51Z","event":"dispatch_finished","task":"T-0001","project":"reflect-arrow-out","outcome":"failed","session":"755b3609-08da-4cd1-b0bd-4ec549e3ac5f"}

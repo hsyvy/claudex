@@ -8,3 +8,4 @@
 {"ts":"2026-06-11T02:52:54Z","event":"dispatch_finished","task":"T-0003","project":"reflect-arrow-out","outcome":"review","session":"e859780b-d5de-4f01-a699-4804e982f215","cost_usd":5.171077749999998}
 {"ts":"2026-06-11T03:02:03Z","event":"dispatch_resumed","task":"T-0003","project":"reflect-arrow-out","session":"e859780b-d5de-4f01-a699-4804e982f215","permission_mode":"bypassPermissions"}
 {"ts":"2026-06-11T03:07:00Z","event":"dispatch_finished","task":"T-0003","project":"reflect-arrow-out","outcome":"review","session":"e859780b-d5de-4f01-a699-4804e982f215","cost_usd":3.6874910000000005}
+{"ts":"2026-06-11T03:21:31Z","event":"dispatch_resumed","task":"T-0003","project":"reflect-arrow-out","session":"e859780b-d5de-4f01-a699-4804e982f215","permission_mode":"bypassPermissions"}

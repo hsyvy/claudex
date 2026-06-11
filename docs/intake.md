@@ -33,8 +33,8 @@ Shortcuts.app → New Shortcut, name it **Send to claudex**:
 
 With `intake_mode: auto`, each new item spawns a dedicated claudex session (`/user-task`) that owns it end-to-end:
 
-- **`spawn_target: terminal`** (robust default) — `bin/spawn-session.sh` writes a `.command` and opens it with Terminal via LaunchServices. Zero-touch, starts immediately, works from any Space and from launchd. No extra permissions.
-- **`spawn_target: desktop`** — the session opens in the Claude app (`claude://code/new`, rooted in claudex), then `bin/desktop-finish.sh` auto-starts it with no tap: via cua-driver it clears the per-spawn "Trust this workspace?" gate and submits the composer in the background (no focus steal), then verifies the spawned session actually claimed its item. Caveat: macOS only lets accessibility tools drive a window on the **current Space**, so tap-free works when the Claude app is on the Space you're viewing; if it's parked on another Space the composer stays staged and you get a "tap Trust + Enter" notification — never worse than a manual start. Needs cua-driver with Accessibility + Screen Recording granted.
+- **`spawn_target: desktop`** — `bin/spawn-session.sh` fires `claude://code/new` so the session opens in the Claude app with the `/user-task` prompt prefilled, rooted in claudex. You tap once to start it. The deep-link confirmation is the app's anti-injection gate (it fires on every `claude://` regardless of stored trust — distinct from the trust you grant when opening a folder manually), and the composer isn't exposed to automation, so one tap is the floor — but the session lives in the app and the flow is dead simple and reliable.
+- **`spawn_target: terminal`** — `bin/spawn-session.sh` writes a `.command` and opens it with Terminal via LaunchServices. Zero-touch, starts immediately, works from any Space and from launchd. No extra permissions. Use this if you want fully hands-off spawning.
 
 With `intake_mode: suggest`, you just get a notification and triage via `/inbox`.
 

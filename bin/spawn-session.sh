@@ -7,13 +7,14 @@
 # spawn (atomic with the spawn, so the session reads the right status).
 #
 # spawn_target (policies.md, or CLAUDEX_SPAWN_TARGET):
+#   desktop  — claude://code/new opens the session in the Claude app with the
+#     /user-task prompt prefilled, rooted in claudex. You tap once to start it
+#     (the app's deep-link confirmation is anti-injection and can't be scripted
+#     away; the composer isn't exposed to automation either). Simple, reliable,
+#     in-app. No cua-driver.
 #   terminal — generated .command opened with `open -a Terminal` (LaunchServices,
 #     no AppleEvents/TCC; works from launchd where osascript `do script` fails
-#     with -1712/-1743). Fully automatic.
-#   desktop  — claude://code/new stages the session in the Claude app, then
-#     bin/desktop-finish.sh drives the trust gate + Return via cua-driver so it
-#     auto-starts with no tap. Falls back to "staged, tap to run" if the UI
-#     can't be driven (different Space, cua-driver missing, etc.).
+#     with -1712/-1743). Fully automatic, zero-tap, any Space.
 # CLAUDEX_SPAWN_CMD overrides the binary for tests (default: claude).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -30,19 +31,11 @@ if [ "$TARGET" = "desktop" ]; then
   command -v jq >/dev/null || { echo "spawn-session.sh: jq required for desktop target" >&2; exit 1; }
   Q="$(jq -rn --arg s "/user-task $BASE" '$s|@uri')"
   F="$(jq -rn --arg s "$ROOT" '$s|@uri')"
-  open "claude://code/new?q=$Q&folder=$F" || {   # stages composer behind the trust gate
+  open "claude://code/new?q=$Q&folder=$F" || {   # opens the session in the Claude app, prompt prefilled
     echo "spawn-session.sh: claude:// scheme not registered (is the Claude app installed?)" >&2
     exit 1; }
   mark_spawned
-  # desktop-finish.sh drives the trust gate + Return via cua-driver. Branch on
-  # its exit code so the notification never lies: only exit 3 means a manual tap
-  # is still needed; exit 2 means it was already submitted (don't re-enter).
-  rc=0; "$ROOT/bin/desktop-finish.sh" "$BASE" || rc=$?
-  case "$rc" in
-    0) echo "spawned (desktop, auto-started): $BASE" ;;
-    2) echo "submitted to Claude app, verifying — do NOT tap Enter: $BASE" ;;
-    *) echo "staged in Claude app — tap Trust + Enter to start: $BASE" ;;
-  esac
+  echo "opened in Claude app — tap to start: $BASE"
   exit 0
 fi
 

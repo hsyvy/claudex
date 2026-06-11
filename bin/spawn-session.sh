@@ -30,13 +30,19 @@ if [ "$TARGET" = "desktop" ]; then
   command -v jq >/dev/null || { echo "spawn-session.sh: jq required for desktop target" >&2; exit 1; }
   Q="$(jq -rn --arg s "/user-task $BASE" '$s|@uri')"
   F="$(jq -rn --arg s "$ROOT" '$s|@uri')"
-  open "claude://code/new?q=$Q&folder=$F"   # stages composer behind the trust gate
+  open "claude://code/new?q=$Q&folder=$F" || {   # stages composer behind the trust gate
+    echo "spawn-session.sh: claude:// scheme not registered (is the Claude app installed?)" >&2
+    exit 1; }
   mark_spawned
-  if "$ROOT/bin/desktop-finish.sh" "$BASE"; then
-    echo "spawned (desktop, auto-started): $BASE"
-  else
-    echo "staged in Claude app — tap Trust + Enter to start: $BASE"
-  fi
+  # desktop-finish.sh drives the trust gate + Return via cua-driver. Branch on
+  # its exit code so the notification never lies: only exit 3 means a manual tap
+  # is still needed; exit 2 means it was already submitted (don't re-enter).
+  rc=0; "$ROOT/bin/desktop-finish.sh" "$BASE" || rc=$?
+  case "$rc" in
+    0) echo "spawned (desktop, auto-started): $BASE" ;;
+    2) echo "submitted to Claude app, verifying — do NOT tap Enter: $BASE" ;;
+    *) echo "staged in Claude app — tap Trust + Enter to start: $BASE" ;;
+  esac
   exit 0
 fi
 

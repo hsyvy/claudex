@@ -8,7 +8,7 @@ scheduling: local        # local Desktop scheduled tasks only; no cloud routines
 dispatch_timeout_secs: 3600
 max_retries_per_task: 2
 capture_interval_mins: 1
-intake_mode: suggest     # suggest = capture adds inbox items + notifies | auto = capture spawns one claudex user-task session per item
+intake_mode: auto        # suggest = capture adds inbox items + notifies | auto = capture spawns one claudex user-task session per item
 ```
 
 ## Mode semantics

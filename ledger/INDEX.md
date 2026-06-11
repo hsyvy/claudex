@@ -2,7 +2,6 @@
 
 | id | project | status | title |
 |---|---|---|---|
-| T-0002 | reflect-arrow-out | open | Solvability validator, certify all 40 levels |
 | T-0003 | reflect-arrow-out | open | Implement undo + lose/retry flow |
 | T-0004 | reflect-arrow-out | open | Release polish pass (settings, debug strips, purge) |
 | T-0005 | reflect-arrow-out | open | Audio + sound toggle |

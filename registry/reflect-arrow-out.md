@@ -26,6 +26,7 @@ none yet
 none
 
 ## Routing notes
+- 2026-06-11 T-0002 done: solvability validator landed (d7959ec); all 39 levels certified winnable. Solver mirrors TryMarchExit with a drift warning — future march-rule changes must update LevelSolverCore.cs.
 - 2026-06-11 T-0001 done: 30-level campaign landed (2b4592d); CHANGELOG.agent.md now active in repo (untracked until T-0004 commits it).
 - 2026-06-10 Publish push (T-0001..T-0008): full v1 scope; implement undo+hearts; FREE, no monetization; display name "Reflect: Arrow Out"; level gating stays off. Readiness verdict: gameplay near-done, blockers are packaging (campaign uncommitted, icon, screenshots, privacy policy, metadata) + unproven solvability of levels 11-30.
 - 2026-06-10 Working tree had significant uncommitted WIP (mirror-level campaign, ~30 untracked .asset files) — check the user isn't mid-Unity-session before dispatching work that touches Assets/.

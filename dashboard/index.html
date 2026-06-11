@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>claudex</title>
+<style>
+  :root {
+    --bg: #0e1014; --panel: #161a21; --line: #242a35;
+    --text: #d6dae2; --dim: #7d8694; --accent: #6aa1ff;
+    --green: #4cc38a; --amber: #e5b454; --red: #e5685c; --violet: #a78bfa;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--bg); color: var(--text); font: 14px/1.5 ui-monospace, "SF Mono", Menlo, monospace; padding: 28px clamp(16px, 4vw, 48px); }
+  header { display: flex; align-items: baseline; gap: 14px; margin-bottom: 26px; flex-wrap: wrap; }
+  h1 { font-size: 18px; letter-spacing: .04em; }
+  h1 span { color: var(--accent); }
+  #meta { color: var(--dim); font-size: 12px; }
+  #live { color: var(--green); font-size: 12px; }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--dim); margin: 26px 0 10px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 8px 12px; border-top: 1px solid var(--line); vertical-align: top; }
+  thead th { border-top: none; color: var(--dim); font-weight: normal; font-size: 12px; }
+  tbody tr:hover { background: #1b2029; }
+  .chip { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; white-space: nowrap; border: 1px solid transparent; }
+  .s-dispatched { color: var(--accent); border-color: var(--accent); }
+  .s-review { color: var(--violet); border-color: var(--violet); }
+  .s-blocked-needs-input { color: var(--amber); border-color: var(--amber); }
+  .s-stalled, .s-failed { color: var(--red); border-color: var(--red); }
+  .s-open { color: var(--dim); border-color: var(--line); }
+  .s-done { color: var(--green); border-color: var(--green); }
+  .pulse { animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .45; } }
+  .dim { color: var(--dim); }
+  .small { font-size: 12px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+  .card { padding: 14px 16px; }
+  .card .name { font-weight: bold; }
+  .card .tag { float: right; font-size: 11px; color: var(--dim); }
+  .card p { color: var(--dim); font-size: 12px; margin-top: 6px; }
+  #events div { padding: 6px 12px; border-top: 1px solid var(--line); font-size: 12px; }
+  #events div:first-child { border-top: none; }
+  .ev-t { color: var(--dim); margin-right: 8px; }
+  .ok { color: var(--green); } .warn { color: var(--amber); } .bad { color: var(--red); }
+  #empty { padding: 40px; text-align: center; color: var(--dim); }
+</style>
+</head>
+<body>
+<header>
+  <h1>claudex<span>/dashboard</span></h1>
+  <span id="live"></span>
+  <span id="meta"></span>
+</header>
+<div id="root"><div id="empty">loading…</div></div>
+<script>
+const STATUS_ORDER = ["dispatched","blocked-needs-input","stalled","failed","review","open","done"];
+const esc = s => (s ?? "").toString().replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const chip = s => `<span class="chip s-${esc(s)}${s==="dispatched" ? " pulse" : ""}">${esc(s)}</span>`;
+const when = ts => { const d = new Date(ts); return isNaN(d) ? esc(ts) : d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}); };
+
+function render(d) {
+  const inflight = d.inflight.filter(l => l.live);
+  document.getElementById("live").textContent = inflight.length ? `● ${inflight.map(l => l.project).join(", ")} in flight` : "● idle";
+  document.getElementById("live").style.color = inflight.length ? "var(--accent)" : "var(--green)";
+  document.getElementById("meta").textContent = `generated ${when(d.generated)} · auto-refresh 3s`;
+
+  const active = d.tasks.filter(t => !t.archived).sort((a,b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status) || a.id.localeCompare(b.id));
+  const archived = d.tasks.filter(t => t.archived);
+
+  const projects = d.projects.map(p => `
+    <div class="card panel">
+      <span class="tag">${esc(p.permission_mode)}${p.model ? " · " + esc(p.model) : ""}</span>
+      <span class="name">${esc(p.name)}</span>
+      ${p.absent ? '<span class="chip s-failed">ABSENT</span>' : ""}
+      <p>${esc(p.purpose)}</p>
+      <p class="small">${esc(p.remote)}${p.path ? " → " + esc(p.path) : ""}</p>
+    </div>`).join("");
+
+  const rows = active.map(t => `
+    <tr>
+      <td class="dim">${esc(t.id)}</td>
+      <td>${chip(t.status)}</td>
+      <td>${esc(t.title)}<div class="dim small">${esc(t.lastLog)}</div></td>
+      <td class="dim small">${esc(t.project)}</td>
+    </tr>`).join("");
+
+  const events = d.events.slice(0, 30).map(e => {
+    const cls = e.outcome === "review" ? "ok" : ["failed","stalled"].includes(e.outcome) ? "bad" : e.outcome === "blocked-needs-input" ? "warn" : "";
+    const bits = [e.event, e.task, e.project, e.outcome, e.model, e.cost_usd != null ? "$" + e.cost_usd : null].filter(Boolean);
+    return `<div><span class="ev-t">${when(e.ts)}</span><span class="${cls}">${bits.map(esc).join(" · ")}</span></div>`;
+  }).join("");
+
+  document.getElementById("root").innerHTML = `
+    <h2>Projects (${d.projects.length})</h2>
+    <div class="cards">${projects || '<div class="panel card dim">no projects onboarded</div>'}</div>
+    <h2>Tasks (${active.length} active · ${archived.length} done)</h2>
+    <div class="panel"><table>
+      <thead><tr><th>id</th><th>status</th><th>task</th><th>project</th></tr></thead>
+      <tbody>${rows || '<tr><td colspan="4" class="dim">no active tasks</td></tr>'}</tbody>
+    </table></div>
+    <h2>Activity</h2>
+    <div class="panel" id="events">${events || '<div class="dim">no events yet</div>'}</div>`;
+}
+
+async function tick() {
+  try {
+    const r = await fetch("./data.json", { cache: "no-store" });
+    if (r.ok) render(await r.json());
+  } catch (e) {
+    document.getElementById("live").textContent = "● disconnected";
+    document.getElementById("live").style.color = "var(--red)";
+  }
+}
+tick();
+setInterval(tick, 3000);
+</script>
+</body>
+</html>

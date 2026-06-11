@@ -2,3 +2,6 @@
 {"ts":"2026-06-10T17:56:51Z","event":"dispatch_finished","task":"T-0001","project":"reflect-arrow-out","outcome":"failed","session":"755b3609-08da-4cd1-b0bd-4ec549e3ac5f"}
 {"ts":"2026-06-11T02:18:57Z","event":"dispatch_started","task":"T-0001","project":"reflect-arrow-out","agent":"default","permission_mode":"bypassPermissions"}
 {"ts":"2026-06-11T02:25:51Z","event":"dispatch_finished","task":"T-0001","project":"reflect-arrow-out","outcome":"review","session":"dadc4da3-bf27-4228-9d8c-c2bb943aa885","cost_usd":1.039153}
+{"ts":"2026-06-11T02:27:51Z","event":"dispatch_started","task":"T-0002","project":"reflect-arrow-out","agent":"default","permission_mode":"bypassPermissions"}
+{"ts":"2026-06-11T02:40:06Z","event":"dispatch_finished","task":"T-0002","project":"reflect-arrow-out","outcome":"review","session":"5ac145ab-0c85-4ce2-b847-5d7b4c0c8126","cost_usd":4.188524000000001}
+{"ts":"2026-06-11T02:40:59Z","event":"dispatch_started","task":"T-0003","project":"reflect-arrow-out","agent":"default","permission_mode":"bypassPermissions"}

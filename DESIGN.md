@@ -43,6 +43,7 @@ Engine/state discipline: `bin/`, `playbooks/`, `templates/`, skills = **engine**
 ├── inbox/                     # proposals from scheduled runs (their ONLY write target)
 ├── playbooks/                 # subagents.md, skills.md, hooks.md — each stamped `distilled: <date>`
 ├── templates/project/         # standard kit copied by /new-project (see §10)
+├── dashboard/                 # state visualizer: static page + generated data.json (gitignored)
 └── .claude/
     ├── settings.json          # additionalDirectories (generated), hooks below
     ├── agents/
@@ -65,6 +66,8 @@ Claudex `.claude/settings.json` hooks:
   }
 }
 ```
+
+**Dashboard:** `bin/dashboard.sh [port]` serves `dashboard/index.html` locally (default :7777) and regenerates `dashboard/data.json` every 2s via `bin/dashboard-data.sh`, a strictly read-only compile of registry + ledger + events + dispatch locks — projects, task board, activity feed, and a live in-flight indicator. It is engine code maintained by the CEO session, deliberately NOT a registry project: dispatching headless sessions into claudex itself would violate the single-writer rule.
 
 The `compact` hook re-injects the task index and project index after compaction, so open tasks survive long CEO sessions **[fix: compaction context loss]**. Context caps (`CLAUDE.md` < 120 lines, `registry/INDEX.md` 1 line/project, `ledger/INDEX.md` non-`done` tasks only) are stated in CLAUDE.md and checked during `/sweep`, with `/consolidate` (v0.5) as the remediation. The originally-designed `check-budgets.sh` enforcement hook was cut with the no-budgets decision; revisit if the caps rot in practice.
 

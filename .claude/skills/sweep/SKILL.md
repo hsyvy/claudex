@@ -14,7 +14,8 @@ description: Reconcile the global ledger and registry from project ground truth 
    - `open` → report it as queued (especially tasks for ABSENT projects).
 2. **Catch direct work** (sessions run inside projects, bypassing the harness): read each managed project's `.claude/state/sessions.jsonl` since the last `sweep_completed` event in `ledger/events.jsonl` (all sessions if none). For sessions you don't recognize, check what they committed (changelog/git) and update the project's dossier Routing notes if the project materially changed.
 3. **Roster check:** re-scan each managed project's `.claude/agents/` and `.claude/skills/`; diff against the dossier rosters; update and flag vague agent descriptions that would route badly.
-4. Regenerate `ledger/INDEX.md` (all non-`done` tasks; done tasks move their files to `ledger/archive/`; restore the "*No open tasks.*" placeholder if the table empties).
-5. **Context caps check:** flag for consolidation if `CLAUDE.md` > 120 lines, `registry/INDEX.md` has more than one line per project, or `ledger/INDEX.md` lists anything `done`.
-6. Record the sweep so the next one knows where to start: `bin/append.sh ledger/events.jsonl '{"ts":"<UTC now>","event":"sweep_completed"}'`.
-7. Report: a short table of what changed, what's blocked on the user, and anything that smells off.
+4. **Stale user tasks:** inbox items with `status: spawned` or `active` belong to spawned sessions — leave them alone if recent. If one has had no progress for >24h (no owner edits, no related ledger activity), its session likely died: set it back to `parked` with a note, notify the user, and report it.
+5. Regenerate `ledger/INDEX.md` via `bin/ledger-index.sh` (done tasks move their files to `ledger/archive/` first; never hand-edit the INDEX).
+6. **Context caps check:** flag for consolidation if `CLAUDE.md` > 120 lines, `registry/INDEX.md` has more than one line per project, or `ledger/INDEX.md` lists anything `done`.
+7. Record the sweep so the next one knows where to start: `bin/append.sh ledger/events.jsonl '{"ts":"<UTC now>","event":"sweep_completed"}'`.
+8. Report: a short table of what changed, what's blocked on the user, and anything that smells off.

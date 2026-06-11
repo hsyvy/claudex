@@ -5,7 +5,7 @@ description: Triage captured inbox items into routed tasks. Use when a session s
 
 # /inbox — triage captured items
 
-Interactive-only: triage writes shared state (rule 6) and resolves ambiguity with the user live (rule 2). Capture scripts only ever ADD files to `inbox/`; this flow is the only thing that edits or moves them.
+Interactive triage for `intake_mode: suggest`, recovery, and answer merging. In `intake_mode: auto`, new items normally never reach this flow — capture spawns a dedicated user-task session per item (`/user-task`), which owns it end-to-end. Skip items with `status: spawned` or `active`: a session owns them (only `/sweep` may reclaim stale ones).
 
 ## Steps
 
@@ -23,4 +23,4 @@ Interactive-only: triage writes shared state (rule 6) and resolves ambiguity wit
 
 - Never dispatch from ambiguity — park instead (rule 2).
 - Items are never deleted: `processed/` is the intake audit trail.
-- Statuses: `new → triaged | duplicate | dismissed | merged`, or `parked` (stays in `inbox/` until answered).
+- Statuses: `new → triaged | duplicate | dismissed | merged`, or `parked` (stays in `inbox/` until answered). Spawn lifecycle (auto mode, owned by user-task sessions): `new → spawned → active → done | dismissed | parked`.

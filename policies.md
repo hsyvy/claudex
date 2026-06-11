@@ -8,7 +8,7 @@ scheduling: local        # local Desktop scheduled tasks only; no cloud routines
 dispatch_timeout_secs: 3600
 max_retries_per_task: 2
 capture_interval_mins: 1
-intake_mode: suggest     # suggest = scheduled capture only adds inbox items + notifies; auto (v2) may dispatch unambiguous items for projects with auto_intake: true
+intake_mode: suggest     # suggest = capture adds inbox items + notifies | auto = capture spawns one claudex user-task session per item
 ```
 
 ## Mode semantics
@@ -19,12 +19,13 @@ intake_mode: suggest     # suggest = scheduled capture only adds inbox items + n
 
 ## Intake
 
-External tasks reach the harness through `inbox/`; every channel funnels through `bin/inbox.sh`, which only ever ADDS files (rule 6: scheduled runs never touch `ledger/` or `registry/`). Channel recipes: `docs/intake.md`.
+External directives reach the harness through `inbox/` as **user tasks**; every channel funnels through `bin/inbox.sh`, which only ever ADDS files (rule 6: scheduled runs never touch `ledger/` or `registry/`). Channel recipes: `docs/intake.md`.
 
-- Channels (v1): `clx` shell alias · Apple Shortcuts (share sheet / Siri on Mac) · Apple Reminders list "claudex" (iPhone via Siri + iCloud).
-- `bin/capture.sh` runs every `capture_interval_mins` via launchd (`bin/install-capture.sh`); it imports new items and sends one notification.
-- Triage is interactive-only in v1: `/inbox` in the CEO session converts items to tasks — clarify-before-dispatch happens there, with the user present.
-- **Proposals never auto-execute.** Self-generated ideas (board-meeting/reflection runs) require explicit human approval regardless of `intake_mode` or `mode`.
+- Channels: `clx` shell alias · Apple Shortcuts (share sheet / Siri on Mac) · Apple Reminders list "claudex" (iPhone via Siri + iCloud).
+- `bin/capture.sh` runs every `capture_interval_mins` via launchd (`bin/install-capture.sh`).
+- **`intake_mode: auto`** — capture spawns one interactive claudex session per new item (`bin/spawn-session.sh` → Terminal window → `/user-task <item>`). That session owns the user task end-to-end: clarifies with the user in its own window, creates/dispatches ledger tasks as needed (ids via `bin/task-new.sh`), verifies, closes the item out. Spawned sessions run `--permission-mode bypassPermissions`: they are trusted harness infrastructure — the same trust as any interactive claudex session; per-project trust for dispatched work still applies separately.
+- **`intake_mode: suggest`** — capture only notifies; `/inbox` triages interactively.
+- **Proposals never auto-execute.** Self-generated ideas (board-meeting/reflection runs) require explicit human approval regardless of `intake_mode` or `mode` — only *user-authored* items spawn sessions.
 
 ## Per-project permission modes
 

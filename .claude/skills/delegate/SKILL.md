@@ -7,11 +7,12 @@ description: Delegate a task to a managed project via headless dispatch. Use whe
 
 1. **Route.** Match the task to a project in `registry/INDEX.md`. Read its dossier (`registry/<project>.md`). If the project is unmanaged, offer `/onboard` first. If the work is engineering (code, architecture, build, tests), load the `cto` skill before creating task files — it governs decomposition, the officer fields below, and review gates.
 2. **Clarify BEFORE dispatch.** Headless sessions cannot ask questions. If the directive has any open question (scope, approach, acceptance criteria), resolve it with the user now. Never dispatch a guess.
-3. **Create the task file** `ledger/tasks/T-NNNN.md` (next sequential id; check `ledger/tasks/`):
+3. **Create the task file** with `bin/task-new.sh <project> "<short title>"` — NEVER hand-pick an id: multiple claudex sessions (spawned user-task sessions + this one) can create tasks concurrently, and the script allocates under a lock, writes the skeleton, and regenerates the INDEX. Then edit the file to fill the sections:
 
 ```markdown
 ---
 id: T-NNNN
+title: <short title — used in INDEX and dashboard>
 status: open
 project: <project>
 created: <YYYY-MM-DD>
@@ -63,6 +64,6 @@ bin/dispatch.sh <project> T-NNNN --resume <session> "<correction>"
 ```
 
    Record each correction sent under `## Follow-ups` (a 1-3 line summary, not the full prompt). Bump `retries:` each time (max `max_retries_per_task` per policies.md), then mark `failed` and tell the user.
-6. **Close out:** when marking `done`, fill `## Outcome` — what landed (commit hashes + one line each), how it was verified, anything cut or deferred, and total cost/tokens/model summed from the `usage:` lines in `## Log`. Then move the file to `ledger/archive/`, update `ledger/INDEX.md` (all non-`done` tasks; remove the "*No open tasks.*" placeholder when adding the first row, restore it when the table empties), add a routing note to the dossier if you learned something about routing, and notify the user of the outcome.
+6. **Close out:** when marking `done`, fill `## Outcome` — what landed (commit hashes + one line each), how it was verified, anything cut or deferred, and total cost/tokens/model summed from the `usage:` lines in `## Log`. Then move the file to `ledger/archive/`, regenerate the INDEX with `bin/ledger-index.sh` (never hand-edit it), add a routing note to the dossier if you learned something about routing, and notify the user of the outcome.
 
 If status is `blocked-needs-input`: read the project's `.claude/state/QUESTIONS.md`, get the answer from the user, then resume with it: `bin/dispatch.sh <project> T-NNNN --resume <session> "<answer>"`. The project session checks off its own question — never edit a managed project's files from this session.

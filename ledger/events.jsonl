@@ -20,3 +20,5 @@
 {"ts":"2026-06-11T05:59:04Z","event":"dispatch_started","task":"T-0007","project":"reflect-arrow-out","agent":"default","permission_mode":"bypassPermissions"}
 {"ts":"2026-06-11T06:03:26Z","event":"dispatch_finished","task":"T-0007","project":"reflect-arrow-out","outcome":"review","session":"d98494ed-6b5a-4387-a9b6-904319570261","cost_usd":1.100573}
 {"ts":"2026-06-11T06:03:26Z","event":"run_usage","task":"T-0007","project":"reflect-arrow-out","session":"d98494ed-6b5a-4387-a9b6-904319570261","model":"claude-haiku-4-5-20251001+claude-opus-4-8[1m]","tokens_in":958569,"tokens_out":15042,"cost_usd":1.100573}
+{"ts":"2026-06-11T12:06:28Z","event":"task_created","task":"T-0009","project":"test-rollback"}
+{"ts":"2026-06-11T12:06:28Z","event":"task_created","task":"T-0010","project":"test-rollback"}

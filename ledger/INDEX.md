@@ -2,7 +2,6 @@
 
 | id | project | status | title |
 |---|---|---|---|
-| T-0003 | reflect-arrow-out | open | Implement undo + lose/retry flow |
 | T-0004 | reflect-arrow-out | open | Release polish pass (settings, debug strips, purge) |
 | T-0005 | reflect-arrow-out | open | Audio + sound toggle |
 | T-0006 | reflect-arrow-out | open | App icon [NEEDS-HUMAN: art approval] |

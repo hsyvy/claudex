@@ -26,6 +26,7 @@ none yet
 none
 
 ## Routing notes
+- 2026-06-11 T-0003 done after 2 review-driven retries: undo + lose/retry landed (4 commits, $11.57). Lesson encoded: BoardInput reads raw devices with no UI-occlusion check — ANY future overlay/UI work in this project must gate board input explicitly (run-ended/load-frame pattern in BoardController).
 - 2026-06-11 T-0002 done: solvability validator landed (d7959ec); all 39 levels certified winnable. Solver mirrors TryMarchExit with a drift warning — future march-rule changes must update LevelSolverCore.cs.
 - 2026-06-11 T-0001 done: 30-level campaign landed (2b4592d); CHANGELOG.agent.md now active in repo (untracked until T-0004 commits it).
 - 2026-06-10 Publish push (T-0001..T-0008): full v1 scope; implement undo+hearts; FREE, no monetization; display name "Reflect: Arrow Out"; level gating stays off. Readiness verdict: gameplay near-done, blockers are packaging (campaign uncommitted, icon, screenshots, privacy policy, metadata) + unproven solvability of levels 11-30.

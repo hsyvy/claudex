@@ -9,7 +9,7 @@ dispatch_timeout_secs: 3600
 max_retries_per_task: 2
 capture_interval_mins: 1
 intake_mode: auto        # suggest = capture adds inbox items + notifies | auto = capture spawns one claudex user-task session per item
-spawn_target: desktop    # desktop = Claude app session via claude://code/new, auto-submitted by bin/desktop-finish.sh (tap-free when the app is on your current Space, else staged + notify) | terminal = zero-touch .command, any Space
+spawn_target: terminal    # desktop = Claude app session via claude://code/new, auto-submitted by bin/desktop-finish.sh (tap-free when the app is on your current Space, else staged + notify) | terminal = zero-touch .command, any Space
 ```
 
 ## Mode semantics

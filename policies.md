@@ -7,7 +7,7 @@ notify: osascript        # macOS notifications only (bin/notify.sh)
 scheduling: local        # local Desktop scheduled tasks only; no cloud routines
 dispatch_timeout_secs: 3600
 max_retries_per_task: 2
-capture_interval_mins: 15
+capture_interval_mins: 1
 intake_mode: suggest     # suggest = scheduled capture only adds inbox items + notifies; auto (v2) may dispatch unambiguous items for projects with auto_intake: true
 ```
 

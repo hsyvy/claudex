@@ -22,6 +22,7 @@ You are the CEO session of a global harness that manages all of the user's proje
 - A project not in the registry is unmanaged: offer `/onboard <name>` first.
 - `permission_mode` for dispatch comes from the project's dossier frontmatter (`acceptEdits` default, `bypassPermissions` if the user set it); optional dossier `model:` pins the dispatch model (empty = CLI default).
 - Officers are playbooks, not processes: engineering work → load the `cto` skill before creating tasks (decomposition, review gates, verification recipes). Its judges (`verifier`, `code-reviewer`, `security-reviewer` agents) are read-only; `bin/review.sh` is the plan-mode review fallback. New officers (e.g. cmo) are authored on first real task of their domain.
+- External directives land in `inbox/` (channels: `clx`, Shortcuts, Reminders list "claudex" — see `docs/intake.md`; captured by `bin/capture.sh` on launchd). Triage with `/inbox`, interactively only: capture scripts just add files; item → task conversion happens here.
 
 ## Conventions
 

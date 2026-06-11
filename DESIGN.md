@@ -41,7 +41,7 @@ Engine/state discipline: `bin/`, `playbooks/`, `templates/`, skills = **engine**
 │   ├── tasks/T-0042.md        # one file per task (merge-friendly)
 │   ├── runs/                  # full per-run records (usage, modelUsage, cost, result)
 │   └── archive/
-├── inbox/                     # proposals from scheduled runs (their ONLY write target)
+├── inbox/                     # intake substrate: captured items + proposals — the ONLY write target for scheduled runs (processed/ = audit trail)
 ├── playbooks/                 # subagents.md, skills.md, hooks.md — each stamped `distilled: <date>`
 ├── templates/project/         # standard kit copied by /new-project (see §10)
 ├── dashboard/                 # state visualizer: static page + generated data.json (gitignored)
@@ -240,6 +240,14 @@ max_retries_per_task: 2
 - **Scheduling — local only (decision 2):** a Desktop scheduled task runs `/board-meeting` when the machine is awake. Cloud Routines are deferred — the all-state-is-committed property keeps that door open later. Scheduled runs never write shared state directly, only `inbox/` — single-writer rule holds **[fix: double-dispatch across devices]**.
 - **Outbound channel (decision 1):** every board meeting and every blocked/stalled/failed dispatch ends with `bin/notify.sh` — a macOS `osascript` notification. Accepted limitation: notifications only reach you at the Mac; away-from-desk push was considered and cut.
 
+### Intake (v0.3 — built 2026-06-11)
+
+The inbound half of the same subsystem: many channels, one substrate, two-speed triage.
+
+- **Capture.** Everything funnels into `inbox/` as one small md file per item (frontmatter: `source`, `captured`, `status`) written only by `bin/inbox.sh`. Channels: `clx` shell alias, Apple Shortcuts (share sheet / Siri on Mac), and the Apple Reminders list "claudex" — the phone path: Siri → iCloud → `bin/poll-reminders.sh` (JXA), which imports and then completes each reminder. `bin/capture.sh` runs the pollers every `capture_interval_mins` on a launchd job (`bin/install-capture.sh`) and notifies once per batch. Capture only ADDS files — single-writer rule holds with zero model cost (pure bash, no `claude -p`).
+- **Triage.** `/inbox` in the interactive CEO session: route per registry, officer-shaped task creation, ambiguity resolved live or item `parked` with its open questions written in. Items move to `inbox/processed/` (audit trail, never deleted). Answer-routeback: "answer \<id-fragment\>: …" sent through ANY capture channel merges into the parked item — the whole clarify loop works from a phone.
+- **v2 (deferred):** headless triage — `bin/task-new.sh` locked id allocation, per-project `auto_intake: true` opt-in, unambiguous items dispatch unattended; everything else parks + notifies. **v3:** Gmail label poller (desktop scheduled task; connector MCPs don't exist in headless CLI — probe first), GitHub issues labeled `claudex` once repos have remotes, weekly proposal runs into `inbox/proposals/` with cost estimates calibrated from ledger run records. Proposals never auto-execute regardless of mode.
+
 ## 10. Bootstrap & portability
 
 **New machine:** `git clone gh:h/claudex ~/Projects/claudex && ./bin/doctor.sh`. Doctor verifies the `claude` CLI and jq, scans configured roots (default `~/Projects`) for clones matching dossier remotes, writes `paths.local.json`, marks unresolved projects `ABSENT` (plan-only), materializes each resolved project's machine-local settings (`autoMemoryDirectory`), and checks the kit hooks are present and executable. v0.5 additions: offer to clone ABSENT repos, run `gen-access.sh` for cross-project grants.
@@ -254,6 +262,7 @@ max_retries_per_task: 2
 
 - **v0.1 — built (2026-06-10):** claudex repo: CLAUDE.md, registry + ledger structure, `append.sh` + `dispatch.sh` (lock/timeout/cost capture/per-project permission mode) + `doctor.sh` + `notify.sh` (osascript) + `install-kit.sh`, skills `/delegate` `/onboard` `/sweep`, scout agent, compact re-injection hook, project kit (three §8 hooks + QUESTIONS convention + auto-memory settings). Next step: `/onboard` the first real projects.
 - **v0.2 — officer layer (built 2026-06-11):** `/cto` doctrine skill; `verifier`/`code-reviewer`/`security-reviewer` judge agents; `bin/review.sh` read-only review dispatch; task frontmatter `officer/parent/skills/delivery/isolation` + pre-declared `## Verification`. Phase 2 deferred: `isolation: worktree` plumbing in dispatch.sh (per-worktree locks + `merge=union` on CHANGELOG.agent.md). `delivery: branch-pr` needs no plumbing — it is expressed as directive steps (branch, push, `gh pr create`) and available now, officer-gated. `/cmo` on first marketing task.
+- **v0.3 — intake (built 2026-06-11):** `inbox/` substrate; `bin/inbox.sh` universal capture; channels `clx` / Shortcuts / Reminders ("Hey Siri" from iPhone); `bin/capture.sh` launchd cycle + `bin/install-capture.sh`; SessionStart inbox count (`bin/inbox-status.sh`); `/inbox` interactive triage with parked-question answer-routeback. Deferred to v2: headless triage (`bin/task-new.sh` locked ids, per-project `auto_intake`); v3: Gmail/GitHub pollers, proposal runs (§9 Intake).
 - **v0.5:** `/new-project`; `/new-agent` + recruiter + playbooks; `/connect` + `gen-access.sh`; `/sync`; `ledger-index.sh`; `/board-meeting` in suggest mode on a **local Desktop scheduled task** (decision 2); `/consolidate`.
 - **v1.0:** auto mode (governed by `policies.md` `mode: auto` + per-project `permission_mode`, decision 3); `/refresh-playbooks`; depth-3 sub-dispatch policy; package stabilized CEO skills + project kit as a versioned plugin so managed projects get hook upgrades via `claude plugin update` instead of file copies.
 - **Deferred by decision (revisit on demand):** Cloud Routines (away-from-desk proactivity), push notifications (ntfy/Slack), cost/dispatch budget caps and `check-budgets.sh`.

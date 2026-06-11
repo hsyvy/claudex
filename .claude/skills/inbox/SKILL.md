@@ -1,0 +1,26 @@
+---
+name: inbox
+description: Triage captured inbox items into routed tasks. Use when a session starts with "INBOX: N untriaged item(s)", when the user says "check the inbox" or "/inbox", or after a capture notification.
+---
+
+# /inbox — triage captured items
+
+Interactive-only: triage writes shared state (rule 6) and resolves ambiguity with the user live (rule 2). Capture scripts only ever ADD files to `inbox/`; this flow is the only thing that edits or moves them.
+
+## Steps
+
+1. **List.** Read every `inbox/*.md` (skip `processed/`). Show a compact table: id fragment (trailing digits of the filename), source, captured, status, first line of body. For `status: parked` items, show their open questions.
+2. **Handle answers first.** An item whose body starts with `answer <id-fragment>:` is a reply to a parked item — append the answer under the parked item's `## Questions`, re-triage it with the new information, and mark the answer item itself `status: merged` → `processed/`.
+3. **Triage each remaining item** with the user, oldest first:
+   - **Route** — match to a project per CLAUDE.md Routing. Engineering work → load `/cto` first, as always.
+   - **Ambiguous** → resolve now in conversation (AskUserQuestion when it helps). If the user defers, set `status: parked`, append the specific open questions under `## Questions` in the item, and leave it in `inbox/` so the session-start count keeps nagging.
+   - **Actionable** → create the task exactly as `/delegate` prescribes (officer-shaped when applicable), then set the item's frontmatter `status: triaged`, add `task: T-NNNN`, and `git mv` it to `inbox/processed/`.
+   - **Duplicate of an open task** → add a line to that task's Log, set `status: duplicate` + `task: T-NNNN`, move to `processed/`.
+   - **Not worth a task** (noise, already done, FYI) → set `status: dismissed`, append a one-line reason, move to `processed/`.
+4. **Commit** the inbox moves together with any ledger changes they produced — one commit, e.g. `inbox: 3 triaged → T-0009..T-0011, 1 dismissed`.
+
+## Hard rules
+
+- Never dispatch from ambiguity — park instead (rule 2).
+- Items are never deleted: `processed/` is the intake audit trail.
+- Statuses: `new → triaged | duplicate | dismissed | merged`, or `parked` (stays in `inbox/` until answered).

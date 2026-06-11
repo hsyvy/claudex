@@ -21,10 +21,11 @@ if [ "$MODE" = "auto" ]; then
     [ -f "$f" ] || continue
     grep -q '^status: new$' "$f" || continue
     FIRST="$(sed -n '6p' "$f" | head -c 80)"
-    if "$ROOT/bin/spawn-session.sh" "$f"; then
-      sed -i '' 's/^status: new$/status: spawned/' "$f"
+    # spawn-session.sh owns the new→spawned flip and prints an outcome line
+    # (auto-started / staged-for-tap / terminal). Relay its last line.
+    if OUT="$("$ROOT/bin/spawn-session.sh" "$f" 2>&1)"; then
       SPAWNED=$((SPAWNED + 1))
-      "$ROOT/bin/notify.sh" "claudex" "session spawned for: $FIRST" || true
+      "$ROOT/bin/notify.sh" "claudex" "$(printf '%s' "$OUT" | tail -1)" || true
     else
       "$ROOT/bin/notify.sh" "claudex" "spawn FAILED (kept as new): $FIRST" || true
     fi

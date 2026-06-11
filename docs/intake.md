@@ -31,7 +31,12 @@ Shortcuts.app → New Shortcut, name it **Send to claudex**:
 
 `bin/capture.sh` runs every `capture_interval_mins` (policies.md) via the launchd job `com.claudex.capture`, installed by `bin/install-capture.sh`. Log: `~/Library/Logs/claudex/capture.log`.
 
-With `intake_mode: auto`, each new item spawns a dedicated claudex session (`/user-task`) that owns it end-to-end. `spawn_target: terminal` starts it instantly (zero-touch); `spawn_target: desktop` opens it in the Claude app with the prompt staged — you tap to start (the platform requires this). With `intake_mode: suggest`, you just get a notification and triage via `/inbox`.
+With `intake_mode: auto`, each new item spawns a dedicated claudex session (`/user-task`) that owns it end-to-end:
+
+- **`spawn_target: terminal`** (robust default) — `bin/spawn-session.sh` writes a `.command` and opens it with Terminal via LaunchServices. Zero-touch, starts immediately, works from any Space and from launchd. No extra permissions.
+- **`spawn_target: desktop`** — the session opens in the Claude app (`claude://code/new`, rooted in claudex), then `bin/desktop-finish.sh` auto-starts it with no tap: via cua-driver it clears the per-spawn "Trust this workspace?" gate and submits the composer in the background (no focus steal), then verifies the spawned session actually claimed its item. Caveat: macOS only lets accessibility tools drive a window on the **current Space**, so tap-free works when the Claude app is on the Space you're viewing; if it's parked on another Space the composer stays staged and you get a "tap Trust + Enter" notification — never worse than a manual start. Needs cua-driver with Accessibility + Screen Recording granted.
+
+With `intake_mode: suggest`, you just get a notification and triage via `/inbox`.
 
 ## Replying to parked questions from anywhere
 

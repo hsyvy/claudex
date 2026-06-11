@@ -103,7 +103,8 @@ if command -v gtimeout >/dev/null; then RUNNER=(gtimeout "$TIMEOUT" "${RUNNER[@]
 OUT="$(cd "$PROJ_PATH" && "${RUNNER[@]}" 2>>"$ROOT/.locks/dispatch-$PROJECT.stderr")"
 RC=$?
 
-SESSION_ID="$(echo "$OUT" | jq -r '.session_id // empty' 2>/dev/null)"
+SESSION_ID="$(echo "$OUT" | jq -r '.session_id // empty' 2>/dev/null | head -1)"
+SESSION_ID="${SESSION_ID//[\"\\]/}"   # JSON-safe: interpolated into events.jsonl
 COST="$(echo "$OUT" | jq -r '.total_cost_usd // empty' 2>/dev/null)"
 case "$COST" in (''|*[!0-9.]*) COST="" ;; esac   # only a plain number may enter the JSON event
 IS_ERROR="$(echo "$OUT" | jq -r '.is_error // false' 2>/dev/null)"
@@ -113,7 +114,8 @@ IS_ERROR="$(echo "$OUT" | jq -r '.is_error // false' 2>/dev/null)"
 # record under ledger/runs/ (ground truth for cost/usage reporting).
 MODEL_USED=""; TOK_IN=""; TOK_OUT=""; NUM_TURNS=""; DURATION_S=""
 if echo "$OUT" | jq -e . >/dev/null 2>&1; then
-  MODEL_USED="$(echo "$OUT" | jq -r '(.modelUsage // {}) | keys | join("+")' 2>/dev/null)"
+  MODEL_USED="$(echo "$OUT" | jq -r '(.modelUsage // {}) | keys | join("+")' 2>/dev/null | head -1)"
+  MODEL_USED="${MODEL_USED//[\"\\]/}"   # JSON-safe: interpolated into events.jsonl
   TOK_IN="$(echo "$OUT" | jq -r '(.usage // {}) | ((.input_tokens // 0) + (.cache_read_input_tokens // 0) + (.cache_creation_input_tokens // 0))' 2>/dev/null)"
   TOK_OUT="$(echo "$OUT" | jq -r '(.usage // {}).output_tokens // empty' 2>/dev/null)"
   NUM_TURNS="$(echo "$OUT" | jq -r '.num_turns // empty' 2>/dev/null)"

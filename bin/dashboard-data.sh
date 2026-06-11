@@ -35,7 +35,7 @@ for f in "$ROOT"/ledger/tasks/*.md "$ROOT"/ledger/archive/*.md; do
   arch=no; case "$f" in */archive/*) arch=yes;; esac   # bash 3.2 can't parse case inside $(...)
   id="$(fm "$f" id)"
   cost="$(jq -rs --arg t "$id" \
-    '[ .[] | select(.task==$t and .event=="dispatch_finished" and (.cost_usd != null)) | .cost_usd ] | add // 0' \
+    '[ .[] | select(.task==$t and (.event=="dispatch_finished" or .event=="review_run") and (.cost_usd != null)) | .cost_usd ] | add // 0' \
     "$ROOT/ledger/events.jsonl" 2>/dev/null || echo 0)"
   jq -cn --arg id "$id" --arg status "$(fm "$f" status)" \
          --arg project "$(fm "$f" project)" --arg created "$(fm "$f" created)" \

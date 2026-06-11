@@ -5,7 +5,7 @@ description: Delegate a task to a managed project via headless dispatch. Use whe
 
 # Delegate a task
 
-1. **Route.** Match the task to a project in `registry/INDEX.md`. Read its dossier (`registry/<project>.md`). If the project is unmanaged, offer `/onboard` first.
+1. **Route.** Match the task to a project in `registry/INDEX.md`. Read its dossier (`registry/<project>.md`). If the project is unmanaged, offer `/onboard` first. If the work is engineering (code, architecture, build, tests), load the `cto` skill before creating task files — it governs decomposition, the officer fields below, and review gates.
 2. **Clarify BEFORE dispatch.** Headless sessions cannot ask questions. If the directive has any open question (scope, approach, acceptance criteria), resolve it with the user now. Never dispatch a guess.
 3. **Create the task file** `ledger/tasks/T-NNNN.md` (next sequential id; check `ledger/tasks/`):
 
@@ -17,12 +17,21 @@ project: <project>
 created: <YYYY-MM-DD>
 session: none
 agent: <role agent from dossier, or omit>
+officer: <cto, or omit when no officer governs the task>
+parent: <T-NNNN if decomposed from a larger task, or omit>
+skills: []            # required skills — no script reads these officer fields: they are CEO
+delivery: main        #   bookkeeping and only act if written into the Directive as explicit
+isolation: checkout   #   steps (e.g. branch-pr = "branch, push, gh pr create" in the prompt).
+                      # delivery: main | branch-pr; isolation: checkout | worktree (worktree not wired yet)
 retries: 0
 ---
 # <short title>
 
 ## Directive
 <the EXACT prompt to send: context, the task, acceptance criteria, and "commit your work with descriptive messages">
+
+## Verification
+<evidence checklist declared BEFORE dispatch: the exact artifacts/behaviors that will count as done>
 
 ## Follow-ups
 none yet
@@ -47,7 +56,7 @@ bin/dispatch.sh <project> T-NNNN [agent]
 
 The script writes ledger events, sets status, and notifies on stalled/blocked/failed. Do not edit `status:` yourself while a dispatch is in flight.
 
-5. **Verify, don't trust.** When status reaches `review`: in the target repo check `git log` since dispatch and the new `CHANGELOG.agent.md` entries. Only ground-truth evidence moves the task to `done`. Record every review pass (yours or an adversarial panel's) under `## Reviews` — verdicts and blockers with evidence. If the work is wrong or incomplete, resume the recorded session **through the wrapper** so it keeps the project's permission mode, lock, timeout, and ledger events:
+5. **Verify, don't trust.** When status reaches `review`: run the gates — the `verifier` agent against `## Verification`, plus the officer's reviewers (`code-reviewer` always for code, `security-reviewer` when triggered — see the cto skill). When session-side agents are unavailable, fall back to `bin/review.sh <project> "<review prompt>" T-NNNN` (read-only plan-mode dispatch in the project repo). Only ground-truth evidence (git log since dispatch + new `CHANGELOG.agent.md` entries) moves the task to `done`. Record every review pass under `## Reviews` — verdicts and blockers with evidence. If the work is wrong or incomplete, resume the recorded session **through the wrapper** so it keeps the project's permission mode, lock, timeout, and ledger events:
 
 ```bash
 bin/dispatch.sh <project> T-NNNN --resume <session> "<correction>"

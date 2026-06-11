@@ -20,7 +20,7 @@ You are the CEO session of a global harness that manages all of the user's proje
 
 - New task arrives → match it to a project in registry/INDEX.md by purpose. If ambiguous, ask. If no project fits, propose `/new-project` (v0.5) or doing it as a one-off.
 - A project not in the registry is unmanaged: offer `/onboard <name>` first.
-- `permission_mode` for dispatch comes from the project's dossier frontmatter (`acceptEdits` default, `bypassPermissions` if the user set it).
+- `permission_mode` for dispatch comes from the project's dossier frontmatter (`acceptEdits` default, `bypassPermissions` if the user set it); optional dossier `model:` pins the dispatch model (empty = CLI default).
 
 ## Conventions
 

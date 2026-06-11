@@ -48,6 +48,10 @@ PROJ_PATH="$(jq -r --arg p "$PROJECT" '.[$p] // empty' "$ROOT/paths.local.json" 
 PERM_MODE="$(grep -E '^permission_mode:' "$DOSSIER" | head -1 | awk '{print $2}')"
 PERM_MODE="${PERM_MODE:-acceptEdits}"
 
+# Optional per-project model pin from dossier frontmatter; empty = CLI default model
+MODEL="$(grep -E '^model:' "$DOSSIER" | head -1 | awk '{print $2}')"
+MODEL="${MODEL//[\"\\]/}"
+
 if [ -z "$RESUME_SESSION" ]; then
   # Directive = section between '## Directive' and the next '## '
   DIRECTIVE="$(awk '/^## Directive/{f=1;next} /^## /{f=0} f' "$TASK_FILE")"
@@ -69,17 +73,19 @@ echo $$ > "$LOCKDIR/pid"
 trap 'rm -rf "$LOCKDIR" 2>/dev/null' EXIT
 
 QUESTIONS="$PROJ_PATH/.claude/state/QUESTIONS.md"
-Q_BEFORE=$(wc -l < "$QUESTIONS" 2>/dev/null || echo 0)
+Q_BEFORE=$({ wc -l < "$QUESTIONS"; } 2>/dev/null || echo 0)
 
 if [ -n "$RESUME_SESSION" ]; then
   RUNNER=(claude -p "$RESUME_MSG" --resume "$RESUME_SESSION" --permission-mode "$PERM_MODE" --output-format json)
-  event dispatch_resumed ",\"session\":\"$RESUME_SESSION\",\"permission_mode\":\"$PERM_MODE\""
-  set_status dispatched "resumed session $RESUME_SESSION (mode=$PERM_MODE)"
+  [ -n "$MODEL" ] && RUNNER+=(--model "$MODEL")
+  event dispatch_resumed ",\"session\":\"$RESUME_SESSION\",\"permission_mode\":\"$PERM_MODE\"${MODEL:+,\"model\":\"$MODEL\"}"
+  set_status dispatched "resumed session $RESUME_SESSION (mode=$PERM_MODE${MODEL:+, model=$MODEL})"
 else
   RUNNER=(claude -p "$DIRECTIVE" --permission-mode "$PERM_MODE" --output-format json)
   [ -n "$AGENT" ] && RUNNER+=(--agent "$AGENT")
-  event dispatch_started ",\"agent\":\"${AGENT:-default}\",\"permission_mode\":\"$PERM_MODE\""
-  set_status dispatched "dispatched (agent=${AGENT:-default}, mode=$PERM_MODE)"
+  [ -n "$MODEL" ] && RUNNER+=(--model "$MODEL")
+  event dispatch_started ",\"agent\":\"${AGENT:-default}\",\"permission_mode\":\"$PERM_MODE\"${MODEL:+,\"model\":\"$MODEL\"}"
+  set_status dispatched "dispatched (agent=${AGENT:-default}, mode=$PERM_MODE${MODEL:+, model=$MODEL})"
 fi
 # Strip session-scoped auth/env injected when dispatch runs from inside a
 # Claude Code session — the child must authenticate as the plain CLI, not
@@ -103,7 +109,7 @@ case "$COST" in (''|*[!0-9.]*) COST="" ;; esac   # only a plain number may enter
 IS_ERROR="$(echo "$OUT" | jq -r '.is_error // false' 2>/dev/null)"
 [ -n "$SESSION_ID" ] && /usr/bin/sed -i '' "s/^session: .*/session: $SESSION_ID/" "$TASK_FILE"
 
-Q_AFTER=$(wc -l < "$QUESTIONS" 2>/dev/null || echo 0)
+Q_AFTER=$({ wc -l < "$QUESTIONS"; } 2>/dev/null || echo 0)
 
 if [ "$RC" -eq 124 ]; then
   set_status stalled "timed out after ${TIMEOUT}s"

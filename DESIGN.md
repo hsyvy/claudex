@@ -141,12 +141,13 @@ Add PDF export to the notes list. Spec: ...
    # append dispatch_started → events.jsonl (locked via append.sh)
    # gtimeout $dispatch_timeout_secs claude -p "$(directive)" --agent cto \
    #   --permission-mode <from dossier: acceptEdits | bypassPermissions> \
+   #   --model <from dossier model: field, if set> \
    #   --output-format json
    # parse session_id, total_cost_usd, result → append dispatch_finished
    # set task status; check project's .claude/state/QUESTIONS.md for new entries
    # on blocked/failed/timeout → bin/notify.sh (macOS notification)
    ```
-   `--agent cto` pins the role deterministically instead of "Use the cto subagent" prose. The permission mode comes from the project's dossier frontmatter (`permission_mode:`) — `acceptEdits` by default, `bypassPermissions` for projects the user has marked fully trusted (per decision 3). `gtimeout` + the wrapper's exit-path guarantee no task stays `dispatched` forever: timeout ⇒ `stalled`, notify fires **[fix: dispatch failure surface]**.
+   `--agent cto` pins the role deterministically instead of "Use the cto subagent" prose. The permission mode comes from the project's dossier frontmatter (`permission_mode:`) — `acceptEdits` by default, `bypassPermissions` for projects the user has marked fully trusted (per decision 3). An optional dossier `model:` field pins the dispatch model per project; empty means the CLI's default. `gtimeout` + the wrapper's exit-path guarantee no task stays `dispatched` forever: timeout ⇒ `stalled`, notify fires **[fix: dispatch failure surface]**.
 3. **Question channel:** the project-template CLAUDE.md instructs sessions: *"If you need a human decision, append the question to `.claude/state/QUESTIONS.md` and stop cleanly — never guess."* The wrapper detects new questions, sets `blocked-needs-input`, and `notify.sh` pushes the exact question to the user. Answering = CEO resumes **through the wrapper**, which reuses the dossier's permission mode, the project lock, the timeout, and ledger events: `bin/dispatch.sh inkdrop T-0042 --resume 9f3a12cd "<answer>"`. The resumed project session checks off its own question — the harness never edits a managed project's files **[fix: no escalation channel]**.
 4. **Close-out = verification, not claims.** `/delegate`'s final step (and `/sweep` for anything missed): in the target repo, check `git log` since dispatch and the changelog entry written by the commit hook. Only ground-truth evidence moves a task to `done`; the headless JSON saying "done" moves it to `review`. Failures are retried by the CEO (or `/sweep`) via `dispatch.sh --resume`, bumping `retries:` up to `max_retries_per_task`, then `failed` + notify **[fix: registry freshness as model-duty]**.
 5. `cost_usd` from the JSON output is recorded on the event line — observability only; by decision 4, nothing gates on cost.

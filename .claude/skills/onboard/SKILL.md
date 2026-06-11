@@ -9,7 +9,7 @@ Argument: project name (a directory under ~/Projects) or an absolute path.
 
 1. Resolve the path: the absolute path the user gave, else `~/Projects/<name>` (`paths.local.json` only covers already-registered projects, so don't look there). Confirm it's a git repo; capture `git remote get-url origin` (or `no-remote`).
 2. Scout the project briefly (use the `scout` subagent for anything large): purpose, stack, structure, existing `.claude/agents` and skills. Keep it to what fits a dossier.
-3. Ask the user two things if not obvious: the one-line purpose, and the `permission_mode` for dispatches (`acceptEdits` default, `bypassPermissions` for fully trusted projects).
+3. Ask the user two things if not obvious: the one-line purpose, and the `permission_mode` for dispatches (`acceptEdits` default, `bypassPermissions` for fully trusted projects). Optionally a `model:` pin for dispatched sessions — leave empty for the CLI's default model.
 4. Write `registry/<name>.md`:
 
 ```markdown
@@ -17,6 +17,7 @@ Argument: project name (a directory under ~/Projects) or an absolute path.
 remote: <remote-url>
 default_path: ~/Projects/<name>
 permission_mode: acceptEdits
+model:
 ---
 # <name>
 

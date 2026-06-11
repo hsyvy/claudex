@@ -5,3 +5,6 @@
 {"ts":"2026-06-11T02:27:51Z","event":"dispatch_started","task":"T-0002","project":"reflect-arrow-out","agent":"default","permission_mode":"bypassPermissions"}
 {"ts":"2026-06-11T02:40:06Z","event":"dispatch_finished","task":"T-0002","project":"reflect-arrow-out","outcome":"review","session":"5ac145ab-0c85-4ce2-b847-5d7b4c0c8126","cost_usd":4.188524000000001}
 {"ts":"2026-06-11T02:40:59Z","event":"dispatch_started","task":"T-0003","project":"reflect-arrow-out","agent":"default","permission_mode":"bypassPermissions"}
+{"ts":"2026-06-11T02:52:54Z","event":"dispatch_finished","task":"T-0003","project":"reflect-arrow-out","outcome":"review","session":"e859780b-d5de-4f01-a699-4804e982f215","cost_usd":5.171077749999998}
+{"ts":"2026-06-11T03:02:03Z","event":"dispatch_resumed","task":"T-0003","project":"reflect-arrow-out","session":"e859780b-d5de-4f01-a699-4804e982f215","permission_mode":"bypassPermissions"}
+{"ts":"2026-06-11T03:07:00Z","event":"dispatch_finished","task":"T-0003","project":"reflect-arrow-out","outcome":"review","session":"e859780b-d5de-4f01-a699-4804e982f215","cost_usd":3.6874910000000005}

@@ -109,6 +109,23 @@ case "$COST" in (''|*[!0-9.]*) COST="" ;; esac   # only a plain number may enter
 IS_ERROR="$(echo "$OUT" | jq -r '.is_error // false' 2>/dev/null)"
 [ -n "$SESSION_ID" ] && /usr/bin/sed -i '' "s/^session: .*/session: $SESSION_ID/" "$TASK_FILE"
 
+# Per-run usage capture: model, tokens, turns, duration — plus a full run
+# record under ledger/runs/ (ground truth for cost/usage reporting).
+MODEL_USED=""; TOK_IN=""; TOK_OUT=""; NUM_TURNS=""; DURATION_S=""
+if echo "$OUT" | jq -e . >/dev/null 2>&1; then
+  MODEL_USED="$(echo "$OUT" | jq -r '(.modelUsage // {}) | keys | join("+")' 2>/dev/null)"
+  TOK_IN="$(echo "$OUT" | jq -r '(.usage // {}) | ((.input_tokens // 0) + (.cache_read_input_tokens // 0) + (.cache_creation_input_tokens // 0))' 2>/dev/null)"
+  TOK_OUT="$(echo "$OUT" | jq -r '(.usage // {}).output_tokens // empty' 2>/dev/null)"
+  NUM_TURNS="$(echo "$OUT" | jq -r '.num_turns // empty' 2>/dev/null)"
+  DURATION_S="$(echo "$OUT" | jq -r 'if .duration_ms then (.duration_ms/1000|floor) else empty end' 2>/dev/null)"
+  mkdir -p "$ROOT/ledger/runs"
+  echo "$OUT" | jq --arg task "$TASK" --arg ts "$(ts)" \
+    '{task:$task, ts:$ts, session_id, is_error, num_turns, duration_ms, total_cost_usd, usage, modelUsage, result:((.result // "")[0:2000])}' \
+    > "$ROOT/ledger/runs/$TASK-$(date -u +%Y%m%dT%H%M%SZ).json" 2>/dev/null || true
+fi
+case "$TOK_IN"  in (''|*[!0-9]*) TOK_IN=""  ;; esac
+case "$TOK_OUT" in (''|*[!0-9]*) TOK_OUT="" ;; esac
+
 Q_AFTER=$({ wc -l < "$QUESTIONS"; } 2>/dev/null || echo 0)
 
 if [ "$RC" -eq 124 ]; then
@@ -127,6 +144,13 @@ else
   set_status review "session claims done — verify against git log + CHANGELOG.agent.md${COST:+ (cost \$$COST)}"
   event dispatch_finished ",\"outcome\":\"review\",\"session\":\"$SESSION_ID\"${COST:+,\"cost_usd\":$COST}"
   "$ROOT/bin/notify.sh" "$TASK ready for review" "$PROJECT finished — verify before marking done"
+fi
+
+# Usage trail: one script-written line in the task file + one ledger event.
+if [ -n "$MODEL_USED$TOK_IN$TOK_OUT$COST" ]; then
+  printf -- '- %s usage: model=%s tokens_in=%s tokens_out=%s cost_usd=%s turns=%s duration_s=%s\n' \
+    "$(ts)" "${MODEL_USED:-?}" "${TOK_IN:-?}" "${TOK_OUT:-?}" "${COST:-?}" "${NUM_TURNS:-?}" "${DURATION_S:-?}" >> "$TASK_FILE"
+  event run_usage ",\"session\":\"$SESSION_ID\",\"model\":\"$MODEL_USED\",\"tokens_in\":${TOK_IN:-0},\"tokens_out\":${TOK_OUT:-0}${COST:+,\"cost_usd\":$COST}"
 fi
 
 echo "$OUT" | jq -r '.result // empty' 2>/dev/null || echo "$OUT"

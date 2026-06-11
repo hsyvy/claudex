@@ -8,7 +8,7 @@ description: Reconcile the global ledger and registry from project ground truth 
 1. For every non-`done` task in `ledger/tasks/` (`open`, `dispatched`, `review`, `blocked-needs-input`, `stalled`, `failed`):
    - **Skip any `dispatched` task whose `.locks/dispatch-<project>.lock` exists** — that dispatch is still in flight and `dispatch.sh` owns its status.
    - In the target repo (path from `paths.local.json`), check `git log` since the task's dispatch time and the entries in `CHANGELOG.agent.md`.
-   - Evidence the directive landed → move to `done` (update task file Log + `ledger/INDEX.md`).
+   - Evidence the directive landed → move to `done`: fill `## Outcome` (commits, verification evidence, totals from the `usage:` log lines), update Log + `ledger/INDEX.md`, archive the file.
    - `review` with no evidence → it did NOT land; mark `failed`, or retry via `bin/dispatch.sh <project> <task> --resume <session> "<correction>"` (bump `retries:`, max `max_retries_per_task` per policies.md).
    - `stalled`/`blocked-needs-input` → surface to the user with the exact question or last state.
    - `open` → report it as queued (especially tasks for ABSENT projects).

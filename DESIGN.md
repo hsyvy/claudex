@@ -39,6 +39,7 @@ Engine/state discipline: `bin/`, `playbooks/`, `templates/`, skills = **engine**
 │   ├── INDEX.md               # eager: all non-done tasks (regenerated)
 │   ├── events.jsonl           # append-only, script-written event log
 │   ├── tasks/T-0042.md        # one file per task (merge-friendly)
+│   ├── runs/                  # full per-run records (usage, modelUsage, cost, result)
 │   └── archive/
 ├── inbox/                     # proposals from scheduled runs (their ONLY write target)
 ├── playbooks/                 # subagents.md, skills.md, hooks.md — each stamped `distilled: <date>`
@@ -130,9 +131,18 @@ retries: 0
 ---
 ## Directive (exact prompt sent)
 Add PDF export to the notes list. Spec: ...
+## Follow-ups
+- 2026-06-10 retry 1: review found export crashed on empty notes; resumed with fix directive
+## Reviews
+- 2026-06-10 adversarial panel (3 reviewers): pass/fail/fail — 1 blocker (crash on empty note), 2 minors
+## Outcome
+pending  <!-- filled at close-out: commits + evidence + totals from usage lines -->
 ## Log
 - 2026-06-10 14:02 dispatched (session 9f3a12cd)
+- 2026-06-10 14:31 usage: model=claude-opus-4-8[1m] tokens_in=812345 tokens_out=24567 cost_usd=4.18 turns=42 duration_s=730
 ```
+
+Task anatomy: `## Directive` is the exact dispatched prompt; `## Follow-ups` records every correction resumed into the session; `## Reviews` records verdicts of verification passes; `## Outcome` is filled at close-out (what landed, evidence, cost/token/model totals) so the archive answers "what came of this" without replaying the log. `## Log` stays last — scripts append there, including a per-run `usage:` line written by `dispatch.sh` (full JSON run records land in `ledger/runs/`).
 
 **Flow:**
 

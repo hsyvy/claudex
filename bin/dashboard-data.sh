@@ -9,6 +9,7 @@ command -v jq >/dev/null || { echo "dashboard-data.sh: jq required" >&2; exit 1;
 mkdir -p "$ROOT/dashboard"
 
 fm() { grep -E "^$2:" "$1" 2>/dev/null | head -1 | sed "s/^$2:[[:space:]]*//"; }
+sec() { awk -v want="## $2" '$0==want{f=1;next} /^## /{f=0} f' "$1"; }
 
 TMP_P="$(mktemp)"; TMP_T="$(mktemp)"; TMP_E="$(mktemp)"; TMP_L="$(mktemp)"
 trap 'rm -f "$TMP_P" "$TMP_T" "$TMP_E" "$TMP_L"' EXIT
@@ -32,15 +33,26 @@ for f in "$ROOT"/ledger/tasks/*.md "$ROOT"/ledger/archive/*.md; do
   [ -f "$f" ] || continue
   case "$(basename "$f")" in .gitkeep) continue;; esac
   arch=no; case "$f" in */archive/*) arch=yes;; esac   # bash 3.2 can't parse case inside $(...)
-  jq -cn --arg id "$(fm "$f" id)" --arg status "$(fm "$f" status)" \
+  id="$(fm "$f" id)"
+  cost="$(jq -rs --arg t "$id" \
+    '[ .[] | select(.task==$t and .event=="dispatch_finished" and (.cost_usd != null)) | .cost_usd ] | add // 0' \
+    "$ROOT/ledger/events.jsonl" 2>/dev/null || echo 0)"
+  jq -cn --arg id "$id" --arg status "$(fm "$f" status)" \
          --arg project "$(fm "$f" project)" --arg created "$(fm "$f" created)" \
          --arg session "$(fm "$f" session)" \
          --arg title "$(grep -m1 '^# ' "$f" | sed 's/^# //')" \
          --arg lastLog "$(grep -E '^- ' "$f" | tail -1 | sed 's/^- //')" \
-         --arg archived "$arch" \
+         --arg directive "$(sec "$f" Directive)" \
+         --arg followups "$(sec "$f" Follow-ups)" \
+         --arg reviews "$(sec "$f" Reviews)" \
+         --arg outcome "$(sec "$f" Outcome)" \
+         --arg log "$(awk '/^## Log$/{f=1;next} f' "$f")" \
+         --arg cost "$cost" --arg archived "$arch" \
     '{id:$id, status:$status, project:$project, created:$created,
       session:($session|if .=="" or .=="none" then null else . end),
-      title:$title, lastLog:$lastLog, archived:($archived=="yes")}' >> "$TMP_T"
+      title:$title, lastLog:$lastLog, archived:($archived=="yes"),
+      directive:$directive, followups:$followups, reviews:$reviews,
+      outcome:$outcome, log:$log, cost:(($cost|tonumber?) // 0)}' >> "$TMP_T"
 done
 
 # --- events (last 100, newest last; tolerate corrupt lines)

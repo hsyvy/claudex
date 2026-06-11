@@ -26,6 +26,7 @@ none yet
 none
 
 ## Routing notes
+- 2026-06-11 T-0004 done: release polish, 7 commits, $2.90. Scene is now named Game; orphan dev levels purged; changelog tracked.
 - 2026-06-11 T-0005 done: audio + mute toggle (3 commits, $3.28). Sounds are synthesized placeholders — audition on device; swap = same-name WAV in Assets/Resources/Audio/.
 - 2026-06-11 T-0003 done after 2 review-driven retries: undo + lose/retry landed (4 commits, $11.57). Lesson encoded: BoardInput reads raw devices with no UI-occlusion check — ANY future overlay/UI work in this project must gate board input explicitly (run-ended/load-frame pattern in BoardController).
 - 2026-06-11 T-0002 done: solvability validator landed (d7959ec); all 39 levels certified winnable. Solver mirrors TryMarchExit with a drift warning — future march-rule changes must update LevelSolverCore.cs.

@@ -15,3 +15,6 @@
 {"ts":"2026-06-11T03:38:05Z","event":"dispatch_finished","task":"T-0005","project":"reflect-arrow-out","outcome":"review","session":"ed994f76-ec82-4e8a-9d3c-7bdf9b97d907","cost_usd":3.279616500000001}
 {"ts":"2026-06-11T03:38:05Z","event":"run_usage","task":"T-0005","project":"reflect-arrow-out","session":"ed994f76-ec82-4e8a-9d3c-7bdf9b97d907","model":"claude-haiku-4-5-20251001+claude-opus-4-8[1m]","tokens_in":3204010,"tokens_out":37063,"cost_usd":3.279616500000001}
 {"ts":"2026-06-11T05:48:00Z","event":"dispatch_started","task":"T-0004","project":"reflect-arrow-out","agent":"default","permission_mode":"bypassPermissions"}
+{"ts":"2026-06-11T05:55:42Z","event":"dispatch_finished","task":"T-0004","project":"reflect-arrow-out","outcome":"review","session":"2e90cc41-6789-422a-a283-cc52279e1b2f","cost_usd":2.8994965000000006}
+{"ts":"2026-06-11T05:55:42Z","event":"run_usage","task":"T-0004","project":"reflect-arrow-out","session":"2e90cc41-6789-422a-a283-cc52279e1b2f","model":"claude-haiku-4-5-20251001+claude-opus-4-8[1m]","tokens_in":3275964,"tokens_out":32206,"cost_usd":2.8994965000000006}
+{"ts":"2026-06-11T05:59:04Z","event":"dispatch_started","task":"T-0007","project":"reflect-arrow-out","agent":"default","permission_mode":"bypassPermissions"}

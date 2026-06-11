@@ -16,12 +16,17 @@ ITEM="${1:?usage: spawn-session.sh <inbox-item-file>}"
 BASE="$(basename "$ITEM")"
 [ -f "$ROOT/inbox/$BASE" ] || { echo "spawn-session.sh: no such inbox item: $BASE" >&2; exit 1; }
 
-BIN="${CLAUDEX_SPAWN_CMD:-claude}"
+# Resolve claude at generation time when possible — launchd-spawned Terminal
+# shells can have a thin PATH; the literal name stays as fallback.
+BIN="${CLAUDEX_SPAWN_CMD:-$(command -v claude 2>/dev/null || echo claude)}"
 mkdir -p "$ROOT/.locks/spawn"
 RUN="$ROOT/.locks/spawn/$BASE.command"
 cat > "$RUN" <<EOF
 #!/bin/bash
 cd '$ROOT'
+echo "── claudex user-task session ──"
+echo "   cwd : \$(pwd)"
+echo "   item: inbox/$BASE"
 exec $BIN --permission-mode bypassPermissions "/user-task $BASE"
 EOF
 chmod +x "$RUN"

@@ -27,9 +27,11 @@ Shortcuts.app → New Shortcut, name it **Send to claudex**:
    `/Users/h/Projects/claudex/bin/inbox.sh --source shortcut`
 3. Optional: enable "Use with Siri" and record a phrase.
 
-### Scheduled capture
+### Scheduled capture → spawned sessions
 
-`bin/capture.sh` runs every `capture_interval_mins` (policies.md, default 15) via the launchd job `com.claudex.capture`, installed by `bin/install-capture.sh`. It imports from every poller and sends one macOS notification when new items land. Log: `~/Library/Logs/claudex/capture.log`.
+`bin/capture.sh` runs every `capture_interval_mins` (policies.md) via the launchd job `com.claudex.capture`, installed by `bin/install-capture.sh`. Log: `~/Library/Logs/claudex/capture.log`.
+
+With `intake_mode: auto`, each new item spawns a dedicated claudex session (`/user-task`) that owns it end-to-end. `spawn_target: terminal` starts it instantly (zero-touch); `spawn_target: desktop` opens it in the Claude app with the prompt staged — you tap to start (the platform requires this). With `intake_mode: suggest`, you just get a notification and triage via `/inbox`.
 
 ## Replying to parked questions from anywhere
 

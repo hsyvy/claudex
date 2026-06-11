@@ -16,6 +16,23 @@ ITEM="${1:?usage: spawn-session.sh <inbox-item-file>}"
 BASE="$(basename "$ITEM")"
 [ -f "$ROOT/inbox/$BASE" ] || { echo "spawn-session.sh: no such inbox item: $BASE" >&2; exit 1; }
 
+TARGET="$(grep -E '^spawn_target:' "$ROOT/policies.md" 2>/dev/null | head -1 | awk '{print $2}')"
+TARGET="${CLAUDEX_SPAWN_TARGET:-${TARGET:-terminal}}"
+
+if [ "$TARGET" = "desktop" ]; then
+  # Claude Desktop app: claude://code/new opens a NEW Code session in the
+  # given folder with the prompt PREFILLED — the platform requires a human
+  # tap to start it (anti-injection), so desktop mode is gated, not zero-touch.
+  command -v jq >/dev/null || { echo "spawn-session.sh: jq required for desktop target" >&2; exit 1; }
+  Q="$(jq -rn --arg s "/user-task $BASE" '$s|@uri')"
+  F="$(jq -rn --arg s "$ROOT" '$s|@uri')"
+  open "claude://code/new?q=$Q&folder=$F"
+  echo "spawned (desktop, awaiting your tap): $BASE"
+  exit 0
+fi
+
+# Terminal target: a generated .command opened via LaunchServices — fully
+# automatic, no AppleEvents/TCC, works from launchd.
 # Resolve claude at generation time when possible — launchd-spawned Terminal
 # shells can have a thin PATH; the literal name stays as fallback.
 BIN="${CLAUDEX_SPAWN_CMD:-$(command -v claude 2>/dev/null || echo claude)}"

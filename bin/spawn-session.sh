@@ -4,6 +4,11 @@
 # Used by capture.sh when policies.md intake_mode is "auto". The spawned
 # session runs with bypassPermissions: it is trusted harness infrastructure,
 # same trust level as any interactive claudex session.
+#
+# Mechanism: a generated .command file opened with `open -a Terminal` —
+# Terminal executes it in a new window via LaunchServices. No AppleEvents,
+# so it works from launchd without Automation (TCC) grants, which is where
+# the osascript `do script` approach failed (-1712/-1743 from background).
 # CLAUDEX_SPAWN_CMD overrides the binary for tests (default: claude).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -12,18 +17,14 @@ BASE="$(basename "$ITEM")"
 [ -f "$ROOT/inbox/$BASE" ] || { echo "spawn-session.sh: no such inbox item: $BASE" >&2; exit 1; }
 
 BIN="${CLAUDEX_SPAWN_CMD:-claude}"
-CMD="cd '$ROOT' && $BIN --permission-mode bypassPermissions \"/user-task $BASE\""
+mkdir -p "$ROOT/.locks/spawn"
+RUN="$ROOT/.locks/spawn/$BASE.command"
+cat > "$RUN" <<EOF
+#!/bin/bash
+cd '$ROOT'
+exec $BIN --permission-mode bypassPermissions "/user-task $BASE"
+EOF
+chmod +x "$RUN"
 
-# Cold Terminal launches make the AppleEvent time out (-1712) — pre-launch
-# without stealing focus, then give it a beat.
-if ! pgrep -xq Terminal; then
-  open -ga Terminal
-  sleep 3
-fi
-
-osascript \
-  -e 'on run argv' \
-  -e 'tell application "Terminal" to do script (item 1 of argv)' \
-  -e 'end run' \
-  "$CMD" >/dev/null
+open -a Terminal "$RUN"
 echo "spawned: $BASE"

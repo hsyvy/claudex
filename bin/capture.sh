@@ -21,7 +21,7 @@ if [ "$MODE" = "auto" ]; then
     [ -f "$f" ] || continue
     grep -q '^status: new$' "$f" || continue
     FIRST="$(sed -n '6p' "$f" | head -c 80)"
-    if "$ROOT/bin/spawn-session.sh" "$f" >/dev/null 2>&1; then
+    if "$ROOT/bin/spawn-session.sh" "$f"; then
       sed -i '' 's/^status: new$/status: spawned/' "$f"
       SPAWNED=$((SPAWNED + 1))
       "$ROOT/bin/notify.sh" "claudex" "session spawned for: $FIRST" || true

@@ -11,6 +11,7 @@ count_new() { grep -El '^status: new$' "$ROOT"/inbox/*.md 2>/dev/null | wc -l | 
 
 BEFORE="$(count_new)"
 "$ROOT/bin/poll-reminders.sh" || true
+"$ROOT/bin/poll-obsidian.sh" || true
 # future pollers (github issues, …) chain here, each guarded with "|| true"
 AFTER="$(count_new)"
 

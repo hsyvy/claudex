@@ -1,0 +1,7 @@
+~/Documents/MyVault/Claudex
+# poll-obsidian.sh reads the FIRST line of obsidian.local (this file, minus
+# .example) as the vault folder to scan. Copy it and set your path:
+#   cp obsidian.local.example obsidian.local && $EDITOR obsidian.local
+# Env override for manual runs: CLAUDEX_OBSIDIAN_DIR=... bin/poll-obsidian.sh
+# Point it at a SUBFOLDER (Layer 1 scope), not your whole vault, unless you
+# also want bare `#claudex` checkboxes anywhere in the vault to be picked up.

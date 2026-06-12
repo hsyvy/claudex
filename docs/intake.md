@@ -27,13 +27,71 @@ Shortcuts.app → New Shortcut, name it **Send to claudex**:
    `/Users/h/Projects/claudex/bin/inbox.sh --source shortcut`
 3. Optional: enable "Use with Siri" and record a phrase.
 
+### Obsidian — `poll-obsidian.sh`
+
+Write tasks in your vault; the poller imports them as inbox items and marks each
+consumed so nothing imports twice. Point it at a folder once:
+
+```
+cp obsidian.local.example obsidian.local   # then edit the path (gitignored)
+# or, for a manual run:  CLAUDEX_OBSIDIAN_DIR=~/Vault/Claudex bin/poll-obsidian.sh
+```
+
+**Three-state lifecycle** (the `draft` gate is what Reminders/Siri can't give you
+— a half-written task is ignored until you finalize it):
+
+| state | dedicated note (frontmatter) | inline tag |
+|---|---|---|
+| draft — ignored | `claudex: draft` | `#claudex/draft` |
+| ready — imported | `claudex: new` | bare `#claudex` |
+| sent — consumed (poller writes) | `claudex: sent` | box checked `- [x]` |
+
+**The marker's location sets the task's scope:**
+
+- **File flag + prose body → one task** (the default). The whole note is the
+  directive — write a real spec with links and acceptance criteria. Poller flips
+  the frontmatter to `sent` and stamps `claudex_inbox:` with the item id.
+  ```markdown
+  ---
+  claudex: new
+  project: reflect-arrow-out
+  ---
+  The undo animation stutters on first tap after a level loads. Acceptance: …
+  ```
+- **File flag + checklist body → fan-out**, one task per `- [ ]` line (a batch
+  released by a single flag). Each box is checked as it imports; the file flips
+  to `sent` once no unchecked box remains (a line that fails to import keeps its
+  `- [ ]` and retries next cycle). Per-line `#hints` ride along for routing.
+  ```markdown
+  ---
+  claudex: new
+  ---
+  - [ ] fix the undo animation #reflect
+  - [ ] draft a README for the harness
+  ```
+- **No file flag, a `- [ ]` line tagged bare `#claudex`** anywhere (e.g. in a
+  daily note) → that line is one task; the box is checked on import. A file flag
+  wins over inline tags inside it (no double-counting).
+
+**Keep the vault outside `~/Documents`** (and `~/Desktop`/`~/Downloads`). Those
+are macOS TCC-protected: the launchd capture job runs `/bin/bash`, which has no
+Full Disk Access, so it silently reads nothing there (the poller logs a loud
+"cannot read" line if it hits this). A vault under `~/` proper needs no grant.
+
+Imported items carry `source: obsidian` and flow through the same funnel
+(`inbox.sh`) and spawn machinery as every other channel. **Efficiency:** Layer 1
+scans only the configured folder; Layer 2 uses `ripgrep` over `*.md` (skips
+attachments) to a candidate list before applying exact rules — fine to tens of
+thousands of notes. Correctness is the status flag, never mtime or Obsidian's
+internal cache, so a `sent`/checked item is never re-imported.
+
 ### Scheduled capture → spawned sessions
 
 `bin/capture.sh` runs every `capture_interval_mins` (policies.md) via the launchd job `com.claudex.capture`, installed by `bin/install-capture.sh`. Log: `~/Library/Logs/claudex/capture.log`.
 
 With `intake_mode: auto`, each new item spawns a dedicated claudex session (`/user-task`) that owns it end-to-end:
 
-- **`spawn_target: desktop`** — `bin/spawn-session.sh` fires `claude://code/new?q=...` so the session opens in the Claude app with the `/user-task` prompt prefilled. It omits `folder=` by default, which avoids the external workspace trust prompt and relies on Claude's current Code workspace being claudex. Then `bin/desktop-enter.sh` sends Return with the Swift AX helper app built by `bin/build-desktop-enter-helper.sh` and verifies that Claude logged `LocalSessions.start:`. Run `bin/setup-desktop-enter-helper.sh` once to build the helper and grant Accessibility. If macOS has not trusted the helper, the composer stays staged and you press Enter once. Set `CLAUDEX_DESKTOP_WITH_FOLDER=1` to restore the old rooted deeplink.
+- **`spawn_target: desktop`** — `bin/spawn-session.sh` fires `claude://code/new?q=...&folder=...` so the session opens in the Claude app with the `/user-task` prompt prefilled and rooted in claudex. Before opening, it syncs Claude's `dispatchTrustedCodeWorkspaces` entry with `bin/trust-claude-code-workspace.sh`, so the trust-workspace dialog should not appear. Then `bin/desktop-enter.sh` sends Return with the Swift AX helper app built by `bin/build-desktop-enter-helper.sh` and verifies that Claude logged `LocalSessions.start:`. Run `bin/setup-desktop-enter-helper.sh` once to build the helper and grant Accessibility. If macOS has not trusted the helper, the composer stays staged and you press Enter once. Set `CLAUDEX_DESKTOP_WITHOUT_FOLDER=1` to omit `folder=`.
 - **`spawn_target: terminal`** — `bin/spawn-session.sh` writes a `.command` and opens it with Terminal via LaunchServices. Zero-touch, starts immediately, works from any Space and from launchd. No extra permissions. Use this if you want fully hands-off spawning.
 
 With `intake_mode: suggest`, you just get a notification and triage via `/inbox`.
@@ -57,7 +115,7 @@ When triage parks an item with open questions (you get a notification), answer t
 
 - First Reminders access triggers a macOS Automation permission prompt (System Settings → Privacy & Security → Automation). If the launchd run is denied silently, run `bin/poll-reminders.sh` once in a terminal and approve the prompt.
 - Desktop auto-Enter uses a repo-owned Swift AX helper, not CUA. Setup: `bin/setup-desktop-enter-helper.sh`. Set `CLAUDEX_DESKTOP_ENTER_FALLBACKS=1` only if you want to try `cliclick`, Swift script, and System Events after the helper fails.
-- `folder=` deeplinks use Claude's `dispatchTrustedCodeWorkspaces`, which is separate from `localAgentModeTrustedFolders`. If you restore `CLAUDEX_DESKTOP_WITH_FOLDER=1` and see "Trust workspace" again, run `bin/trust-claude-code-workspace.sh`.
+- `folder=` deeplinks use Claude's `dispatchTrustedCodeWorkspaces`, which is separate from `localAgentModeTrustedFolders`. Desktop spawning syncs this automatically; if you still see "Trust workspace", run `bin/trust-claude-code-workspace.sh`.
 - Newline in `q=` does not submit the Code composer. I also checked Claude's scheduled-task path: it can internally start sessions, but the running app loads scheduled tasks into memory only on initialization and `runNow` is renderer IPC-gated, so it is not a live no-input substitute for Return.
 - Job status: `launchctl print gui/$(id -u)/com.claudex.capture | grep -E 'state|interval'`
 - Uninstall: `launchctl bootout gui/$(id -u)/com.claudex.capture && rm ~/Library/LaunchAgents/com.claudex.capture.plist`

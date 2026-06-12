@@ -3,3 +3,4 @@ paths.local.json
 .DS_Store
 dashboard/data.json
 icon-candidates/
+obsidian.local

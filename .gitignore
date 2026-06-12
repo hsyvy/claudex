@@ -2,3 +2,4 @@ paths.local.json
 .locks/
 .DS_Store
 dashboard/data.json
+icon-candidates/

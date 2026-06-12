@@ -1,0 +1,62 @@
+{
+  "task": "T-0010",
+  "ts": "2026-06-12T07:19:01Z",
+  "session_id": "2652ff76-7b39-4322-9e6e-863172474562",
+  "is_error": false,
+  "num_turns": 32,
+  "duration_ms": 404733,
+  "total_cost_usd": 2.0982579999999995,
+  "usage": {
+    "input_tokens": 6623,
+    "cache_creation_input_tokens": 58193,
+    "cache_read_input_tokens": 1587964,
+    "output_tokens": 27515,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 58193,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 983,
+        "cache_read_input_tokens": 73421,
+        "cache_creation_input_tokens": 601,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 601
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 1261,
+      "outputTokens": 19,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.001356,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    },
+    "claude-opus-4-8[1m]": {
+      "inputTokens": 6623,
+      "outputTokens": 27515,
+      "cacheReadInputTokens": 1587964,
+      "cacheCreationInputTokens": 58193,
+      "webSearchRequests": 0,
+      "costUSD": 2.0969019999999996,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "Done. Both onboarding fixes are implemented, the assets regenerated, certified, and committed.\n\n## What changed\n\n**`OnboardingLevelGenerator.cs`** (+ a stale \"9\" comment in `OnboardingSetup.cs`), then regenerated via Unity batchmode (`Generate Onboarding`):\n\n**Fix 1 — condensed 9 → 5 boards** with a clean escalation:\n1. **Verb** — tap one arrow (HUD hidden)\n2. **FreeOrder** — three free arrows, any order *(merges old Repeat + FreeOrder)*\n3. **Wall** — only some arrows free; blocking taught consequence-free\n4. **Stakes** — hearts ink in, first win overlay, unique unthread order\n5. **Bend** — a `/` mirror bends the arrow out the side\n\nDropped as re-teaches/campaign-deferred: the second mirror `\\`, the straight long-body, and the L-body bridge. Progressive reveal preserved (HUD/hearts hidden boards 1–3, inking in from board 4; tap-word + idle nudge stay on board 1).\n\n**Fix 2 — fixed cell/arrow size.** All five boards now leave `minCellsAcrossOverride` at `0` (was 5 on board 1, 6 on boards 2–6), so `BoardCamera.minCellsAcross = 7` (campaign default) applies uniformly. Arrows are now one constant size from board 1 into the campaign. Campaign default and camera clamp constants untouched.\n\n**Assets:** `Onboarding.asset` now lists 5 steps (all `minCellsAcrossOverride: 0`); 4 renamed/new board assets added, 8 orphaned old boards removed.\n\n## Verification\n- **Solver certifier** (`tools/level-solver-cli/run.sh`): all 5 onboarding boards + all 30 campaign levels **PASS**, exit 0.\n- Unity batchmode regeneration compiled and ran clean (exit 0).\n- No automated runtime test runner exists; the human play-test checklist (5-board count, constant arrow size from board 1) is spelled out in the commit body — which is the project's sanctioned channel for rich context, since `CHANGELOG.agent.md` is hook-generated from commit subjects and must not be hand-edited.\n\nCommitted in two commits (`1a78eae` redesign + `e60998d` the hook's pending auto-log). The untracked `Build Profiles/`, `ios-sce"
+}

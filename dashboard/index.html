@@ -69,6 +69,7 @@
 <script>
 const STATUS_ORDER = ["dispatched","blocked-needs-input","stalled","failed","review","open","done"];
 const openIds = new Set();
+const openFolds = new Set();   // task-id::block-name of expanded <details>, persisted across re-renders
 const esc = s => (s ?? "").toString().replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const chip = s => `<span class="chip s-${esc(s)}${s==="dispatched" ? " pulse" : ""}">${esc(s)}</span>`;
 const when = ts => { const d = new Date(ts); return isNaN(d) ? esc(ts) : d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}); };
@@ -78,7 +79,10 @@ const blank = s => !s || !s.trim() || ["none","none yet","pending"].includes(s.t
 function detailRow(t, cols) {
   const block = (name, body, opts = {}) => {
     if (blank(body)) return "";
-    if (opts.fold) return `<details><summary>${esc(name)}</summary><div class="block ${opts.cls||""}"><pre>${esc(body.trim())}</pre></div></details>`;
+    if (opts.fold) {
+      const key = `${t.id}::${name}`;
+      return `<details data-fold="${esc(key)}"${openFolds.has(key) ? " open" : ""}><summary>${esc(name)}</summary><div class="block ${opts.cls||""}"><pre>${esc(body.trim())}</pre></div></details>`;
+    }
     return `<div class="block ${opts.cls||""}"><h3>${esc(name)}</h3><pre>${esc(body.trim())}</pre></div>`;
   };
   return `<tr class="detail"><td colspan="${cols}">
@@ -159,6 +163,12 @@ document.getElementById("root").addEventListener("click", e => {
   openIds.has(id) ? openIds.delete(id) : openIds.add(id);
   if (lastData) render(lastData);
 });
+
+document.getElementById("root").addEventListener("toggle", e => {
+  const det = e.target;
+  if (!det.dataset || !det.dataset.fold) return;
+  det.open ? openFolds.add(det.dataset.fold) : openFolds.delete(det.dataset.fold);
+}, true);   // capture: <details> toggle does not bubble
 
 let lastData = null;
 async function tick() {

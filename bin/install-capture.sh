@@ -12,10 +12,10 @@ MINS="$(grep -E '^capture_interval_mins:' "$ROOT/policies.md" 2>/dev/null | head
 SECS=$((MINS * 60))
 
 # launchd hands jobs a minimal PATH (/usr/bin:/bin:/usr/sbin:/sbin) that omits
-# ~/.local/bin and Homebrew, where claude/cua-driver/jq live. Bake their dirs
-# into the job's PATH so capture → spawn-session → desktop-finish can find them.
+# ~/.local/bin and Homebrew, where claude/jq/cliclick may live. Bake their dirs
+# into the job's PATH so capture → spawn-session → desktop-enter can find them.
 BINDIRS=""
-for b in claude cua-driver jq; do
+for b in claude jq cliclick; do
   p="$(command -v "$b" 2>/dev/null)" || continue
   d="$(dirname "$p")"
   case ":$BINDIRS:" in *":$d:"*) ;; *) BINDIRS="${BINDIRS:+$BINDIRS:}$d" ;; esac

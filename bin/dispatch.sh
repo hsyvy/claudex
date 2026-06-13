@@ -53,8 +53,11 @@ MODEL="$(grep -E '^model:' "$DOSSIER" | head -1 | awk '{print $2}')"
 MODEL="${MODEL//[\"\\]/}"
 
 if [ -z "$RESUME_SESSION" ]; then
-  # Directive = section between '## Directive' and the next '## '
-  DIRECTIVE="$(awk '/^## Directive/{f=1;next} /^## /{f=0} f' "$TASK_FILE")"
+  # Directive = body between '## Directive' and the next SIBLING section header.
+  # Stop only at the known task-template siblings, not at any '## ' — directives
+  # routinely embed '## ' subheadings (e.g. a doc to write verbatim), and a bare
+  # '/^## /' terminator silently truncates the directive at the first one.
+  DIRECTIVE="$(awk '/^## Directive/{f=1;next} /^## (Verification|Follow-ups|Reviews|Outcome|Log)/{f=0} f' "$TASK_FILE")"
   [ -n "$DIRECTIVE" ] || die "task $TASK has an empty '## Directive' section"
 fi
 

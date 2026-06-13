@@ -1,0 +1,62 @@
+{
+  "task": "T-0013",
+  "ts": "2026-06-13T10:24:54Z",
+  "session_id": "ce7c0ee3-5955-4fd2-b11b-6b332ec7d212",
+  "is_error": false,
+  "num_turns": 5,
+  "duration_ms": 56628,
+  "total_cost_usd": 0.32604249999999996,
+  "usage": {
+    "input_tokens": 6236,
+    "cache_creation_input_tokens": 14022,
+    "cache_read_input_tokens": 121353,
+    "output_tokens": 3730,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 14022,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 247,
+        "cache_read_input_tokens": 29517,
+        "cache_creation_input_tokens": 358,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 358
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 651,
+      "outputTokens": 13,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.000716,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    },
+    "claude-opus-4-8[1m]": {
+      "inputTokens": 6236,
+      "outputTokens": 3730,
+      "cacheReadInputTokens": 121353,
+      "cacheCreationInputTokens": 14022,
+      "webSearchRequests": 0,
+      "costUSD": 0.3253265,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "I've logged the blocker to `.claude/state/QUESTIONS.md` and am stopping cleanly rather than guessing. **No files were created and nothing was committed.**\n\nTo summarize what I need to proceed:\n\n- **Edit 1** — the full verbatim content for `docs/level-design-guide.md`. What you provided ends at the intro paragraph and forward-references \"§4.4\" (the zero-reflection budget) that the guide is supposed to be authoritative for, but that section (and presumably the rest, §1–§4) isn't in the text.\n- **Edit 2** — its full description; only Edit 1 was included.\n\nPaste both and I'll make the two edits and commit (docs-only — I won't touch any `.asset`, scene, or C# file)."
+}

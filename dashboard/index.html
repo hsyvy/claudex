@@ -73,6 +73,7 @@ const openFolds = new Set();   // task-id::block-name of expanded <details>, per
 const esc = s => (s ?? "").toString().replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const chip = s => `<span class="chip s-${esc(s)}${s==="dispatched" ? " pulse" : ""}">${esc(s)}</span>`;
 const when = ts => { const d = new Date(ts); return isNaN(d) ? esc(ts) : d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}); };
+const since = ts => { const s = Math.floor((Date.now() - new Date(ts).getTime())/1000); if (isNaN(s)) return esc(ts); if (s < 60) return s+"s ago"; if (s < 3600) return Math.floor(s/60)+"m ago"; return Math.floor(s/3600)+"h ago"; };
 const money = c => c > 0 ? `$${c.toFixed(2)}` : "—";
 const blank = s => !s || !s.trim() || ["none","none yet","pending"].includes(s.trim().toLowerCase());
 
@@ -93,6 +94,32 @@ function detailRow(t, cols) {
     ${block("Log", t.log, {fold:true, cls:"muted"})}
     ${blank(t.outcome) && blank(t.reviews) && blank(t.followups) ? '<div class="block muted"><pre>no outcome recorded yet</pre></div>' : ""}
   </td></tr>`;
+}
+
+function capturePanel(c) {
+  if (!c) return "";
+  const fold = (key, label, body) => `<details data-fold="${esc(key)}"${openFolds.has(key) ? " open" : ""}><summary>${esc(label)}</summary><div class="block muted"><pre>${esc(body)}</pre></div></details>`;
+  const fresh = c.lastRun && (Date.now() - new Date(c.lastRun).getTime()) < ((c.intervalMin || 1) * 60000 * 3 + 60000);
+  const health = !c.loaded || c.lastExit !== 0 ? "bad" : (fresh ? "ok" : "warn");
+  const dot = `<span class="${health}">●</span>`;
+  const o = c.obsidian || {};
+  let obsLine;
+  if (!c.obsidianConfigured) obsLine = `<span class="dim">obsidian — not configured (set obsidian.local)</span>`;
+  else if (o.error) obsLine = `<span class="bad">obsidian — ${esc(o.error)}</span>`;
+  else obsLine = `obsidian — <span class="ok">imported ${o.imported ?? "—"}</span> last cycle <span class="dim">· ${esc(o.dir || "")}</span>`;
+  const ct = c.controls || {};
+  const cmds = [["run now", ct.runNow], ["pause", ct.pause], ["resume", ct.resume]]
+    .filter(x => x[1]).map(x => x[0].padEnd(8) + "  " + x[1])
+    .concat(["config    edit policies.md (intake_mode / capture_interval_mins) → bin/install-capture.sh"]).join("\n");
+  return `
+    <h2>Capture loop ${dot}</h2>
+    <div class="panel card">
+      <div>${dot} job ${c.loaded ? "loaded" : '<span class="bad">not loaded</span>'} · mode <b>${esc(c.mode || "?")}</b> · every ${esc(c.intervalMin ?? "?")}m · runs ${esc(c.runs ?? "—")} · last exit ${esc(c.lastExit ?? "—")}</div>
+      <div class="small dim">last cycle ${c.lastRun ? since(c.lastRun) : "—"} · spawned ${esc(c.spawned ?? "—")} · ${esc(c.pending ?? 0)} item(s) pending</div>
+      <div class="small" style="margin-top:6px">${obsLine}</div>
+      ${fold("capture::log", "log tail", (c.logTail || []).join("\n"))}
+      ${fold("capture::controls", "controls (run in a terminal)", cmds)}
+    </div>`;
 }
 
 function render(d) {
@@ -138,6 +165,7 @@ function render(d) {
   }).join("");
 
   document.getElementById("root").innerHTML = `
+    ${capturePanel(d.capture)}
     <h2>Projects (${d.projects.length})</h2>
     <div class="cards">${projects || '<div class="panel card dim">no projects onboarded</div>'}</div>
     <h2>Active tasks (${active.length})</h2>

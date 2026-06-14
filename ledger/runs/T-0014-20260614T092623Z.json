@@ -1,0 +1,62 @@
+{
+  "task": "T-0014",
+  "ts": "2026-06-14T09:26:23Z",
+  "session_id": "01da0bbe-b532-4776-b185-f8c2bc851ad3",
+  "is_error": false,
+  "num_turns": 25,
+  "duration_ms": 314679,
+  "total_cost_usd": 1.7275595000000001,
+  "usage": {
+    "input_tokens": 7229,
+    "cache_creation_input_tokens": 55064,
+    "cache_read_input_tokens": 978023,
+    "output_tokens": 25951,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 55064,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 938,
+        "cache_read_input_tokens": 69741,
+        "cache_creation_input_tokens": 685,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 685
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 2913,
+      "outputTokens": 15,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.0029879999999999998,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    },
+    "claude-opus-4-8[1m]": {
+      "inputTokens": 7229,
+      "outputTokens": 25951,
+      "cacheReadInputTokens": 978023,
+      "cacheCreationInputTokens": 55064,
+      "webSearchRequests": 0,
+      "costUSD": 1.7245715000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "Done. The backend is built, tested, and committed in two logical commits, with `Data/` left pristine (the remaining untracked/modified files were all pre-existing and unrelated to this task).\n\n## What was built\n\n**`tools/level-designer/`** — a zero-dependency Python 3 (stdlib-only) server:\n\n- **`serve.py`** — `ThreadingHTTPServer` bound to **`127.0.0.1` only**, default port `8770` (`--port`/`$PORT`). Resolves the repo root via `git rev-parse` with a walk-up fallback, so `Data/` and `leveltool` are found from any CWD. All `.asset` decode/encode goes strictly through `tools/level-design/leveltool` (no codec duplication); `leveltool.solve` powers the live check.\n- **`web/index.html`** — placeholder page that confirms the backend is running and documents the API (real UI is the follow-up task).\n- **`selftest.py`** — boots the server on an ephemeral port; **30/30 PASS**, leaves `Data/` pristine.\n- **`README.md`** — run instructions, full contract, localhost-only + build-revert caveats.\n\n## Contract implemented exactly\n\n| Endpoint | Notes |\n|---|---|\n| `GET /api/levels` | Campaign-only, ordered by `Campaign.asset`, 1-based `campaignIndex`, no solver |\n| `GET /api/levels/{id}` | Wire JSON; 404 if unknown |\n| `PUT /api/levels/{id}` | Overwrites `.asset` only → **preserves `.meta` GUID + Campaign ref**; returns `{ok, id, solvable, git}` |\n| `POST /api/levels` | Allocates next `Level_Mirror_NN` (or safe `basename`), writes fresh-`uuid4` `.meta`, appends to `Campaign.asset`; returns created JSON (201) |\n| `POST /api/solve` | `{solvable, order}` |\n| `GET /api/git/status` | branch/head/dirty + changed & untracked files filtered to `Data/` |\n\n**Security:** strict `^[A-Za-z0-9_]+$` allowlist + path containment inside `Data/` (no `..`, slashes, or absolute paths — rejected before any FS access); bounds/overlap/contiguity/duplicate-mirror/enum validation; **400 (never 500)** on bad input. Selftest verifies traversal attempts write nothing.\n\n**Commits:**\n1. `chore(level-design)` — tr"
+}

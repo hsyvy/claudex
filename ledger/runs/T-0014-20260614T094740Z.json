@@ -1,0 +1,52 @@
+{
+  "task": "T-0014",
+  "ts": "2026-06-14T09:47:40Z",
+  "session_id": "01da0bbe-b532-4776-b185-f8c2bc851ad3",
+  "is_error": false,
+  "num_turns": 41,
+  "duration_ms": 497634,
+  "total_cost_usd": 3.8784525,
+  "usage": {
+    "input_tokens": 2391,
+    "cache_creation_input_tokens": 104120,
+    "cache_read_input_tokens": 3982245,
+    "output_tokens": 33367,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 104120,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1058,
+        "cache_read_input_tokens": 118684,
+        "cache_creation_input_tokens": 793,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 793
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-opus-4-8": {
+      "inputTokens": 2391,
+      "outputTokens": 33367,
+      "cacheReadInputTokens": 3982245,
+      "cacheCreationInputTokens": 104120,
+      "webSearchRequests": 0,
+      "costUSD": 3.8784525,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "All fixes are in, tested, and committed. Here's what I changed.\n\n## Summary\n\n**48/48 selftest checks pass, exit 0; `Data/` left pristine.** Verified all 40 levels are byte-stable through the live server PUT path.\n\n### Blockers\n1. **YAML/asset injection** — `validate_and_build` now rejects any `displayName` containing a control char (`ord(c) < 0x20` or `0x7f` — so no `\\n`/`\\r`/`\\t`) and caps it at 120 chars; `basename` is capped at 64 and can only contain `[A-Za-z0-9_]`. The codec is never trusted to sanitize.\n2. **Trailing-newline regex bypass** — `ID_RE` changed from `^...$` to `\\A[A-Za-z0-9_]+\\Z` and validated with `re.fullmatch` everywhere (`safe_asset_path`, used by every id/basename path). `\"Level_Mirror_01\\n\"` is now rejected.\n3. **DNS-rebinding / CSRF** — new `_origin_allowed()` guard runs before every route: requires an exact loopback `Host`, plus an exact loopback `Origin` on `POST`/`PUT` when one is present; otherwise `403`.\n4. **Byte-stable PUT** — `emit_asset` (in `leveltool.py`) no longer sorts `mirrorCells`/`mirrorKinds`, and `level_to_json` no longer sorts mirrors. Mirror order is preserved end-to-end, so an unchanged GET→PUT is a **zero git diff**. `gen.py` confirmed still emits valid, solvable levels.\n\n### Minors\n5. **Orphan `.meta`** — `basename_taken` treats a name as taken if *either* `.asset` or `.asset.meta` exists; `next_free_basename` scans both, so a stale orphan can't produce a dangling Campaign reference.\n6. **Concurrency** — PUT-save and POST-create+Campaign-append run under a module-level `threading.Lock`; all writes go through `write_text_atomic` (same-dir temp + `os.replace`).\n7. **No exception leak** — the generic handler logs the full traceback to stderr and returns a bare `internal error` body.\n8. **git status `-z`** — parsed with `--porcelain -z`, NUL-split, with rename/copy orig-field handling.\n9. **gen-report.txt** — removed from the index and added to `.gitignore`.\n\n### Commits added (on top of the original two)\n- `1d66db4` — le"
+}

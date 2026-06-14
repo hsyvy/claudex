@@ -1,0 +1,62 @@
+{
+  "task": "T-0015",
+  "ts": "2026-06-14T10:11:41Z",
+  "session_id": "e28fc096-cfa2-4c8d-9ca4-7c87f8982693",
+  "is_error": false,
+  "num_turns": 47,
+  "duration_ms": 901016,
+  "total_cost_usd": 5.893295,
+  "usage": {
+    "input_tokens": 7949,
+    "cache_creation_input_tokens": 186672,
+    "cache_read_input_tokens": 4709780,
+    "output_tokens": 65162,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 186672,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 847,
+        "cache_read_input_tokens": 152806,
+        "cache_creation_input_tokens": 579,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 579
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 2815,
+      "outputTokens": 15,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.0028899999999999998,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    },
+    "claude-opus-4-8[1m]": {
+      "inputTokens": 7949,
+      "outputTokens": 65162,
+      "cacheReadInputTokens": 4709780,
+      "cacheCreationInputTokens": 186672,
+      "webSearchRequests": 0,
+      "costUSD": 5.8904049999999994,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "Done. The level designer **frontend** is built, verified, and committed.\n\n## What shipped\n\nA vanilla HTML/CSS/JS editor (no build step) in `tools/level-designer/web/`, served as-is by the existing T-0014 backend over same-origin relative fetches:\n\n- **`engine.js`** — pure, no-DOM march/reflect engine. A faithful port of the canonical rule, confirmed identical across all three sources I read (`LevelSolverCore.MarchCanExit`, `leveltool.march_exit`, `BoardController.TryMarchExit`): march starts at the cell *beyond* the head, the arrow's own body is passable, edges exit, mirror loops can't.\n- **`app.js` + `index.html` + `styles.css`** — canvas board with the mockup's paper/ink/coral feel. Every explicit affordance: drag-to-draw arrows (release sets head dir), head-handle drag to extend/shrink length, 4-way pad **and** arrow keys for head direction, Delete/Erase/right-click removal, one-click mirror cycle `empty → / → \\ → removed`, inline invalid-state highlights, debounced live **SOLVABLE/UNSOLVABLE** badge (warns, never blocks), and a `Data/`-scoped git banner with a copy-able commit command that never runs git itself.\n- **Play mode** — tap an arrow to march/reflect/animate off the edge (or shake + flash the blocker), win when cleared, Reset to restore.\n- **`selftest.html`** (`?selftest=1`) — replays the solver's `order` for campaign levels through `engine.js` and asserts each WINS, plus hand-built `/`, `\\`, double-bounce, block, and 8-way reflect cases.\n\n## Verification (real, not asserted)\n- Headless parity run: **16/16 PASS**, including **10/10 campaign levels** winning under `engine.js`.\n- Browser QA via `/browse`: editor renders, no console errors, draw gesture creates a correct 3-cell arrow, **Play firing works** (4→3→…→cleared with the win overlay), git badge correctly tracks `Data/`.\n- **`Data/` left pristine** — no `.asset`/`Campaign.asset` changes; commit `b67322b` contains only `web/` UI + README.\n\nOne change I made beyond the spec letter: the git **badge** "
+}

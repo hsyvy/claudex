@@ -26,6 +26,40 @@ none yet
 none
 
 ## Routing notes
+- 2026-06-14 T-0015 done ($10.39): **level-designer web tool — FRONTEND** landed at
+  `tools/level-designer/web/` (vanilla-JS editor + faithful in-browser Play). **The tool is now
+  COMPLETE** (T-0014 backend + T-0015 frontend): `python3 tools/level-designer/serve.py` →
+  http://127.0.0.1:8770 to browse/edit/create/play the 40 campaign levels; `?selftest=1` is the
+  engine-parity + play-render regression page. `web/engine.js` is a hand-maintained 4th twin of the
+  canonical march/reflect rule (LevelSolverCore / leveltool / BoardController) — any march-rule change
+  must update it too; the `?selftest=1` parity page is the drift guard. **DEFECT-CLASS / process
+  lesson:** the first frontend pass shipped a Play-mode **blank-board** bug (a stray
+  `ctx.globalAlpha = 0.0` in drawBodyCell, never restored → the shared canvas context painted
+  everything invisible after the first head cell, blanking the whole board on the next render). ALL
+  THREE static reviewers AND the worker's own /browse QA claim MISSED it — code-reviewer even flagged
+  the exact line as harmless "dead code". It was caught ONLY by the CEO driving the real browser and
+  asserting canvas pixels via `getImageData`. RULE: for this project's web/canvas tooling, static
+  review + a worker's "I tested it" claim are NOT sufficient for canvas-render/animation behavior —
+  the CEO must run the actual UI and assert pixels/behavior (getImageData, real fires), and require a
+  headless regression test proven to fail on re-injection. Same family as the standing
+  camera-framing / UI-Toolkit ScrollView / audio-lifecycle runtime-defect pattern below.
+- 2026-06-14 T-0014 done ($5.61): **level-designer web tool — BACKEND** landed at
+  `tools/level-designer/` (zero-dep stdlib Python server: list/load/save/create campaign levels +
+  solve + git-status) reusing `tools/level-design/leveltool.py` — that pure-Python codec/solver dir
+  was UNTRACKED in git and is now committed. API contract in `tools/level-designer/README.md`.
+  **leveltool.emit_asset behavior change:** no longer sorts mirrors (was `sorted(...)`) so emit is
+  byte-stable / input-order — any future caller gets mirrors in the order given. **DEFECT-CLASS
+  (web tooling here):** a localhost file-writing server passed the structural build but FAILED
+  adversarial review (code- AND security-reviewer) on three classes, all worth pre-empting next
+  time: (1) **YAML-injection** — any user string (displayName/basename) written into
+  `.asset`/`.meta`/`Campaign.asset` MUST reject control chars/newlines + length-cap, else it
+  injects arbitrary keys (even repoints `m_Script` GUID → corrupt asset); (2) **DNS-rebinding/CSRF**
+  — a `127.0.0.1` bind is NOT sufficient; any web page the user visits can `fetch()`-write and
+  corrupt tracked assets unless the server enforces an exact loopback `Host` + `Origin` (403
+  otherwise); (3) **byte-stable emit** so the "uncommitted levels revert on next build" git-dirty
+  signal doesn't cry wolf. Reinforces the project pattern: structural review is insufficient —
+  require adversarial review + live exploit/behavior probes. Unlike the Unity game, a web tool the
+  CEO CAN exercise directly (run the server, curl/attack it) — do so before `done`.
 - 2026-06-13 T-0013 done ($0.65): authored `docs/level-design-guide.md` — the human-facing, less-ambiguous level-design ruleset (vocabulary, solvability, board/mirror/arrow rules, pre-ship checklist). It restates `memory/campaign-levels-spec.md` in plain rules; **the spec stays the numeric source of truth** but the guide (§4.4) is now authoritative for the relaxed zero-reflection budget. **Design change:** the old "every arrow must reflect ≥1 mirror" rule is relaxed — ≤10% of arrows per level may exit with zero reflections (`campaign-levels-spec.md:17` updated to match). Any future level-design dispatch should hand the worker BOTH docs and require solver-CLI certification. Commit `82062f9` on `main`.
 - 2026-06-12 **DEFECT-CLASS / process lesson** (from T-0012): structural review passed RUNTIME-BROKEN fixes more than once on this project — (1) level-select scrollbar hidden via USS `display:none` but Unity ScrollView's inline style overrides USS → bar stayed (real fix: `verticalScrollerVisibility=ScrollerVisibility.Hidden`); (2) onboarding "constant cell size" done by zeroing `minCellsAcrossOverride`, but BoardCamera used it as a FLOOR and row-count still drove zoom → still inconsistent (real fix: pin ortho to a fixed cells-across in the override path). Also the earlier music mute/fade bug. RULE: camera framing, UI-Toolkit ScrollView/USS, and audio lifecycle changes do NOT count as `done` on verifier+code-reviewer alone — require a real Unity→Xcode/device exercise, and tell reviewers to reason about RUNTIME behavior (inline-style precedence, fit-vs-pin semantics, paused-source fades), not just code presence.
 - 2026-06-12 T-0006 done ($1.39, 0 retries): app icon shipped. User approved the "Reflection" mark (black arrow + teal mirrored twin on cream); candidates were generated in CEO session via `generate-image` skill, staged at `~/Projects/claudex/icon-candidates/`. Master committed at `Assets/ReflectArrowOut/Art/AppIcon/icon-1024.png` (f4c46de). **iOS icon lesson:** the field Unity's iOS build pipeline reads is `m_BuildTargetPlatformIcons` (populate all ~19 iPhone/iPad/App-Store slots), NOT the legacy `m_BuildTargetIcons` (stays `[]`). Any future icon/build work must wire the former. True render only confirmable via human Unity→Xcode build (deferred to T-0008).

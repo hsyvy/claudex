@@ -1,0 +1,52 @@
+{
+  "task": "T-0015",
+  "ts": "2026-06-14T10:43:40Z",
+  "session_id": "e28fc096-cfa2-4c8d-9ca4-7c87f8982693",
+  "is_error": false,
+  "num_turns": 22,
+  "duration_ms": 476719,
+  "total_cost_usd": 4.4997395000000004,
+  "usage": {
+    "input_tokens": 5979,
+    "cache_creation_input_tokens": 185269,
+    "cache_read_input_tokens": 3749609,
+    "output_tokens": 29694,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 185269,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1173,
+        "cache_read_input_tokens": 199695,
+        "cache_creation_input_tokens": 1024,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1024
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-opus-4-8": {
+      "inputTokens": 5979,
+      "outputTokens": 29694,
+      "cacheReadInputTokens": 3749609,
+      "cacheCreationInputTokens": 185269,
+      "webSearchRequests": 0,
+      "costUSD": 4.4997395000000004,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "Done. Committed `460453c` on top of the original.\n\n## Root cause\n`drawBodyCell` ran `ctx.globalAlpha = 0.0` on every head cell and **never restored it**. Because that function draws every cell of every arrow on the shared 2D context, the first head cell pinned `globalAlpha` to 0 for the rest of the session. The next `render()` — e.g. the commit render right after a fire animation's final frame (which ends on a head cell) — called `clearRect` and then drew the grid, mirrors, and all remaining arrows at alpha 0 → fully blank board. My probe confirmed it empirically: `globalAlpha` read back as `0` even while the canvas still showed leftover pixels from an earlier paint.\n\nThis was the same line the review flagged as \"cosmetic/no-op\" — it was actually the blocker. It also explains why only 1 of 4 arrows ever showed in a freshly-rendered level (everything after the first head cell painted invisibly), which I'd missed in the first pass.\n\n## What I changed\n- **Fix:** removed the stray `globalAlpha = 0.0`. Alpha now stays 1 except the already-balanced `0.55→1` in the draw-preview block. The head glyph was always drawn separately by `drawHeadGlyph`, so nothing is lost.\n- **Regression test (required):** `?selftest=1` now boots the *real* editor in a same-origin iframe, fires arrows through the actual canvas pointer handler / `tryFireAt`, waits for the animation, and asserts via `getImageData` that the board canvas has pixels after each fire **and** at win. Proven: with the bug re-injected it reports **2 FAILED · 20/22** (`board NOT blank after fire`, `canvas not blank at win`); with the fix, **ALL PASS · 22/22**. Count-decrement still passed in both, confirming the test isolates rendering from logic.\n- **`setPointerCapture` guarded** in `try/catch` — synthetic PointerEvents have no active pointer and would otherwise throw and abort the fire (also what makes the headless test possible).\n- **Picker double-numbering fixed:** \"1. 1. First Bounce\" → \"1. First Bounce\" (only prepend "
+}

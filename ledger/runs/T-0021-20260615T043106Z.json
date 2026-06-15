@@ -1,0 +1,63 @@
+{
+  "task": "T-0021",
+  "ts": "2026-06-15T04:31:06Z",
+  "pre_sha": "8ac889c1b1470eaef1c77f3ea1724f00b1aed219",
+  "session_id": "e504ea5b-92a3-480f-8977-44f143859afd",
+  "is_error": false,
+  "num_turns": 98,
+  "duration_ms": 752252,
+  "total_cost_usd": 6.735712999999996,
+  "usage": {
+    "input_tokens": 8668,
+    "cache_creation_input_tokens": 127051,
+    "cache_read_input_tokens": 8054246,
+    "output_tokens": 55681,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 127051,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1397,
+        "cache_read_input_tokens": 140922,
+        "cache_creation_input_tokens": 1486,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1486
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 2620,
+      "outputTokens": 19,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.002715,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    },
+    "claude-opus-4-8": {
+      "inputTokens": 8668,
+      "outputTokens": 55681,
+      "cacheReadInputTokens": 8054246,
+      "cacheCreationInputTokens": 127051,
+      "webSearchRequests": 0,
+      "costUSD": 6.732997999999996,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "Done. PR opened: **https://github.com/hsyvy/zavi-mac/pull/1**\n\n## Summary\n\nZavi is now offline-only. The entire cloud path is deleted and both entry points run through the existing on-device `OfflineDictationSession`.\n\n**Build prerequisite:** `whisper.xcframework` was already populated (37M), so the package resolved/built without re-running the fetch script.\n\n**Landed in 4 logical commits on `offline-only`** (never touched `main`):\n\n1. **Teardown** — deleted targets `ZaviNetwork`, `ZaviProtocol`, `ZaviAuth`, `ZaviTelemetry`, plus `Pacer.swift`; removed the 4 gRPC/protobuf deps (kept `swift-collections`); deleted `gateway.proto`, `GoogleService-Info.plist`, and dead Firebase bundling in `make-app.sh`.\n2. **GUI rewire** — `SessionController` always builds the offline engine; dropped gateway/auth/token wiring, the `.online` Pacer case, all auth methods/state, and RPC signposts. `ingest()` consumes `ZaviAudio.TranscriptEvent` directly. Collapsed `TranscriptEvent` to `.final`/`.event`/`.serverError`. Removed the `mode` flag from `EngineSettingsStore`, the Engine picker, the WelcomeView sign-in screen, the Sentry stub, the OAuth URL scheme, and `ZAVI_GATEWAY_*`/`ZAVI_ID_TOKEN`/`ZAVI_SENTRY_DSN`.\n3. **CLI rewire** — `zavi-dictate` uses `OfflineDictationSession` with correct stop ordering (drain pump → `endCapture()` → await consumer), plus the `ZAVI_MODEL_PATH` override with `WhisperModelStore` fallback/download for the headless binary.\n4. **Tests** — replaced the obsolete `PacerTests` (tested the deleted `Pacer`) with `AudioFrameTests` to keep all 5 targets populated.\n\n**Final state:** `swift build` green, `swift test` green (5 targets, 33 tests, 0 failures), and the cloud-reference grep comes back with only `OfflineDictationSession` substring matches.\n\n## Two things to flag\n\n- **Pre-existing, unrelated test failure I fixed to get a green suite:** `TextInjectorTests.testDefaultInitWiresThreeStrategies` asserted `[\"ax\",\"keystrokes\",\"clipboard\"]`, but `TextInjector()`'s pro"
+}

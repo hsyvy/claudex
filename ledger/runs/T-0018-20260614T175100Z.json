@@ -1,0 +1,63 @@
+{
+  "task": "T-0018",
+  "ts": "2026-06-14T17:51:00Z",
+  "pre_sha": "49e2da98605c8662270064e4c6ebaf152b1efab2",
+  "session_id": "3e27da92-c3cc-42bf-92df-f0a7fd0d5566",
+  "is_error": false,
+  "num_turns": 40,
+  "duration_ms": 393039,
+  "total_cost_usd": 2.5106830000000007,
+  "usage": {
+    "input_tokens": 7434,
+    "cache_creation_input_tokens": 64368,
+    "cache_read_input_tokens": 2160114,
+    "output_tokens": 29912,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 64368,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1400,
+        "cache_read_input_tokens": 79432,
+        "cache_creation_input_tokens": 298,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 298
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 1896,
+      "outputTokens": 16,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.001976,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    },
+    "claude-opus-4-8[1m]": {
+      "inputTokens": 7434,
+      "outputTokens": 29912,
+      "cacheReadInputTokens": 2160114,
+      "cacheCreationInputTokens": 64368,
+      "webSearchRequests": 0,
+      "costUSD": 2.5087070000000007,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "Done. The approval workflow (prd.md section E) is built, tested, and committed across three logical commits.\n\n## What changed\n\n**Data + engine layer** (`src/lib/types.ts`, `src/lib/db.ts`)\n- Extended `ContentItemStatus` → `planned | drafted | edited | approved | scheduled | rejected` with a documented lifecycle diagram.\n- A single validated state machine: `setContentItemStatus` enforces a transition table and throws `InvalidTransitionError` on illegal moves (row untouched); `editContentItemDraft` updates body/cta in place and keeps the item reviewable (`edited`); `scheduleContentItem` is a **mock** that records intent (`scheduled_at`, default ~24h) and never posts. Reopen routes rejected/approved/scheduled back to `drafted` and clears the mock schedule.\n- Nullable `scheduled_at` column added via an idempotent, `PRAGMA table_info`-guarded `ALTER TABLE` (`migrateContentItems`) — leaves legacy rows intact.\n\n**Actions + UI** (`src/app/actions.ts`, nav, queue page, shared components)\n- Server actions (`setContentItemStatusAction`, `editDraftAction`, `scheduleContentItemAction`) all return `{ ok, error }`, surfacing not-found / invalid-transition as visible messages.\n- New `/projects/[id]/queue` grouped by status with counts; shared `StatusBadge` + `ReviewActions` (Approve/Reject/Edit/Schedule-mock/Reopen) reused inline on the content page cards too. Nav gets a project-scoped **Queue** link; content header links to the queue with an \"N awaiting review\" count. Mock scheduling is clearly labelled \"not actually posted\" everywhere.\n\n**Tests / README** — 11 new db tests (every transition, an invalid move that doesn't mutate, edit-then-approve, default schedule time, the legacy-table column migration). Full suite 38/38 pass; `lint`, `tsc --noEmit`, and `next build` all clean. README documents the flow and the mock-scheduling caveat.\n\n`CHANGELOG.agent.md` is left untouched (hook-managed, append-only); no remote added, nothing pushed.\n\nOne deviation worth flagging: I added `edite"
+}

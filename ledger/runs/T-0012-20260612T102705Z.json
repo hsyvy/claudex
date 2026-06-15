@@ -1,0 +1,62 @@
+{
+  "task": "T-0012",
+  "ts": "2026-06-12T10:27:05Z",
+  "session_id": "5b9d8a8b-0a0e-462a-b8d8-d03cdc78b65e",
+  "is_error": false,
+  "num_turns": 34,
+  "duration_ms": 316070,
+  "total_cost_usd": 1.7424715000000002,
+  "usage": {
+    "input_tokens": 6748,
+    "cache_creation_input_tokens": 48452,
+    "cache_read_input_tokens": 1419781,
+    "output_tokens": 20495,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 48452,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 131,
+        "output_tokens": 1110,
+        "cache_read_input_tokens": 63641,
+        "cache_creation_input_tokens": 640,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 640
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 1856,
+      "outputTokens": 18,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.001946,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    },
+    "claude-opus-4-8[1m]": {
+      "inputTokens": 6748,
+      "outputTokens": 20495,
+      "cacheReadInputTokens": 1419781,
+      "cacheCreationInputTokens": 48452,
+      "webSearchRequests": 0,
+      "costUSD": 1.7405255000000002,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "Both fixes are committed as real runtime fixes (not just structural). The remaining uncommitted files (`CHANGELOG.agent.md` hook output, `memory/*`, `Build Profiles`, `ios-scenes.unity`) are pre-existing from earlier sessions and unrelated to this task — left untouched.\n\n## What was actually broken, and the real fix\n\n**Fix #1 — Level-select scrollbar (T-0009 #5)** — `LevelSelectView.cs`\nThe USS `display:none` couldn't win: Unity's `ScrollView` writes an **inline** `style.display` on its scrollers in Auto/AlwaysVisible mode, and inline beats USS, so the bar reappeared on overflow. Real fix: in `OnEnable`, set `scroll.verticalScrollerVisibility = scroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden` — the ScrollView never creates the bar. Verified `verticalScrollerVisibility` / `ScrollerVisibility` exist in the installed 6000.4.7f1 UIElements module. Scroll *logic* is untouched, so finger-drag still works. USS kept as harmless backup.\n\n**Fix #2 — Onboarding arrows oversized & inconsistent (T-0010 #6)** — `BoardCamera.cs` + generator + asset\nThe override was only a *floor* on cells-across; the height term in `fitOrtho = max(width-fit, height-fit)` still let a taller board (4×5 Bend) zoom out more than a shorter one (3×4 Verb) — inconsistent *and* tiny. Data alone (`override:0`) couldn't fix it. Real fix: when `override > 0` (onboarding), pin `_initialOrtho = override / (2*aspect)` directly and skip the fit/clamp — identical cell/arrow pixel size on every onboarding board regardless of rows/cols. Campaign path (`override 0`) keeps its fit + `minCellsAcross`/`maxCellsAcross` clamps **unchanged**. All 5 boards set to **6** cells-across (comfortable, not tiny) via `ONBOARD_CELLS`. At a 6-pin in portrait the ≤5-row boards fit vertically, centered.\n\nOne deliberate deviation from the brief, for safety: I edited `Onboarding.asset` **in place** to `override:6` rather than re-running the generator. The generator deletes+recreates the asset, which **churns its GUID and"
+}

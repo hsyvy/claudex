@@ -1,0 +1,62 @@
+{
+  "task": "T-0017",
+  "ts": "2026-06-14T17:39:06Z",
+  "session_id": "fbf5d8f3-fd54-443f-a515-2b8d64dfd02b",
+  "is_error": false,
+  "num_turns": 63,
+  "duration_ms": 473235,
+  "total_cost_usd": 3.6613795000000002,
+  "usage": {
+    "input_tokens": 8132,
+    "cache_creation_input_tokens": 109732,
+    "cache_read_input_tokens": 3317363,
+    "output_tokens": 34509,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 109732,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 753,
+        "cache_read_input_tokens": 90667,
+        "cache_creation_input_tokens": 126,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 126
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 1923,
+      "outputTokens": 14,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.001993,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    },
+    "claude-opus-4-8[1m]": {
+      "inputTokens": 8132,
+      "outputTokens": 34509,
+      "cacheReadInputTokens": 3317363,
+      "cacheCreationInputTokens": 109732,
+      "webSearchRequests": 0,
+      "costUSD": 3.6593865000000005,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "Done. The Content Strategy + Draft Generation vertical slice is built, tested, and committed in two logical commits.\n\n## What shipped\n\n**Data layer (`src/lib/db.ts`)** — Additive, backward-compatible lazy migration adds `content_plans` and `content_items` (all SQL parameterized). Existing `projects`/`profiles` rows are untouched — covered by a dedicated migration test that boots a legacy-shaped DB and asserts the new tables appear without disturbing old data. Helpers: `replaceContentPlan` (one current plan per project; regenerate replaces via a cascading transaction), `getCurrentPlan`, `getContentItem`, `updateContentItemDraft`.\n\n**Engine (`src/lib/content.ts`)** — Mirrors `profile.ts` exactly (generate → `extractJson` → normalize → persist), reusing the injectable Anthropic client and brace-scanning parser — no second LLM/JSON path:\n- `generateContentPlan` derives a 7-slot week from the profile's themes/keywords/ICP (not a hardcoded Mon/Tue template), persisted as `planned`.\n- `generateDraft` writes the platform-specific post enforcing the PRD rules (clear pain point, helpful insight, soft mention only when relevant, no hard sell, platform format, intent-matched CTA, no generic AI phrasing) and flips `planned → drafted`.\n\n**UI** — `/projects/[id]/content` renders the plan, a Generate/Regenerate-plan control, and per-slot draft generation that reveals body + CTA inline; prompts to generate the profile first when none exists. The disabled \"Content\" nav placeholder is now a real link (client `Nav` uses `usePathname` to target the active project), and the profile page links to the plan as the next step. Server actions handle missing-key / API-error / missing-profile gracefully with visible messages.\n\n**Verification** — 29/29 tests pass (offline, mocked client, `:memory:` DB), lint clean, `tsc --noEmit` clean, and `next build` compiles the new route.\n\nScope was respected: no approval/scheduling/posting, conversations, leads, or analytics. `CHANGELOG.agent.md` left to th"
+}

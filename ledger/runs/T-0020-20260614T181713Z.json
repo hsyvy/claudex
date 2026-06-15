@@ -1,0 +1,63 @@
+{
+  "task": "T-0020",
+  "ts": "2026-06-14T18:17:13Z",
+  "pre_sha": "dbce3cc391e50802aaba094448d7c76fa2313218",
+  "session_id": "c9d380b4-e2cd-4577-a558-98346c23b5bf",
+  "is_error": false,
+  "num_turns": 74,
+  "duration_ms": 575728,
+  "total_cost_usd": 5.575372499999999,
+  "usage": {
+    "input_tokens": 9267,
+    "cache_creation_input_tokens": 171649,
+    "cache_read_input_tokens": 5285115,
+    "output_tokens": 46719,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 171649,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1166,
+        "cache_read_input_tokens": 128893,
+        "cache_creation_input_tokens": 340,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 340
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-opus-4-8[1m]": {
+      "inputTokens": 9267,
+      "outputTokens": 46719,
+      "cacheReadInputTokens": 5285115,
+      "cacheCreationInputTokens": 171649,
+      "webSearchRequests": 0,
+      "costUSD": 5.573357499999999,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    },
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 1945,
+      "outputTokens": 14,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.002015,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    }
+  },
+  "result": "All work is complete and committed across three logical commits. The `M CHANGELOG.agent.md` is the hook-managed, append-only changelog (I left it untouched per the project conventions).\n\n## Summary\n\nThis final slice adds **prd.md G (Lead Capture)** and **H (Analytics)** — pure CRUD + read-only aggregation over the existing SQLite db, no LLM, no posting/scheduling/scraping/platform API.\n\n**Data layer (`src/lib/types.ts`, `src/lib/db.ts`)**\n- New additive `leads` table (FK to `projects` cascade; nullable FK to `conversations` with `ON DELETE SET NULL` so deleting a conversation just unlinks the lead), plus two indexes — same `CREATE TABLE IF NOT EXISTS` pattern as `conversations`.\n- `LeadStatus` enum (`new | engaged | qualified | demo_booked | closed | ignored`) with free movement; `InvalidLeadStatusError` rejects non-enum values on create/update.\n- `createLead` / `getLead` / `listLeads` / `updateLead` / `deleteLead` / `promoteConversationToLead` (prefills handle, platform, intent_level, next_action from `follow_up`, and links `conversation_id`) — all parameterized.\n- `getProjectStats()` — parameterized COUNT/GROUP BY with zero-filled enum buckets, including the headline \"which conversations created leads?\" breakdown.\n\n**Server actions (`src/app/actions.ts`)** — create / promote / update / set-status / delete, all returning the visible `{ ok, error }` shape.\n\n**UI** — status-grouped Leads board (`/projects/[id]/leads`) with add/edit/status/delete, a \"Create lead\" action on the conversation card, a CSS-bar Analytics dashboard (`/projects/[id]/analytics`, no charting lib), promoted nav placeholders to real links, and dashboard links.\n\n**Tests** — added `src/lib/leads.test.ts`: CRUD round-trip, free-movement + validation rejection, promote-from-conversation prefill/linkage + unlink-on-delete, `getProjectStats` counts, and the leads-table additive migration. **61/61 tests pass**, `tsc` clean, ESLint clean, production build succeeds with both new routes registered.\n\n**READ"
+}

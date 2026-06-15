@@ -78,6 +78,13 @@ trap 'rm -rf "$LOCKDIR" 2>/dev/null' EXIT
 QUESTIONS="$PROJ_PATH/.claude/state/QUESTIONS.md"
 Q_BEFORE=$({ wc -l < "$QUESTIONS"; } 2>/dev/null || echo 0)
 
+# Anchor for cross-model review (bin/codex-review.sh): the exact HEAD before
+# this dispatch touches anything, so the reviewed range is precisely what the
+# session lands — works whether the project commits to a branch or straight
+# to main. Recorded on the task file (tail -1 wins) and in the run record.
+PRE_SHA="$(git -C "$PROJ_PATH" rev-parse HEAD 2>/dev/null || true)"
+[ -n "$PRE_SHA" ] && printf -- '- %s pre-dispatch HEAD: %s\n' "$(ts)" "$PRE_SHA" >> "$TASK_FILE"
+
 if [ -n "$RESUME_SESSION" ]; then
   RUNNER=(claude -p "$RESUME_MSG" --resume "$RESUME_SESSION" --permission-mode "$PERM_MODE" --output-format json)
   [ -n "$MODEL" ] && RUNNER+=(--model "$MODEL")
@@ -124,8 +131,8 @@ if echo "$OUT" | jq -e . >/dev/null 2>&1; then
   NUM_TURNS="$(echo "$OUT" | jq -r '.num_turns // empty' 2>/dev/null)"
   DURATION_S="$(echo "$OUT" | jq -r 'if .duration_ms then (.duration_ms/1000|floor) else empty end' 2>/dev/null)"
   mkdir -p "$ROOT/ledger/runs"
-  echo "$OUT" | jq --arg task "$TASK" --arg ts "$(ts)" \
-    '{task:$task, ts:$ts, session_id, is_error, num_turns, duration_ms, total_cost_usd, usage, modelUsage, result:((.result // "")[0:2000])}' \
+  echo "$OUT" | jq --arg task "$TASK" --arg ts "$(ts)" --arg pre "$PRE_SHA" \
+    '{task:$task, ts:$ts, pre_sha:$pre, session_id, is_error, num_turns, duration_ms, total_cost_usd, usage, modelUsage, result:((.result // "")[0:2000])}' \
     > "$ROOT/ledger/runs/$TASK-$(date -u +%Y%m%dT%H%M%SZ).json" 2>/dev/null || true
 fi
 case "$TOK_IN"  in (''|*[!0-9]*) TOK_IN=""  ;; esac

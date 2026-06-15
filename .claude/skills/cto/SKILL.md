@@ -20,6 +20,14 @@ A task is one verifiable outcome, not one commit. Split by:
 - **Retries don't split:** corrections resume the same task.
 Children carry `parent: T-NNNN`; the parent closes only when all children are done.
 
+**Planning panel (multi-model).** Before authoring a *hard* task, get a second decomposition from a different model family (Codex / gpt-5.5) via `bin/codex-consult.sh`. Agreement raises confidence; disagreement is your risk + clarification list.
+- **When — subtlety/irreversibility, not size:** panel only if (a) a one-way door (the task will touch auth, secrets, file/network IO, stored user data, a schema/migration, or release/submission), or (b) you're about to guess (can't write crisp `## Verification` criteria, or you see two valid decompositions). Routine work plans solo.
+- **Mode by phase:** *converging* on a draft you already hold → `challenge` (`… <project> challenge -` with the plan piped on stdin; Codex attacks it — cheap, hard to fake-agree). *Diverging* (novel approach / brainstorm) → full panel: spawn the `Plan` agent AND `… <project> plan "<problem>"` independently, keep both option sets. Stack challenge after a panel only for one-way doors. Repo-less strategy uses `-` as the project.
+- **Run concurrent:** fire the consult with Bash `run_in_background: true` so it overlaps the `Plan` agent; join when both finish.
+- **Context is a choice:** Codex is context-poorer (no dossier/ledger/preference memory). Send the bare problem for *fresh eyes*, or paste the 3-4 relevant dossier routing notes / constraints into the body for *grounded* input — decide per task.
+- **Synthesize, don't blend:** name a winner per decision and justify it. Raw plans land in `ledger/runs/` (the consult captures them); the synthesis + a *sorted* disagreement list go on the task. Sort each disagreement → CEO-resolvable (decide + record) or user-only (taste/priority/domain → a clarifying question). **A one-way-door disagreement always escalates to the user**, even with a leaning.
+- **Agreement isn't proof:** correlated training means both models can be systematically wrong together; on one-way doors verify against ground truth (the real API / docs), not consensus.
+
 ## 3. Skill attachment
 - Inventory: project skills (dossier "Skills" section, the repo's `.claude/skills/`), user-level skills (`~/.claude/skills/` — visible to every session), plugin skills.
 - Attach by naming: frontmatter `skills:` list + explicit directive steps ("run /x and include its output before committing").
@@ -41,8 +49,11 @@ Children carry `parent: T-NNNN`; the parent closes only when all children are do
 | `verifier` | always — checks `## Verification` against ground truth |
 | `code-reviewer` | always — adversarial pass over the landed commit range |
 | `security-reviewer` | diff touches input handling, auth, secrets, file/network IO, stored user data, or release/privacy metadata |
+| `codex-review.sh` (Codex / gpt-5.5) | project dossier has `codex_review: true` — independent cross-model pass over the same landed range |
 
 Feed the `verifier`: task id, task file path, and the project's local path (it derives run windows from `## Log` itself). Feed `code-reviewer`/`security-reviewer`: repo path, commit range, acceptance criteria, and the dossier's relevant defect classes — plus, for `security-reviewer`, the current store privacy claims whenever release metadata is in scope. Record every verdict under `## Reviews` with evidence. Verdict formats differ by design: the verifier returns VERIFIED | PARTIAL | NOT VERIFIED with a per-checklist-item breakdown; reviewers return PASS | FAIL with blockers/minors. Treat PARTIAL and NOT VERIFIED like blockers: correction via `bin/dispatch.sh <project> <task> --resume <session> "<fix>"` (counts toward `retries:`); minors → fix, defer, or accept — record the decision either way.
+
+**Cross-model review (Codex).** When the dossier opts in (`codex_review: true`), run `bin/codex-review.sh <project> <task>` after the Claude panel: gpt-5.5 reviews the same landed range (auto-resolved from the `pre-dispatch HEAD` anchor dispatch.sh records — pass an explicit `<git-range>` to override). It is a SECOND, different-model reviewer, not a replacement for `code-reviewer` — same-model review shares blind spots by construction, so a fresh model catches what Claude-reviewing-Claude misses. Treat a `VERDICT: FAIL` as a blocker (correct via resume like any reviewer FAIL); the full review lands in `ledger/runs/codex-review-*.md` with a one-line verdict on the task `## Log` — record it under `## Reviews` with the run-file path. Opt-in is per project because gpt-5.5 at `high` effort adds minutes + API cost (`CODEX_REVIEW_EFFORT=xhigh` for high-stakes diffs). Because it bills to OpenAI, it also keeps a review path alive when Claude Agent spawns are blocked by a spend limit. Codex is the reviewer here; if a task is ever *authored* by Codex, the symmetric move is a Claude `code-reviewer` pass over it.
 
 ## 7. Review fallback ladder
 1. **Agent panel** (default): spawn `verifier` / `code-reviewer` / `security-reviewer` — fresh context each, run in parallel.
@@ -50,4 +61,4 @@ Feed the `verifier`: task id, task file path, and the project's local path (it d
 3. **Inline CEO review** (last resort): record it as `inline (degraded — no fresh context)`. Never silently.
 
 ## 8. Done
-`done` requires all three: every `## Verification` item evidenced; reviewer verdicts recorded with no open blockers; /delegate's close-out complete (Outcome, archive, INDEX). If review surfaced a new defect class, encode it as a dossier routing note so the next task inherits the lesson.
+`done` requires all three: every `## Verification` item evidenced; reviewer verdicts recorded with no open blockers (including the Codex verdict when the project opts in); /delegate's close-out complete (Outcome, archive, INDEX). If review surfaced a new defect class, encode it as a dossier routing note so the next task inherits the lesson.

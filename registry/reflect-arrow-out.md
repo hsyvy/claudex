@@ -2,6 +2,7 @@
 remote: git@github.com:hsyvy/reflect-arrow-out.git
 default_path: ~/Projects/reflect-arrow-out
 permission_mode: bypassPermissions
+codex_review: true
 ---
 # reflect-arrow-out
 

@@ -8,9 +8,9 @@
 #
 # spawn_target (policies.md, or CLAUDEX_SPAWN_TARGET):
 #   desktop  — claude://code/new opens the session in the Claude app with the
-#     /user-task prompt prefilled. By default we omit folder= so Claude uses the
-#     current Code workspace and avoids the external workspace trust prompt, then
-#     bin/desktop-enter.sh sends Return with non-CUA macOS input helpers.
+#     /user-task prompt prefilled and rooted in claudex. Before opening, we sync
+#     Claude's external deeplink workspace trust, then bin/desktop-enter.sh sends
+#     Return with the Swift AX helper.
 #   terminal — generated .command opened with `open -a Terminal` (LaunchServices,
 #     no AppleEvents/TCC; works from launchd where osascript `do script` fails
 #     with -1712/-1743). Fully automatic, zero-tap, any Space.
@@ -30,7 +30,13 @@ if [ "$TARGET" = "desktop" ]; then
   command -v jq >/dev/null || { echo "spawn-session.sh: jq required for desktop target" >&2; exit 1; }
   Q="$(jq -rn --arg s "/user-task $BASE" '$s|@uri')"
   URL="claude://code/new?q=$Q"
-  if [ "${CLAUDEX_DESKTOP_WITH_FOLDER:-0}" = "1" ]; then
+  if [ "${CLAUDEX_DESKTOP_WITHOUT_FOLDER:-0}" != "1" ]; then
+    if [ "${CLAUDEX_DESKTOP_SYNC_TRUST:-1}" = "1" ]; then
+      "$ROOT/bin/trust-claude-code-workspace.sh" "$ROOT" \
+        >/tmp/claudex-trust-workspace.out 2>/tmp/claudex-trust-workspace.err || {
+        echo "spawn-session.sh: warning: could not sync Claude workspace trust; folder deeplink may prompt" >&2
+      }
+    fi
     F="$(jq -rn --arg s "$ROOT" '$s|@uri')"
     URL="$URL&folder=$F"
   fi

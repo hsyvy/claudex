@@ -23,6 +23,14 @@ TMP="$DIR/.$BASE.tmp.$$"
 BAK="$CONFIG.bak-$STAMP"
 MODE="$(stat -f '%Lp' "$CONFIG" 2>/dev/null || echo 600)"
 
+if jq -e --arg workspace "$WORKSPACE" '
+  ((.preferences.localAgentModeTrustedFolders // []) | index($workspace)) != null and
+  ((.preferences.dispatchTrustedCodeWorkspaces // []) | index($workspace)) != null
+' "$CONFIG" >/dev/null; then
+  echo "Claude Code workspace already trusted: $WORKSPACE"
+  exit 0
+fi
+
 cp "$CONFIG" "$BAK"
 jq --arg workspace "$WORKSPACE" '
   .preferences = (.preferences // {}) |

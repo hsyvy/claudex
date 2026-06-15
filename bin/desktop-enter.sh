@@ -1,10 +1,9 @@
 #!/bin/bash
 # desktop-enter.sh — submit the staged Claude Desktop Code composer without CUA.
 #
-# spawn-session.sh opens claude://code/new?q=... without folder=, so Claude uses
-# the current Code workspace and avoids the external workspace trust prompt. This
-# helper then sends one Return through ordinary macOS input mechanisms and
-# verifies that the Enter landed by watching Claude's main.log for
+# spawn-session.sh opens claude://code/new?q=...&folder=... after syncing Claude's
+# external workspace trust. This helper sends one Return through the Swift AX
+# app and verifies that the Enter landed by watching Claude's main.log for
 # LocalSessions.start.
 #
 # Exit 0 = Claude logged a new local session start after Return.
@@ -44,6 +43,13 @@ log_size() {
   [ -f "$LOG" ] && wc -c < "$LOG" 2>/dev/null || echo 0
 }
 
+activate_claude() {
+  osascript -e 'tell application id "com.anthropic.claudefordesktop" to activate' \
+    >/tmp/claudex-activate-claude.out 2>/tmp/claudex-activate-claude.err ||
+    open -a Claude >/dev/null 2>&1 ||
+    true
+}
+
 new_log_contains_start() {
   local before="$1"
   [ -f "$LOG" ] || return 1
@@ -71,9 +77,17 @@ send_with_native() {
   if [ "${CLAUDEX_DESKTOP_ENTER_REQUEST_TRUST:-0}" = "1" ]; then
     prompt_arg="--prompt"
   fi
+  local focus_arg="--focus-composer"
+  if [ "${CLAUDEX_DESKTOP_ENTER_FOCUS_COMPOSER:-1}" = "0" ]; then
+    focus_arg=""
+  fi
+  local trust_arg="--accept-trust"
+  if [ "${CLAUDEX_DESKTOP_ENTER_ACCEPT_TRUST:-1}" = "0" ]; then
+    trust_arg=""
+  fi
   rm -f "$status"
 
-  "$NATIVE_HELPER" "$prompt_arg" --delay 0.15 --wait "$NATIVE_WAIT_SECS" --status-file "$status" \
+  "$NATIVE_HELPER" "$prompt_arg" $trust_arg $focus_arg --delay 0.15 --wait "$NATIVE_WAIT_SECS" --status-file "$status" \
     >/tmp/claudex-native-return.out 2>/tmp/claudex-native-return.err
   local rc=$?
   if [ -f "$status" ]; then
@@ -122,7 +136,7 @@ try_sender() {
   return 2
 }
 
-open -a Claude >/dev/null 2>&1 || true
+activate_claude
 sleep "$DELAY_SECS"
 
 BEFORE="$(log_size)"

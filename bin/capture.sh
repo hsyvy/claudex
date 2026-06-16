@@ -21,7 +21,8 @@ if [ "$MODE" = "auto" ]; then
   for f in "$ROOT"/inbox/*.md; do
     [ -f "$f" ] || continue
     grep -q '^status: new$' "$f" || continue
-    FIRST="$(sed -n '6p' "$f" | head -c 80)"
+    FIRST="$(sed -n 's/^title: //p' "$f" | head -1 | head -c 80)"
+    [ -z "$FIRST" ] && FIRST="$(sed -n '/^---$/,/^---$/!p' "$f" | awk 'NF{print; exit}' | head -c 80)"
     # spawn-session.sh owns the new→spawned flip and prints an outcome line
     # (auto-started / staged-for-tap / terminal). Relay its last line.
     if OUT="$("$ROOT/bin/spawn-session.sh" "$f" 2>&1)"; then

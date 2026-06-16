@@ -58,13 +58,17 @@ claudex_fm() {
     }' "$1"
 }
 
-# body = everything after the frontmatter block (whole file if none)
-extract_body() {
+# value of the `project:` frontmatter key (trimmed), empty if absent. A routing
+# hint the user puts on a prose note; rides into the inbox item (filename +
+# frontmatter) so the task says which project it's for.
+project_fm() {
   awk '
     NR==1 && $0=="---"{infm=1; next}
-    infm && $0=="---"{infm=0; next}
-    infm{next}
-    {print}' "$1"
+    infm && $0=="---"{exit}
+    infm && /^project:[[:space:]]*/{
+      v=$0; sub(/^project:[[:space:]]*/,"",v); sub(/[[:space:]]*$/,"",v)
+      print v; exit
+    }' "$1"
 }
 
 # unchecked checkbox lines in the body as "FNR<TAB>rawline".
@@ -114,14 +118,19 @@ blank() { [ -z "$(printf '%s' "$1" | tr -d '[:space:]')" ]; }
 IMPORTED=0
 
 import_prose() {
-  local f="$1" title body text path id
+  local f="$1" title body text path id proj
   title="$(basename "$f" .md)"
-  body="$(extract_body "$f")"
+  # A file-flagged note IS the spec: capture it whole (frontmatter + prose) so the
+  # project and every other bit of context survives into the item — the user-task
+  # session adopts the declared route instead of re-deriving it. (Box/line tasks
+  # stay line-scoped; only whole-note prose carries the full file.)
+  body="$(cat "$f")"
+  proj="$(project_fm "$f")"   # also lift project: to a machine field on the item
   text="$title
 
 $body"
   blank "$text" && return
-  if path="$(printf '%s' "$text" | "$INBOX_BIN" --source obsidian)"; then
+  if path="$(printf '%s' "$text" | "$INBOX_BIN" --source obsidian --project "$proj")"; then
     id="$(basename "$path")"
     rewrite_file "$f" "" 1 "$id"
     IMPORTED=$((IMPORTED+1)); echo "imported (prose): $title"
@@ -129,15 +138,16 @@ $body"
 }
 
 import_boxes() {
-  local f="$1" mode="$2" boxes ln raw task checked="" total=0 ok=0
+  local f="$1" mode="$2" boxes ln raw task checked="" total=0 ok=0 proj
   boxes="$(extract_boxes "$f" "$mode")"
   [ -z "$boxes" ] && return
+  proj="$(project_fm "$f")"   # note's project: property — every box here inherits it (empty ok)
   while IFS="$(printf '\t')" read -r ln raw; do
     [ -z "$ln" ] && continue
     task="$(clean_task "$raw")"
     total=$((total+1))
     blank "$task" && continue
-    if printf '%s' "$task" | "$INBOX_BIN" --source obsidian >/dev/null; then
+    if printf '%s' "$task" | "$INBOX_BIN" --source obsidian --project "$proj" >/dev/null; then
       checked="${checked:+$checked,}$ln"; ok=$((ok+1)); IMPORTED=$((IMPORTED+1))
       echo "imported (box): $task"
     fi

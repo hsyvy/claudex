@@ -2,6 +2,10 @@
 
 All channels funnel into `inbox/` through `bin/inbox.sh`; nothing creates ledger tasks directly. Triage happens in the CEO session with `/inbox` (interactive-only in v1 — clarify-before-dispatch happens there, with you present).
 
+## Item file
+
+`bin/inbox.sh` names each item `inbox/<UTC>-<source>-<project>-<slug>-<id>.md`, e.g. `20260615T072706Z-obsidian-zavi-mac-post-processing-4938.md`. The **slug** is the item's first non-blank line (markdown bullet/heading stripped, lowercased, ≤40 chars) so the filename — and the `/user-task <file>` invocation that spawns from it — says what the task is about; the same text is stored as `title:` frontmatter for the `/inbox` table and spawn notifications. The **project** segment appears only when the channel passes one (`bin/inbox.sh --project`); today that's Obsidian **prose** notes, from their `project:` frontmatter, which now also lands as `project:` on the item — a routing *hint*, so triage/`/user-task` still confirms it. The trailing 4 **digits** are the id fragment used by `answer <id>:` routeback. A missing project or a non-ASCII/empty first line simply drops that segment; the id fragment is unaffected. Existing items keep their old names — the scheme applies to newly captured items only.
+
 ## Channels
 
 ### Terminal — `clx`
@@ -49,8 +53,11 @@ cp obsidian.local.example obsidian.local   # then edit the path (gitignored)
 **The marker's location sets the task's scope:**
 
 - **File flag + prose body → one task** (the default). The whole note is the
-  directive — write a real spec with links and acceptance criteria. Poller flips
-  the frontmatter to `sent` and stamps `claudex_inbox:` with the item id.
+  directive — write a real spec with links and acceptance criteria. The note is
+  captured **whole** (its frontmatter included), so a `project:` line rides along
+  as the route — onto the item's `project:` frontmatter + filename slug, and is
+  adopted directly (no re-triage) when it names a registered project. Poller flips
+  the vault frontmatter to `sent` and stamps `claudex_inbox:` with the item id.
   ```markdown
   ---
   claudex: new
@@ -61,17 +68,22 @@ cp obsidian.local.example obsidian.local   # then edit the path (gitignored)
 - **File flag + checklist body → fan-out**, one task per `- [ ]` line (a batch
   released by a single flag). Each box is checked as it imports; the file flips
   to `sent` once no unchecked box remains (a line that fails to import keeps its
-  `- [ ]` and retries next cycle). Per-line `#hints` ride along for routing.
+  `- [ ]` and retries next cycle). A note-level `project:` property is inherited
+  by every box — set it when the whole list is for one project (it routes with no
+  re-triage); leave it off for a mixed list and let triage route each line.
+  Per-line `#hints` still ride along in the task text.
   ```markdown
   ---
   claudex: new
+  project: reflect-arrow-out
   ---
-  - [ ] fix the undo animation #reflect
-  - [ ] draft a README for the harness
+  - [ ] hide the level-select scrollbar
+  - [ ] fix the undo animation stutter
   ```
 - **No file flag, a `- [ ]` line tagged bare `#claudex`** anywhere (e.g. in a
-  daily note) → that line is one task; the box is checked on import. A file flag
-  wins over inline tags inside it (no double-counting).
+  daily note) → that line is one task; the box is checked on import. It inherits
+  the note's `project:` property if one is set, else it's routed at triage. A file
+  flag wins over inline tags inside it (no double-counting).
 
 **Keep the vault outside `~/Documents`** (and `~/Desktop`/`~/Downloads`). Those
 are macOS TCC-protected: the launchd capture job runs `/bin/bash`, which has no

@@ -10,7 +10,8 @@ You are the CEO wearing the CTO hat: same session, same write authority, enginee
 ## 1. Intake
 - Restate the ask as an engineering outcome with explicit acceptance criteria.
 - Ambiguity goes UP to the user (clarify-before-dispatch), never down into a dispatch.
-- Read the dossier first: Routing notes carry known defect classes (these recur — feed them to reviewers), the skill/agent inventory, permission mode, and verification realities (test runner vs. manual-only).
+- Read the dossier first: Routing notes carry harness-operational facts (permission mode, mid-session cautions, the skill/agent inventory, verification realities — test runner vs. manual-only).
+- **If the project has an in-repo `.agent-memory/` (the dossier points to it), READ `.agent-memory/maintenance/recurring-failures.md` + `_index/current.md` + the relevant `_index/task-routing.md` entry BEFORE authoring** — that is where the deep defect classes, architecture, and project model now live (the dossier is a thin pointer, not the source). Feed those defect classes to reviewers. A dossier carrying only a pointer means the knowledge is in-repo, not missing. After a dispatch surfaces a NEW defect class, the CEO can't write in-repo memory (single-writer) — record it in the dossier Routing notes tagged for the next `memory-sync` flush into `.agent-memory/` (see /sweep).
 
 ## 2. Decomposition
 A task is one verifiable outcome, not one commit. Split by:

@@ -7,8 +7,10 @@ TARGET="${1:?usage: install-kit.sh <project-path>}"
 TARGET="$(cd "$TARGET" && pwd)"
 TPL="$ROOT/templates/project"
 
-mkdir -p "$TARGET/.claude/hooks" "$TARGET/.claude/state" "$TARGET/memory"
+mkdir -p "$TARGET/.claude/hooks" "$TARGET/.claude/state"
 cp "$TPL"/hooks/*.sh "$TARGET/.claude/hooks/"
+# Journal hook from the vendored AgentMemory kit (writes .agent-memory/journal/*.jsonl).
+cp "$ROOT/templates/agent-memory-kit/hooks/journal-append.sh" "$TARGET/.claude/hooks/"
 chmod +x "$TARGET/.claude/hooks/"*.sh
 touch "$TARGET/.claude/state/QUESTIONS.md"
 
@@ -44,15 +46,14 @@ else
   echo "installed .claude/settings.json"
 fi
 
-# autoMemoryDirectory requires an absolute path, so it lives in the machine-local
-# settings.local.json (never committed), not the shared kit settings.
-SL="$TARGET/.claude/settings.local.json"
-if [ -f "$SL" ] && command -v jq >/dev/null; then
-  jq --arg m "$TARGET/memory" '.autoMemoryDirectory = $m' "$SL" > "$SL.tmp" && mv "$SL.tmp" "$SL"
+# Scaffold the project-local .agent-memory/ kit (minimal core + manifest), vendor-pinned.
+# memory-init also sets autoMemoryDirectory -> <target>/.agent-memory in the machine-local
+# settings.local.json (never committed) and gitignores journal/episodes/run artifacts. Idempotent.
+if "$ROOT/templates/agent-memory-kit/bin/memory-init.sh" "$TARGET" >/dev/null; then
+  echo "scaffolded .agent-memory/ + set autoMemoryDirectory (machine-local)"
 else
-  printf '{\n  "autoMemoryDirectory": "%s/memory"\n}\n' "$TARGET" > "$SL"
+  echo "WARN: memory-init failed for $TARGET — autoMemoryDirectory NOT set" >&2
 fi
-echo "set autoMemoryDirectory in .claude/settings.local.json (machine-local)"
 
 # Seed the changelog hash so the commit hook only logs commits made after install.
 git -C "$TARGET" rev-parse --short HEAD > "$TARGET/.claude/state/changelog-last-hash" 2>/dev/null || true

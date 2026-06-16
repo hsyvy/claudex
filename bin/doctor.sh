@@ -68,7 +68,9 @@ while IFS=$'\t' read -r name path; do
   [ -d "$path/.claude" ] || continue
   SL="$path/.claude/settings.local.json"
   [ -f "$SL" ] || echo '{}' > "$SL"
-  if jq --arg m "$path/memory" '.autoMemoryDirectory = $m' "$SL" > "$SL.tmp" 2>/dev/null; then
+  # Prefer the in-repo .agent-memory/ (the v2 layer) when present; else the legacy memory/.
+  mem="$path/.agent-memory"; [ -d "$mem" ] || mem="$path/memory"
+  if jq --arg m "$mem" '.autoMemoryDirectory = $m' "$SL" > "$SL.tmp" 2>/dev/null; then
     mv "$SL.tmp" "$SL"
   else
     rm -f "$SL.tmp"
@@ -79,6 +81,9 @@ while IFS=$'\t' read -r name path; do
       echo "warn: $name — kit hook missing or not executable: .claude/hooks/$hook (re-run bin/install-kit.sh)"
     fi
   done
+  if [ -d "$path/.agent-memory" ] && [ ! -x "$path/.claude/hooks/journal-append.sh" ]; then
+    echo "warn: $name — has .agent-memory/ but journal hook missing: .claude/hooks/journal-append.sh (re-run bin/install-kit.sh)"
+  fi
 done < "$TMP_MAP"
 
 rm -f "$TMP_SCAN" "$TMP_MAP"

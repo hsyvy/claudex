@@ -1,0 +1,63 @@
+{
+  "task": "T-0026",
+  "ts": "2026-06-15T17:22:53Z",
+  "pre_sha": "6c1aa32127ff297a7ff1ab54158122153007e395",
+  "session_id": "f28a3ce0-bbe8-43d8-87b7-ff22263c822d",
+  "is_error": false,
+  "num_turns": 68,
+  "duration_ms": 748180,
+  "total_cost_usd": 4.7137875,
+  "usage": {
+    "input_tokens": 8556,
+    "cache_creation_input_tokens": 136565,
+    "cache_read_input_tokens": 3814681,
+    "output_tokens": 55702,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 136565,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 793,
+        "cache_read_input_tokens": 115321,
+        "cache_creation_input_tokens": 1093,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1093
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 5367,
+      "outputTokens": 20,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.0054670000000000005,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    },
+    "claude-opus-4-8": {
+      "inputTokens": 8556,
+      "outputTokens": 55702,
+      "cacheReadInputTokens": 3814681,
+      "cacheCreationInputTokens": 136565,
+      "webSearchRequests": 0,
+      "costUSD": 4.7083205,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "RUN 1 complete. PR opened: **https://github.com/hsyvy/zavi-mac/pull/5**\n\n## What shipped\n\nA dev-only ASR/WER benchmark for Zavi's on-device whisper engine, proven end-to-end on a license-clean fixture without any dataset/model download.\n\n**Swift inference target (`Sources/zavi-bench/`)** — drives the app's *real* `WhisperContext` (16 kHz mono Float32, greedy, `no_context`, `language:\"en\"`). Pure logic split out (`Manifest`/`Hypotheses`/`AudioDecode`/`BenchOptions`) from the model-driven `BenchRunner`. Resumable (skips done ids, rewrites after each utterance), fail-fast on missing `--model` — never downloads.\n\n**Python data layer (`scripts/bench/`)** — `prepare.py` (per-bucket acquisition: LibriSpeech via direct OpenSLR tarballs, TED-LIUM + VoxPopuli `en_accented` via `datasets==2.20`, seeded sampling → 16 kHz Float32 WAVs + manifest), `score.py` (whisper-normalizer + jiwer → WER/CER per model × bucket → `Resources/bench/`), pinned `requirements.txt`, and a README capturing the python3.11 / datasets==2.20 / OpenSLR constraints.\n\n## Proof\n- `swift build` + `swift build -c release` green; bench not bundled by `make-app.sh`.\n- `swift test`: **44 passed, 1 skipped** (gated real-inference smoke), 0 failures.\n- `score.py --selftest` passes (no datasets).\n- Fixture pipeline: `zavi-bench` against the on-disk `ggml-base.en.bin` → `score.py` → **WER/CER 0.00** over 3 clips. Full transcript proof is in the PR body.\n\nThree small logical commits on `asr-bench`. I did **not** run the full ~5 h prepare or touch `main` — that's RUN 2, after the CEO pre-stages the dataset + `ggml-large-v3.bin`. `prepare.py` was syntax-checked and its `--limit 3` dry-run is documented.\n\nOne note: the spec said the `memory/` dir already existed, but it didn't — `Write` created it along with the learning + index."
+}

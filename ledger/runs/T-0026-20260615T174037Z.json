@@ -1,0 +1,53 @@
+{
+  "task": "T-0026",
+  "ts": "2026-06-15T17:40:37Z",
+  "pre_sha": "b9db64b6967c70db7078469c93f79840c3f54308",
+  "session_id": "f28a3ce0-bbe8-43d8-87b7-ff22263c822d",
+  "is_error": false,
+  "num_turns": 36,
+  "duration_ms": 584369,
+  "total_cost_usd": 5.157992499999999,
+  "usage": {
+    "input_tokens": 3746,
+    "cache_creation_input_tokens": 151173,
+    "cache_read_input_tokens": 5200165,
+    "output_tokens": 41098,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 151173,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1028,
+        "cache_read_input_tokens": 165741,
+        "cache_creation_input_tokens": 882,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 882
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-opus-4-8": {
+      "inputTokens": 3746,
+      "outputTokens": 41098,
+      "cacheReadInputTokens": 5200165,
+      "cacheCreationInputTokens": 151173,
+      "webSearchRequests": 0,
+      "costUSD": 5.157992499999999,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "PR body updated. All six review items are fixed, verified, committed, and pushed.\n\n## Summary\n\nThree logical commits on `asr-bench` (pushed to PR #5):\n\n**Blockers**\n1. **Tar path traversal** — `prepare.py` extracts OpenSLR tarballs with `filter=\"data\"`, rejecting absolute/`..` members.\n2. **Silent truncation** — decode failures are now *recorded* (empty-hypothesis item + a new `failures` flag list), and `score.py` scores over the full **manifest scope** with per-bucket + overall **coverage** (`items_in_scope/scored/missing/decode_failed/dropped_empty_refs`) and a `⚠️ GAP` marker, in both the `.md` and `.json`. Missing/decode-failed count as errors, never correct.\n3. **Resume guarantee** — `HypothesesFile.write` is now `.atomic`, so a crash mid-write can't corrupt the file and make resume silently discard progress.\n\n**Minors**\n4. `--selftest` now exercises the micro-average-over-corpus **list** path.\n5. `requirements.txt` pinned: `jiwer==4.0.0`, `soundfile==0.14.0`, `librosa==0.11.0`, `whisper-normalizer==0.1.12`, `huggingface_hub==0.36.2`. I pinned hf_hub **below 1.0** rather than the unconstrained-resolved `1.19.0` — datasets 2.20 has no upper bound, and the 1.x line risks breaking the `trust_remote_code` script loader; `0.36.2` is verified to import the loaders. (Noted in the commit + PR body.)\n6. `Manifest.wavURL` throws on absolute/`..`/`~` paths.\n\n**Verification (in PR body):** `swift build` + `swift test` → **46 passed, 1 skipped, 0 failures**; `score.py --selftest` passes with pinned deps; fixture pipeline re-run shows clean (`3/3 scored`), a deliberately-corrupted WAV disclosed as `1 decode-failed ⚠️ GAP` (WER rises to 34.48%, not dropped), and a `--limit 2` run as `1 missing ⚠️ GAP`.\n\nI scoped changes strictly to the listed items — the recipe, `WhisperContext` driving, decode, Codable shapes, and seeded sampling are untouched. `main` and `CHANGELOG.agent.md` were not touched. One judgment call worth flagging: the hf_hub `<1.0` pin deviates from a literal \"p"
+}

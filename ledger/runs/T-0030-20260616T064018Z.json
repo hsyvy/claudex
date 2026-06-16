@@ -1,0 +1,63 @@
+{
+  "task": "T-0030",
+  "ts": "2026-06-16T06:40:18Z",
+  "pre_sha": "37c73b6c16a2d644a2235c8b532e1e4c4ec59761",
+  "session_id": "6eb87be8-5471-4747-a678-b1676f2c3e7b",
+  "is_error": false,
+  "num_turns": 28,
+  "duration_ms": 426744,
+  "total_cost_usd": 1.8065519999999997,
+  "usage": {
+    "input_tokens": 7285,
+    "cache_creation_input_tokens": 50751,
+    "cache_read_input_tokens": 1197654,
+    "output_tokens": 26474,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 50751,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 980,
+        "cache_read_input_tokens": 64805,
+        "cache_creation_input_tokens": 1303,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1303
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 1865,
+      "outputTokens": 15,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.0019399999999999999,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    },
+    "claude-opus-4-8": {
+      "inputTokens": 7285,
+      "outputTokens": 26474,
+      "cacheReadInputTokens": 1197654,
+      "cacheCreationInputTokens": 50751,
+      "webSearchRequests": 0,
+      "costUSD": 1.8046119999999999,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "PR created: https://github.com/hsyvy/zavi-mac/pull/7 (base `prompt-tuning`).\n\n## Summary\n\nFixed the offline capture bug on branch `fix-audio-capture` off `prompt-tuning`, exactly per the diagnosis.\n\n**Root cause confirmed in code:** the tap was installed in `init()` against the pre-start `inputNode` format. `engine.start()` spins up the input HAL → format changes → spurious `AVAudioEngineConfigurationChange` → the handler reinstalled the tap but only called `engine.prepare()` (guarded by `if !engine.isRunning`, which was always true). A config change suspends I/O even while `isRunning == true`, so the rebuilt tap never pulled audio → `process()` never ran → empty transcript.\n\n**The fix (`Sources/ZaviAudio/AudioCapture.swift`, lifecycle only):**\n1. **Install the tap after `engine.start()`** on the settled input format.\n2. **`handleConfigChange` now restarts capture** — rebuilds tap/converter against the new format *and* `stop()`+`start()`s the engine I/O. Removed the `if !engine.isRunning` guard. A format-equality short-circuit prevents the restart loop (our own stop/start can re-post the notification).\n3. Hardening: `NSRecursiveLock` serializes start/stop/rebuild; `installTap` is now idempotent (`removeTap` first) against a same-thread re-entrant change. Kept the typed `formatUnsupported` error for genuine no-device cases.\n4. Left whisper, post-processing, model paths, and the converter/framing math untouched.\n\n**Verification artifacts (your headless-checkable proof):** `.info`-level os_log lines — `\"first frame emitted\"` (once, first frame after start) and `\"capture summary: frames=N bytes=B\"` (on `stop()`). Check with `log show --predicate 'subsystem == \"com.zavi.mac\"' --info`; non-zero `frames`/`bytes` proves frames flow.\n\n**Build/test:** `swift build` ✅, `swift test` ✅ (101 tests, 5 pre-existing skips). Added a unit test for the residual→frame chunking invariant (no device needed).\n\nThe PR body notes this is a pre-existing T-0021 bug cherry-pickable to `main` se"
+}

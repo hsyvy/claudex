@@ -1,0 +1,53 @@
+{
+  "task": "T-0026",
+  "ts": "2026-06-15T17:49:38Z",
+  "pre_sha": "394cbeac2b66b6c720f3b220b3fc588b957481d4",
+  "session_id": "f28a3ce0-bbe8-43d8-87b7-ff22263c822d",
+  "is_error": false,
+  "num_turns": 14,
+  "duration_ms": 96588,
+  "total_cost_usd": 2.8978245,
+  "usage": {
+    "input_tokens": 1968,
+    "cache_creation_input_tokens": 161785,
+    "cache_read_input_tokens": 2259119,
+    "output_tokens": 5623,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 161785,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 474,
+        "cache_read_input_tokens": 176531,
+        "cache_creation_input_tokens": 704,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 704
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-opus-4-8": {
+      "inputTokens": 1968,
+      "outputTokens": 5623,
+      "cacheReadInputTokens": 2259119,
+      "cacheCreationInputTokens": 161785,
+      "webSearchRequests": 0,
+      "costUSD": 2.8978245,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "Both leftovers fixed, verified, committed (`821987a`), pushed, and the PR body updated.\n\n## Summary\n\n**1. Coverage parity (re-review blocker)** — `score.py` now adds a derived `gap` boolean (`missing > 0 or decode_failed > 0`) to the coverage dict for **each bucket and overall** in `bench-results.json`, matching the Markdown `⚠️ GAP` marker. The `.md` line now reads that same flag, so there's a single source of truth. No WER/CER math or counts touched — only the derived flag added.\n\n**2. Python-version note** — README and `requirements.txt` now say **Python >= 3.11.4 (and < 3.12)**, explaining that 3.11.0–3.11.3 lack the `tarfile.extractall(filter=...)` kwarg used for safe extraction (fails closed with `TypeError`, but confusing).\n\n**Verified:**\n- `score.py --selftest` passes.\n- Corrupted-WAV case → `\"gap\": true` on both the `fixture` bucket and `overall` in the emitted JSON; `.md` still shows `⚠️ GAP`. Clean case → `gap: false` on both.\n- `swift test`: 46 passed, 1 skipped, 0 failures (unaffected).\n\nSingle small commit on `asr-bench`; pushed (no force). `main` and `CHANGELOG.agent.md` untouched."
+}

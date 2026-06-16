@@ -44,6 +44,9 @@ retries: 0
 ---
 # $TITLE
 
+## Goal
+pending — one-line completion condition for \`/goal\` (state how it is verified); dispatch loops the session until it holds. e.g. "<artifact> committed + pushed to the PR; \`git log\` shows it; \`swift test\` green."
+
 ## Directive
 pending
 

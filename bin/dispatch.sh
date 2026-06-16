@@ -61,6 +61,21 @@ if [ -z "$RESUME_SESSION" ]; then
   [ -n "$DIRECTIVE" ] || die "task $TASK has an empty '## Directive' section"
 fi
 
+# Optional '## Goal' — a /goal completion condition prepended to the headless
+# prompt so the dispatched session LOOPS until the goal is verifiably met,
+# instead of doing one step and stopping (the headless bail-out we kept hitting).
+# /goal works in `claude -p` and runs the loop to completion. The condition is
+# collapsed to one line; empty if the section is absent or still 'pending'.
+GOAL="$(awk '/^## Goal/{f=1;next} /^## (Directive|Verification|Follow-ups|Reviews|Outcome|Log)/{f=0} f' "$TASK_FILE" | grep -viE '^[[:space:]]*(pending|none)\b' | tr '\n' ' ' | sed 's/  */ /g; s/^ //; s/ *$//')"
+GOAL_MAX_TURNS=80
+prompt_with_goal() {  # $1 = body (directive or resume message)
+  if [ -n "$GOAL" ]; then
+    printf '/goal %s — or stop after %s turns\n\n%s' "$GOAL" "$GOAL_MAX_TURNS" "$1"
+  else
+    printf '%s' "$1"
+  fi
+}
+
 # One in-flight dispatch per project (mkdir lock; reclaim if the holder died)
 LOCKDIR="$ROOT/.locks/dispatch-$PROJECT.lock"
 mkdir -p "$ROOT/.locks"
@@ -86,12 +101,12 @@ PRE_SHA="$(git -C "$PROJ_PATH" rev-parse HEAD 2>/dev/null || true)"
 [ -n "$PRE_SHA" ] && printf -- '- %s pre-dispatch HEAD: %s\n' "$(ts)" "$PRE_SHA" >> "$TASK_FILE"
 
 if [ -n "$RESUME_SESSION" ]; then
-  RUNNER=(claude -p "$RESUME_MSG" --resume "$RESUME_SESSION" --permission-mode "$PERM_MODE" --output-format json)
+  RUNNER=(claude -p "$(prompt_with_goal "$RESUME_MSG")" --resume "$RESUME_SESSION" --permission-mode "$PERM_MODE" --output-format json)
   [ -n "$MODEL" ] && RUNNER+=(--model "$MODEL")
   event dispatch_resumed ",\"session\":\"$RESUME_SESSION\",\"permission_mode\":\"$PERM_MODE\"${MODEL:+,\"model\":\"$MODEL\"}"
   set_status dispatched "resumed session $RESUME_SESSION (mode=$PERM_MODE${MODEL:+, model=$MODEL})"
 else
-  RUNNER=(claude -p "$DIRECTIVE" --permission-mode "$PERM_MODE" --output-format json)
+  RUNNER=(claude -p "$(prompt_with_goal "$DIRECTIVE")" --permission-mode "$PERM_MODE" --output-format json)
   [ -n "$AGENT" ] && RUNNER+=(--agent "$AGENT")
   [ -n "$MODEL" ] && RUNNER+=(--model "$MODEL")
   event dispatch_started ",\"agent\":\"${AGENT:-default}\",\"permission_mode\":\"$PERM_MODE\"${MODEL:+,\"model\":\"$MODEL\"}"

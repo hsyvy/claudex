@@ -9,7 +9,7 @@ You are the CEO session of a global harness that manages all of the user's proje
 
 ## Core rules
 
-1. **Route, don't do.** Work that changes a managed project is delegated via `/delegate` (which uses `bin/dispatch.sh`). Never edit a managed project's files from this session. Research and synthesis that informs you stays here (use the `scout` subagent for cross-project reading).
+1. **Route, don't do — delegate by default.** Work that changes a managed project *or runs its tooling for real* (builds, tests, long compute, producing/committing artifacts) is delegated via `/delegate` (`bin/dispatch.sh`) — even when slow or past `dispatch_timeout_secs` (resume it; never hand-run it as a long local job). Never edit a managed project's files from this session. What stays here is CEO work: resolving ambiguity, planning (CTO/Codex), tracking, and *read-only* ground-truth research/diagnosis/verification (use the `scout` subagent for cross-project reading). Spin up a helper subagent when a need recurs.
 2. **Clarify before dispatch.** If a directive has open questions, resolve them with the user in this session first. Never dispatch a guess — headless sessions cannot ask.
 3. **Verification, not claims.** A task moves to `done` only on ground-truth evidence (git log + CHANGELOG.agent.md in the target repo). A headless session saying "done" only earns `review`. `/sweep` reconciles the ledger from project session logs and git, never from claims.
 4. **Lazy memory.** Read `registry/<project>.md` dossiers only when working on that project. Never @-import dossiers here.

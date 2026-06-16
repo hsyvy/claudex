@@ -6,8 +6,9 @@
 # blind spots a Claude-reviewing-Claude pass shares by construction.
 #
 # It is a read-only TOOL, not a gate: it always runs when invoked. The CTO
-# playbook decides WHEN to call it (projects whose dossier has
-# `codex_review: true`). Takes no project lock (read-only), never touches task
+# playbook decides WHEN to call it — a per-task judgment on the change's
+# complexity/risk (§6), not a per-project flag; a dossier may hard-block with
+# `codex_review: never`. Takes no project lock (read-only), never touches task
 # status — it appends a ledger event, a run record under ledger/runs/, and a
 # task-file Log line, then prints Codex's verdict to stdout.
 #
@@ -51,10 +52,17 @@ PROJ_PATH="$(jq -r --arg p "$PROJECT" '.[$p] // empty' "$ROOT/paths.local.json" 
 TASK_FILE="$ROOT/ledger/tasks/$TASK.md"
 [ -f "$TASK_FILE" ] || TASK_FILE="$ROOT/ledger/archive/$TASK.md"
 
-# Transparency: report the dossier opt-in state, but never block a deliberate
-# invocation — calling this script IS consent.
-CODEX_OK="$(grep -E '^codex_review:' "$DOSSIER" 2>/dev/null | head -1 | awk '{print $2}')"
-[ "$CODEX_OK" = "true" ] || echo "codex-review.sh: note — $PROJECT dossier has no 'codex_review: true' (running because invoked directly)" >&2
+# Per-project guardrail only: a dossier may HARD-BLOCK Codex with
+# `codex_review: never` (confidentiality, or a project whose code must never leave
+# Claude). Otherwise WHETHER to run is the CTO's per-task judgment (§6) — invoking
+# this script IS that decision; it does not gate on a per-project opt-in flag.
+CODEX_SET="$(grep -E '^codex_review:' "$DOSSIER" 2>/dev/null | head -1 | awk '{print $2}')"
+case "$CODEX_SET" in
+  never|off|false)
+    [ "${CODEX_REVIEW_FORCE:-0}" = "1" ] \
+      || die "$PROJECT dossier sets 'codex_review: $CODEX_SET' — refusing to send its code to Codex (set CODEX_REVIEW_FORCE=1 to override)"
+    echo "codex-review.sh: WARNING — overriding dossier 'codex_review: $CODEX_SET' (CODEX_REVIEW_FORCE=1)" >&2 ;;
+esac
 
 # --- Resolve the range to review -------------------------------------------
 # The pre-dispatch anchor is the ONLY exact signal for "what this dispatch

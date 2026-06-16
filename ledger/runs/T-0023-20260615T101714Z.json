@@ -1,0 +1,53 @@
+{
+  "task": "T-0023",
+  "ts": "2026-06-15T10:17:14Z",
+  "pre_sha": "e7b4f42d3e7190ce86c48b273f99041aaec571ee",
+  "session_id": "0a35027a-6c6f-4dcf-aee4-960c3ce595b6",
+  "is_error": false,
+  "num_turns": 22,
+  "duration_ms": 303550,
+  "total_cost_usd": 4.320472999999999,
+  "usage": {
+    "input_tokens": 1789,
+    "cache_creation_input_tokens": 186634,
+    "cache_read_input_tokens": 3985876,
+    "output_tokens": 18090,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 186634,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 745,
+        "cache_read_input_tokens": 200989,
+        "cache_creation_input_tokens": 1095,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1095
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-opus-4-8": {
+      "inputTokens": 1789,
+      "outputTokens": 18090,
+      "cacheReadInputTokens": 3985876,
+      "cacheCreationInputTokens": 186634,
+      "webSearchRequests": 0,
+      "costUSD": 4.320472999999999,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "All done. Both items from this resume are fixed, verified, committed, pushed, and the PR body is updated.\n\n## Summary\n\n**BLOCKER — kv-cache reused across dictations (cross-contamination).**\n`LlamaContext` is loaded once and reused for every dictation, but `generate` never reset sequence memory, so each call decoded on top of the prior call's residual kv-cache (and the cooperative-cancellation path could leave the cache partially filled at an arbitrary position). Fixed in `Sources/ZaviLlama/LlamaContext.swift` by clearing once per call — `llama_memory_clear(llama_get_memory(context), true)` — placed after the guards and before the prompt decode, so every call starts from a clean position-0 cache. I verified both symbols against the pinned **b9632** `llama.h` before editing (`llama_get_memory` → `llama_memory_t`; `llama_memory_clear(mem, bool data)`).\n\n**MINOR — stale doc comment** on `withTimeoutOrNil` updated to reflect that generation is now cooperatively cancellable.\n\n**Regression coverage** (the suite previously only ever did a single `generate` on a fresh context):\n- Non-gated mock test: a generator reused across two `process` calls — first times out (cancelled mid-work), second still returns its own result.\n- Gated real-model: two sequential `generate` calls on one context assert the second isn't contaminated by the first; plus a stronger variant where the first is cancelled mid-decode (10ms timeout) and the second is still correct + clean.\n\n**Verification:**\n- `swift build` clean; `swift test` green — **60 tests, 5 gated skips, 0 failures**.\n- Gated real-model run (all 4 pass): call 1 `…Purple Banana Helicopter…Reykjavik.` → call 2 on the same context `He went to school yesterday and ate lunch.` with zero leakage; cancelled-first variant equally clean; cleanup/email outputs unchanged.\n\nTwo small commits pushed to `post-processing` (no force-push); PR #3 body updated via the REST API with the round-2 evidence (the `gh pr edit` scope limitation from before still"
+}

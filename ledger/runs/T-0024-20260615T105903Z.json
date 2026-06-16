@@ -1,0 +1,53 @@
+{
+  "task": "T-0024",
+  "ts": "2026-06-15T10:59:03Z",
+  "pre_sha": "e4c640bc0bbdda57649c16209d381ddee3bf8a5f",
+  "session_id": "15f829cb-4cf7-4f31-aa0d-803a56ad676e",
+  "is_error": false,
+  "num_turns": 21,
+  "duration_ms": 362219,
+  "total_cost_usd": 2.4913859999999994,
+  "usage": {
+    "input_tokens": 1658,
+    "cache_creation_input_tokens": 105887,
+    "cache_read_input_tokens": 2268802,
+    "output_tokens": 11593,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 105887,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 633,
+        "cache_read_input_tokens": 121007,
+        "cache_creation_input_tokens": 237,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 237
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-opus-4-8": {
+      "inputTokens": 1658,
+      "outputTokens": 11593,
+      "cacheReadInputTokens": 2268802,
+      "cacheCreationInputTokens": 105887,
+      "webSearchRequests": 0,
+      "costUSD": 2.4913859999999994,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "Done. The eval harness is complete, run for real, and the PR is open.\n\n## Summary\n\n**PR #4** (base `post-processing` ← `evals`): https://github.com/hsyvy/zavi-mac/pull/4\n\nWhat I finished this session:\n1. **Confirmed build + tests green** — `swift build` ✅, `swift test` 81 passed / 0 failed (model-free tests; real-model tests skip without env, CI unaffected).\n2. **Ran the eval for real** over the full 34-case dataset with the processor (Qwen3.5-0.8B) and judge (Qwen3.5-4B Q4_K_M). Deterministic — re-ran identical.\n3. **Fixed a harness bug surfaced by the run**: the judge sometimes reasons first and ends with a bare verdict, leaving no text after the token. Added a pre-verdict reason fallback (+ test), and a `ZAVI_EVAL_DEBUG` toggle. Verified via debug that the 4 remaining \"(no reason given)\" cases are *genuine* bare-`FAIL` judge responses, not a parse bug.\n4. **Committed** the fix + sample report, pushed `evals` (no force-push), opened the PR with the real per-category report.\n\n**Headline result (in the PR body):**\n\n| Category | Rate |\n|---|---|\n| grammar | 86% |\n| filler | 33% |\n| **self_correction** | **0/8 — 0%** |\n| email | 83% |\n| preserve | 86% |\n| **Overall** | **56%** |\n\nThe **self_correction 0/8** is the key data point for the model-size decision — the 0.8B model consistently keeps *both* the original and corrected value (e.g. `5pm no 4pm` → `Let's meet at 5pm.`). The eval also caught two other real bugs: one email case hallucinated unrelated text, and the Chinese preserve case was translated to English."
+}

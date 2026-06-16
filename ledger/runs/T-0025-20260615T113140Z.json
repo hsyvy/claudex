@@ -1,0 +1,63 @@
+{
+  "task": "T-0025",
+  "ts": "2026-06-15T11:31:40Z",
+  "pre_sha": "eccf2c920be1e7f3472c29cf1709d435ebea1081",
+  "session_id": "239de19a-4e7d-4cc5-87b6-012682fea11a",
+  "is_error": true,
+  "num_turns": 23,
+  "duration_ms": 230133,
+  "total_cost_usd": 1.586992,
+  "usage": {
+    "input_tokens": 7005,
+    "cache_creation_input_tokens": 69844,
+    "cache_read_input_tokens": 799616,
+    "output_tokens": 18053,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 69844,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1901,
+        "cache_read_input_tokens": 84809,
+        "cache_creation_input_tokens": 392,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 392
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 2294,
+      "outputTokens": 20,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.002394,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    },
+    "claude-opus-4-8": {
+      "inputTokens": 7005,
+      "outputTokens": 18053,
+      "cacheReadInputTokens": 799616,
+      "cacheCreationInputTokens": 69844,
+      "webSearchRequests": 0,
+      "costUSD": 1.584598,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "You've hit your monthly spend limit · raise it at claude.ai/settings/usage"
+}

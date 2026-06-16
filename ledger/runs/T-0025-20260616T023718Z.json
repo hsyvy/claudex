@@ -1,0 +1,53 @@
+{
+  "task": "T-0025",
+  "ts": "2026-06-16T02:37:18Z",
+  "pre_sha": "821987a2bc05c14f46ba6e4c022a19ebd8d9c057",
+  "session_id": "239de19a-4e7d-4cc5-87b6-012682fea11a",
+  "is_error": false,
+  "num_turns": 13,
+  "duration_ms": 201559,
+  "total_cost_usd": 3.242471,
+  "usage": {
+    "input_tokens": 1536,
+    "cache_creation_input_tokens": 191914,
+    "cache_read_input_tokens": 2014052,
+    "output_tokens": 12345,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 191914,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 889,
+        "cache_read_input_tokens": 206724,
+        "cache_creation_input_tokens": 547,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 547
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-opus-4-8": {
+      "inputTokens": 1536,
+      "outputTokens": 12345,
+      "cacheReadInputTokens": 2014052,
+      "cacheCreationInputTokens": 191914,
+      "webSearchRequests": 0,
+      "costUSD": 3.242471,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "Task complete. Everything is landed cleanly.\n\n## Summary\n\n**PR:** https://github.com/hsyvy/zavi-mac/pull/6 — *\"Improve post-processing prompts + judge calibration\"* — base `evals` ← head `prompt-tuning` (correct stack position).\n\n**State:** `swift build` + `swift test` green (100 tests, 5 real-model tests gated/skipped). Working tree clean of deliverables — the only untracked files are pre-existing/hook-managed project artifacts (`CHANGELOG.agent.md`, `MEMORY.md`, `memory/`), deliberately left out of this focused PR.\n\n### What I finalized\n- **Kept the uncommitted prompt edits** — they were a genuine improvement over the committed version (grammar 71%→86%, overall 56%→59%) while keeping both headline bugs fixed. Committed as the \"recover grammar + lock in no-translate\" refinement.\n- **Verified `eval-report.md` was current** (the working-tree prompt produced it), then enriched it with the before→after table, fixed-bug evidence, the honest filler regression, and the calibration summary. No re-run needed.\n\n### Results (before → after)\n| Category | Before | After |\n|---|---|---|\n| grammar | 86% | 86% |\n| filler | 33% | 17% ⬇ |\n| self_correction | 0% | 0% |\n| email | 83% | **100%** ⬆ |\n| preserve | 86% | **100%** ⬆ |\n| **Overall** | **56%** | **59%** |\n\n### Bugs fixed (confirmed in the eval)\n- **Email parroting** — `email-status-update` now outputs the real server-migration content, not the example sentence. Email → 100%.\n- **Chinese translation** — `preserve-chinese` stays Chinese verbatim; French/German preserved too. Preserve → 100%.\n- **\"er\" → \"ER\"** — filler \"er\" is removed, not capitalized to an acronym.\n\n### Judge calibration: 16/16 (100%)\nIncluding **self_correction 6/6** — the judge PASSES a correct \"4pm\" and FAILS a wrong \"5pm\". This proves the processor's 0% self-correction is a **real 0.8B limit, not judge error**.\n\n### Honest trade-off, documented\nFiller regressed by one case (33%→17%): the stronger no-translate guidance that fixed Chinese made the small mode"
+}

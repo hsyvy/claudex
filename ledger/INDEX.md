@@ -4,4 +4,10 @@
 |---|---|---|---|
 | T-0008 | reflect-arrow-out | open | "Sign, device-verify, submit [NEEDS-HUMAN]" |
 | T-0012 | reflect-arrow-out | review | "Re-fix: hide level-select scrollbar (runtime) + uniform fixed onboarding cell size" |
-| T-0021 | zavi-mac | open | Remove cloud/gateway; offline-only dictation |
+| T-0021 | zavi-mac | review | Remove cloud/gateway; offline-only dictation |
+| T-0022 | zavi-mac | review | On-device llama.cpp runtime + Qwen3.5-0.8B GGUF |
+| T-0023 | zavi-mac | review | Post-processing feature: transform + pipeline splice + email auto-detect + Settings |
+| T-0024 | zavi-mac | review | Post-processing eval harness (LLM-as-judge, per-fix-type) |
+| T-0025 | zavi-mac | review | Improve post-processing prompts + judge calibration + re-eval |
+| T-0026 | zavi-mac | review | Whisper ASR/WER benchmark harness + real 5h report |
+| T-0028 | AgentMemory | dispatched | memory-sync reconciler (staleness/drift detection) + tests |

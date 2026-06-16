@@ -1,0 +1,53 @@
+{
+  "task": "T-0023",
+  "ts": "2026-06-15T10:05:38Z",
+  "pre_sha": "59cdc38957f5dd7420a3d773a698149cb09d3826",
+  "session_id": "0a35027a-6c6f-4dcf-aee4-960c3ce595b6",
+  "is_error": false,
+  "num_turns": 24,
+  "duration_ms": 300357,
+  "total_cost_usd": 3.7469374999999987,
+  "usage": {
+    "input_tokens": 1790,
+    "cache_creation_input_tokens": 159752,
+    "cache_read_input_tokens": 3457885,
+    "output_tokens": 16461,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 159752,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 776,
+        "cache_read_input_tokens": 165595,
+        "cache_creation_input_tokens": 9607,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 9607
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-opus-4-8": {
+      "inputTokens": 1790,
+      "outputTokens": 16461,
+      "cacheReadInputTokens": 3457885,
+      "cacheCreationInputTokens": 159752,
+      "webSearchRequests": 0,
+      "costUSD": 3.7469374999999987,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "The PR body updated successfully (the API returned the new body with the Code-review fixes section, and `mergeable_state: clean`). All work is complete.\n\n## Summary\n\nAll three review findings are fixed on branch `post-processing` (PR #3 updated, base `llm-runtime`, no force-push):\n\n**BLOCKER — timeout now genuinely bounds real generation.**\n- `LlamaContext.generate` (`Sources/ZaviLlama/LlamaContext.swift`) now checks `Task.isCancelled` before the prompt decode and at the top of each token iteration, breaking cleanly (batch/sampler still freed via the existing `defer`). This makes `withTimeoutOrNil`'s `cancelAll()` actually stop the synchronous decode, so the post-processor returns within ~`timeout` instead of being structurally joined to the full decode.\n- The timeout test was rewritten to model the real generator: a mock that **busy-waits until `Task.isCancelled`** (no `Task.sleep`), asserting `process(...)` returns the raw fallback **promptly** (<2s vs a 5s would-be run). It now passes in **0.105s** with a 100ms timeout — the genuine regression guard.\n\n**MINOR 1 — preamble over-strip.** `isPreamble` now requires a trailing colon **and** a strong signal word (here/corrected/cleaned/fixed/version), so legitimate first lines like `Output:` / `Email:` are never stripped. Added test cases.\n\n**MINOR 2 — privacy.** Dropped the `preview=<text>` snippet from the world-readable `/tmp/zavi-perms.log`; only `textLen=` is logged now.\n\n**Verification:**\n- `swift build` clean; `swift test` green — **57 tests, 3 gated skips, 0 failures**, including the rewritten timeout test.\n- Gated real-model spot check re-run: cleanup/email outputs unchanged and normal generation latency unaffected by the cancellation check (~0.5–0.9s).\n\nThree small commits pushed; PR #3 body updated with a \"Code-review fixes\" section.\n\nOne note: `gh pr edit` failed on a missing `read:project` OAuth scope, so I updated the PR body via the REST API instead (repo scope only) — succeeded. I did not refresh your a"
+}

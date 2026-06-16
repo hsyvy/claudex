@@ -1,0 +1,53 @@
+{
+  "task": "T-0027",
+  "ts": "2026-06-15T18:13:34Z",
+  "pre_sha": "HEAD",
+  "session_id": "f55e7988-cd8b-4313-a249-32d4bdb4f660",
+  "is_error": false,
+  "num_turns": 27,
+  "duration_ms": 285394,
+  "total_cost_usd": 3.4975375000000004,
+  "usage": {
+    "input_tokens": 3377,
+    "cache_creation_input_tokens": 132106,
+    "cache_read_input_tokens": 3380335,
+    "output_tokens": 18777,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 132106,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1343,
+        "cache_read_input_tokens": 146721,
+        "cache_creation_input_tokens": 742,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 742
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-opus-4-8": {
+      "inputTokens": 3377,
+      "outputTokens": 18777,
+      "cacheReadInputTokens": 3380335,
+      "cacheCreationInputTokens": 132106,
+      "webSearchRequests": 0,
+      "costUSD": 3.4975375000000004,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "Everything executed and verified with real output. Here's the complete evidence report.\n\n## ✅ Runbook executed end-to-end\n\n**1. `chmod` + syntax** — all three scripts `-rwxr-xr-x`, `bash -n` clean.\n\n**2. Journal hook wired into `.claude/settings.json`** (valid JSON, management-kit hooks kept):\n- `PostToolUse>Bash` → `append-changelog.sh` **+** `journal-append.sh commit`\n- `SessionEnd` → `append-session-log.sh` **+** `journal-append.sh session_end`\n\n**3. Three logical commits** (+ two follow-ups):\n```\na9819ae Fix memory-init on fresh repos: portable sed (-e per sub) + unborn-HEAD handling\n8f48366 Set source_commit provenance to baseline sha in curated memory\na10e6f3 Dogfood: curated .agent-memory describing the kit\neb61c64 Add AgentMemory v1 kit: idempotent scaffolder, templates, journal hook\n55aaae2 Baseline: agent-memory design doc + claudex management kit\n```\n`.claude/settings.local.json` is **gitignored and not tracked** ✓.\n\n**4. Idempotency proven** — re-running `bin/memory-init.sh .` printed `skip (exists)` for all 7 files + manifest, `skip (gitignored)` for all 3 patterns, and `git diff` of the committed tree was **empty** (zero clobbering). The `autoMemoryDirectory` merge correctly replaced the old `memory/` value with the absolute `.agent-memory` path, JSON stayed valid.\n\n**5. Provenance set** — `source_commit` in all six `_index/*.md` + `codebase/*.md` set to baseline `55aaae24…`, committed in `8f48366`.\n\n**6. Journal hook verified** — the wired hook fired automatically on every real commit. The journal holds **5 commit lines** (one per commit, full SHAs + summaries) + **1 session_end line**; all lines valid JSON; the **no-op re-run added nothing** (line count held at 4→4) because the last-hash guard (`a9819ae…`) equals HEAD. `journal/` is correctly **not** in the committed tree.\n\n**7. Two bugs found and fixed by actually running the fresh-scaffold path** (which the dogfood re-run masked — every file was skip-exists, so `fill_template` never ran, and HEAD a"
+}

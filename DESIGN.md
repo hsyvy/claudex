@@ -116,6 +116,18 @@ The `compact` hook re-injects the task index and project index after compaction,
 3. The model adds *curation*: dossier Routing notes after `/delegate`, memory topic files during work.
 4. `/sweep` and `/consolidate` (v0.5) are periodic repair: sweep rebuilds task statuses from ground truth; consolidate compacts MEMORY/INDEX/dossiers down into lazy files when the eager files outgrow their stated caps.
 
+### Per-project memory v2 — `.agent-memory/` (decided 2026-06-15; adopting the AgentMemory project; phased build)
+
+The thin native `memory/` above graduates to a richer, structured project brain **without abandoning native-minimalism**: `.agent-memory/` *is* the `autoMemoryDirectory` (its `_index/current.md` is the eager index the native loader reads), so there is still **zero custom loader**. Layered roles:
+
+- **`.agent-memory/` (in-repo, agent-agnostic)** holds the deep maintenance model — repo map, architecture, module boundaries, reusable functions, decisions/ADRs, risk areas, design templates, task-routing. Every agent in the repo uses it (a dispatch, a standalone `claude`, the human), not just the CEO.
+- **The dossier shrinks to a thin pointer** — Purpose + Routing + a link into `_index/current.md`; deep knowledge stops being duplicated centrally. Today's dense routing notes (codebase model / episodes / decisions) migrate *into* the repo's memory.
+- **`journal/*.jsonl` is the existing §8 hooks' output**, not a model-written log — same determinism guarantee; the model only curates `episodes/` and durable files *from* the journal.
+- **`memory-sync`** (per-project `/sweep` analog) reconciles curated files against `git log` via `last_verified`/`source_commit` frontmatter and reports drift — the keystone against rot **[fix: model-curated memory staleness]**.
+- The user's global `~/.claude` profile memory (user/feedback facts) stays **separate** — `.agent-memory/` is project-local by principle; claudex itself is the one legitimately-global "project" and self-hosts its own `.agent-memory/`.
+
+Reference kit (`memory-init` scaffolder + `memory-sync` + journal-hook templates) lives in the **AgentMemory** repo as an installable kit; `install-kit.sh` becomes a consumer. Build path: dogfood on AgentMemory → pilot one project → generalize into `install-kit.sh` / `/onboard` / `/new-project` / `/sweep`. Full build spec: `docs/agent-memory.md`.
+
 ## 5. Project registry & delegation flow
 
 A project is *managed* iff it has an INDEX row + dossier. `doctor.sh` resolves each remote to a local clone via `paths.local.json`; unresolved projects show `ABSENT` in INDEX and the CEO can still plan, draft specs, and queue tasks for them — it just can't dispatch **[fix: path brittleness]**.

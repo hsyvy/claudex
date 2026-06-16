@@ -10,4 +10,3 @@
 | T-0024 | zavi-mac | review | Post-processing eval harness (LLM-as-judge, per-fix-type) |
 | T-0025 | zavi-mac | review | Improve post-processing prompts + judge calibration + re-eval |
 | T-0026 | zavi-mac | review | Whisper ASR/WER benchmark harness + real 5h report |
-| T-0028 | AgentMemory | dispatched | memory-sync reconciler (staleness/drift detection) + tests |

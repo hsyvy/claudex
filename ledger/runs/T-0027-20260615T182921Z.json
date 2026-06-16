@@ -1,0 +1,53 @@
+{
+  "task": "T-0027",
+  "ts": "2026-06-15T18:29:21Z",
+  "pre_sha": "a9819aeffda6360762f327a1f183e35b4318bff5",
+  "session_id": "f55e7988-cd8b-4313-a249-32d4bdb4f660",
+  "is_error": false,
+  "num_turns": 28,
+  "duration_ms": 528847,
+  "total_cost_usd": 5.094622,
+  "usage": {
+    "input_tokens": 3142,
+    "cache_creation_input_tokens": 178880,
+    "cache_read_input_tokens": 4766774,
+    "output_tokens": 36269,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 178880,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2227,
+        "cache_read_input_tokens": 192893,
+        "cache_creation_input_tokens": 1344,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1344
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-opus-4-8": {
+      "inputTokens": 3142,
+      "outputTokens": 36269,
+      "cacheReadInputTokens": 4766774,
+      "cacheCreationInputTokens": 178880,
+      "webSearchRequests": 0,
+      "costUSD": 5.094622,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "All review items are fixed and verified. Here's the report.\n\n## New commits\n```\nf6a15f2 docs: note kit must be vendored for hook wiring; memory-sync parses leading frontmatter block only\n7e9aa4c journal-append: escape session_id into JSON via shared json_escape helper\nf71f7bc Fix settings.local.json merge: insert after brace char + JSON-escape value in every branch\n```\n\n## BLOCKER — settings merge ✅ fixed\n- **Insert after the opening brace *character*** (not after the first line), so it's valid for both pretty-printed and inline objects.\n- **JSON-escape the value (`\\` and `\"`) in *every* branch** via `JSON_MEM`; the replace branch derives a doubly-escaped `SED_RHS` from it.\n- Bonus correctness (found in my own testing): the replace regex now matches a **full JSON string** `(\\\\.|[^\"\\\\])*` using a `^A` delimiter, so re-init of a `\"`-containing path no longer truncates the value.\n\nReviewer's exact repro now passes:\n```\n{\n  \"autoMemoryDirectory\": \"/Users/h/Projects/AgentMemory/.tmp-merge-test/.agent-memory\",\"model\":\"opus\"}\n→ valid JSON ✓, model key kept ✓\n```\nAdded **`tests/test-settings-merge.sh`** (committed) — **12/12 pass**: inline, pretty, `{}`/`{ }`/multiline-empty, missing file, already-set, multi-key, and paths containing `&` `\"` `\\` space — each asserted valid JSON + key-preservation, run twice for idempotency.\n\n## MINOR 1 — conventions.md `source_commit` ✅\nThe **frontmatter (line 3) was already the real baseline sha** `55aaae24…`, committed in `8f48366`, identical to its siblings (`git show HEAD:` confirms). The `<sha|none>` the reviewer saw is **line 27 — the in-body fenced ```yaml schema documentation**, not frontmatter (templates use `__SOURCE_COMMIT__`, never `<sha|none>`). To resolve the underlying \"so memory-sync can parse it\" concern, I hardened `memory-sync.sh`'s documented contract: **parse only the leading frontmatter block (between the first two `---`)**, so an in-body example is never read.\n\n## MINOR 2 — journal session_id escaping ✅\nAdded a shared"
+}

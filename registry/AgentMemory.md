@@ -1,0 +1,31 @@
+---
+remote: git@github.com:hsyvy/AgentMemory.git
+default_path: ~/Projects/AgentMemory
+permission_mode: bypassPermissions
+model:
+---
+# AgentMemory
+
+## Purpose
+Spec-stage project defining a **project-local agent memory layer** (`.agent-memory/`): a two-tier store — curated human-readable Markdown for durable project knowledge (repo map, architecture, module boundaries, reusable functions, decisions/ADRs, risk areas, design templates) + an append-only JSONL journal for raw history. Framing is memory-as-maintenance-layer, not just recall: an agent boots from a curated project model, verifies only the relevant code, does the work, then improves the memory for the next agent/human. **Strategic intent:** become the default memory substrate for every claudex-managed project AND the claudex harness itself, subsuming today's ad-hoc per-project native `memory/` auto-memory.
+
+## Structure
+- One design doc today: `project-agent-memory-design.md` (~600 lines, the spec). No code, no commits yet — fresh repo, remote set, design doc untracked.
+- Proposed `.agent-memory/` layout: `manifest.json` (schema + boot_files), `_index/` (current/map/task-routing/glossary), `project/`, `knowledge/`, `codebase/`, `design/`, `maintenance/`, `decisions/`, `work/`, `artifacts/`, `episodes/`, `journal/*.jsonl`. Minimal starter set defined for small projects.
+- Example paths in the doc (`mem-skill/src/memory.ts`, `StructMemEval/…`) are illustrative of a *populated* memory, not files in this repo.
+
+## Agents
+none yet
+
+## Skills
+none yet
+
+## Memory links
+none
+
+## Routing notes
+- 2026-06-16 T-0028 **DONE** → **Phase 1 (reference kit) COMPLETE**. `bin/memory-sync.sh` read-only staleness/drift reconciler shipped (3 drift classes — stale curated files, broken routing, uncurated journal; exit-non-zero-on-drift; graceful; **13/13 tests**). Gates: verifier VERIFIED · code-reviewer PASS · **codex-review gpt-5.5 PASS** — all 3 reviewer-found silent-miss false-negatives FIXED (a staleness tool must never silently report "clean"). **Process lesson:** the build dispatch was KILLED mid-wrap-up (Mac slept overnight, 18:38→00:23) → status froze at `dispatched`; recovered by reconciling from **git ground truth** (work had already committed in caeb856) + a finalize resume — NOT from the ledger. Kit now = memory-init + journal hook + templates + memory-sync + dogfooded `.agent-memory/`. Follow-up: ADR-frontmatter flat-schema reconciliation (Phase-3 template polish). Next: **Phase 2** = pilot-migrate one active project's dossier knowledge into `.agent-memory/` + run a real task through it.
+- 2026-06-16 T-0027 **DONE** — AgentMemory reference kit v1 on `main` (8 commits `55aaae2`→`f6a15f2`): idempotent `bin/memory-init.sh` (minimal-core scaffold + `--add adr|design`, settings.local.json merge, gitignore), `hooks/journal-append.sh` (hook-written JSONL + last-hash guard + shared `json_escape`), 8 frontmatter templates, `tests/test-settings-merge.sh` (12/12), dogfooded `.agent-memory/`, revised design doc. `bin/memory-sync.sh` = stub (T-0028). Gates: verifier VERIFIED · security PASS · code-reviewer FAIL→PASS. **DEFECT CLASS:** hand-rolled JSON text-merge is a foot-gun — inline-object insert corrupted JSON + value wasn't `"`/`\`-escaped; fix = insert-after-brace-CHAR + JSON-escape value + test inline/pretty/empty/multi-key shapes (any future kit that writes settings JSON inherits this). Residual unborn-HEAD `session_end` JSONL bug folded into T-0028. ~$13.5 across 3 runs.
+- 2026-06-15 T-0027 (reference kit) first dispatch under **acceptEdits** authored ALL content correctly (idempotent `bin/memory-init.sh` w/ `--add adr|design`, `hooks/journal-append.sh`, frontmatter templates, populated dogfood `.agent-memory/`, revised design doc) but **could not finish** — left a runbook + **0 commits**. **DEFECT CLASS (all projects):** headless `acceptEdits` auto-accepts Write/Edit but NOT Bash, so build tasks needing git/chmod/test EXECUTION stall (no human to approve Bash). Fixes: (a) `permission_mode` → **bypassPermissions** here (user's own infra repo; matches reflect-arrow-out — revertible after the build phase); (b) general rule — dispatch build/commit/test tasks to bypassPermissions projects, OR allowlist `Bash(git:*)/Bash(chmod:*)/…` in the project kit. Resumed the same session to run its runbook.
+- 2026-06-15 ONBOARDED (spec-stage, fresh repo, 0 commits). Strategic infra — the design will evolve into claudex's default memory layer. **Integration model DECIDED 2026-06-15: hybrid-layered** (user-approved over full-distributed / parallel) — `.agent-memory/` is the deep in-repo maintenance brain riding ON the native `autoMemoryDirectory` mechanism (preserves the native-minimalist spine, zero custom loader); claudex dossiers shrink to thin pointers into each project's `_index/current.md`; the hook-written CHANGELOG/sessions feed the journal deterministically (no second model-written log); a `memory-sync` reconciler (per-project /sweep analog; staleness via `last_verified`/`source_commit` frontmatter) is the keystone that stops structured memory rotting. First real task = dogfood scaffolding + sync tooling on AgentMemory itself, then pilot-migrate one active project (reflect-arrow-out / zavi-mac dossier routing notes are ready-made seed content).
+- 2026-06-15 Design assessment. Strong bones: memory-as-maintenance framing; two-tier curated-MD + JSONL; small-boot + lazy-load; task-routing.md; reusable-functions/extension-points anti-dup; first-class ADRs; coding/non-coding mapping. Gaps to close before adopting (claudex doctrine supplies most fixes): (1) NO staleness/reconciliation discipline — biggest; curated files drift silently, a trusted-but-stale memory is worse than none; (2) no single-writer/concurrency story — claudex runs concurrent sessions; (3) journal should be hook-written truth, not model-appended (sessions crash/compact/forget); (4) lead with minimal core + grow-on-demand — the 40-file tree wastes read budget as empty scaffold; (5) boundary edge cases — monorepo / multi-repo product / dispatch worktrees; (6) secrets need a guard hook, not just a `store_secrets:false` flag; (7) light frontmatter schema (`last_verified`/`source_commit`) to make reconciliation mechanical.

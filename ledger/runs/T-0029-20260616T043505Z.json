@@ -1,0 +1,63 @@
+{
+  "task": "T-0029",
+  "ts": "2026-06-16T04:35:05Z",
+  "pre_sha": "460453c9125a5ad4cda09ac5020bed3156906e9e",
+  "session_id": "2e933501-0764-4ef3-8c0a-6aa55e39a71e",
+  "is_error": false,
+  "num_turns": 66,
+  "duration_ms": 739998,
+  "total_cost_usd": 5.165928300000001,
+  "usage": {
+    "input_tokens": 7866,
+    "cache_creation_input_tokens": 167637,
+    "cache_read_input_tokens": 4383160,
+    "output_tokens": 44883,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 167637,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1364,
+        "cache_read_input_tokens": 125737,
+        "cache_creation_input_tokens": 1396,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1396
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 3120,
+      "outputTokens": 5086,
+      "cacheReadInputTokens": 670258,
+      "cacheCreationInputTokens": 32798,
+      "webSearchRequests": 0,
+      "costUSD": 0.1365733,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    },
+    "claude-opus-4-8[1m]": {
+      "inputTokens": 7866,
+      "outputTokens": 44883,
+      "cacheReadInputTokens": 4383160,
+      "cacheCreationInputTokens": 167637,
+      "webSearchRequests": 0,
+      "costUSD": 5.029355000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "Done. The `.agent-memory/` layer is populated, booting, and self-verified clean.\n\n## What was delivered\n\n**1. Scaffold** — `memory-init.sh .` created the minimal core; repointed `autoMemoryDirectory` from `memory/` → `.agent-memory` (in gitignored `.claude/settings.local.json`); gitignored `journal/`, `episodes/`, `artifacts/runs/`, `_index/sync-report.md`.\n\n**2. Journal hook** — vendored `journal-append.sh` into `.claude/hooks/` and merged it into `.claude/settings.json` (`PostToolUse>Bash` → `commit`, `SessionEnd` → `session_end`) **alongside** the three existing claudex hooks. Verified end-to-end: it auto-logged my 4 commits as valid JSONL (HEAD-moved guard working).\n\n**3. Inventory** — folded `memory/`'s facts in by **reference, not move**: `_index/map.md` and `task-routing.md` route to `memory/campaign-levels-spec.md` (and cite `:17`), `level-solver-validator.md`, `csharp-without-dotnet.md`, audio/icon specs — preserving every `path:line` citation. `memory/` left untouched.\n\n**4. Real content** (12 committed files, full provenance frontmatter, verified by a repo scout):\n- `codebase/architecture.md` — the **four-twin march invariant** (`MarchCanExit` ↔ `TryMarchExit` ↔ `leveltool.py` ↔ `engine.js`, `?selftest=1` guard)\n- `codebase/repo-map.md`, `conventions.md`, `reusable-functions.md`\n- `maintenance/recurring-failures.md` — the defect-class lessons (inline-style-beats-USS, BoardInput occlusion, canvas-pixel rule + `globalAlpha=0` bug, web-security trio, `m_BuildTargetPlatformIcons`)\n- `decisions/adr-0001..0003` — ≤10% zero-reflection budget, free/no-monetization/no-gating, Reflection-mark icon\n- `_index/current.md` (T-0008/T-0012, web tool COMPLETE)\n\n**Scout corrections applied:** the Unity app is the `ReflectArrowOut/` subdir, so all `tracks` globs use the repo-root-relative `ReflectArrowOut/Assets/…` prefix (otherwise staleness detection misses everything); solver method is `MarchCanExit`; T-0008/T-0012 are dossier IDs, not in-repo.\n\n## Verification (with evi"
+}

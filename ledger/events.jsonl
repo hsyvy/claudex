@@ -174,3 +174,7 @@
 {"ts":"2026-06-16T02:42:00Z","event":"dispatch_resumed","task":"T-0028","project":"AgentMemory","session":"5d58ff40-8f3d-4e91-96b4-638a5fb4c3b2","permission_mode":"bypassPermissions"}
 {"ts":"2026-06-16T02:47:31Z","event":"dispatch_finished","task":"T-0028","project":"AgentMemory","outcome":"review","session":"5d58ff40-8f3d-4e91-96b4-638a5fb4c3b2","cost_usd":3.520305000000001}
 {"ts":"2026-06-16T02:47:32Z","event":"run_usage","task":"T-0028","project":"AgentMemory","session":"5d58ff40-8f3d-4e91-96b4-638a5fb4c3b2","model":"claude-opus-4-8","tokens_in":3531325,"tokens_out":19521,"cost_usd":3.520305000000001}
+{"ts":"2026-06-16T04:20:03Z","event":"task_created","task":"T-0029","project":"reflect-arrow-out"}
+{"ts":"2026-06-16T04:22:42Z","event":"dispatch_started","task":"T-0029","project":"reflect-arrow-out","agent":"default","permission_mode":"bypassPermissions"}
+{"ts":"2026-06-16T04:35:05Z","event":"dispatch_finished","task":"T-0029","project":"reflect-arrow-out","outcome":"review","session":"2e933501-0764-4ef3-8c0a-6aa55e39a71e","cost_usd":5.165928300000001}
+{"ts":"2026-06-16T04:35:05Z","event":"run_usage","task":"T-0029","project":"reflect-arrow-out","session":"2e933501-0764-4ef3-8c0a-6aa55e39a71e","model":"claude-haiku-4-5-20251001+claude-opus-4-8[1m]","tokens_in":4558663,"tokens_out":44883,"cost_usd":5.165928300000001}

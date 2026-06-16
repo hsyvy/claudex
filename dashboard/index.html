@@ -132,31 +132,45 @@ function render(d) {
   const done = d.tasks.filter(t => t.archived).sort((a,b) => b.id.localeCompare(a.id));
   const spent = d.tasks.reduce((s,t) => s + (t.cost || 0), 0);
 
-  const projects = d.projects.map(p => `
+  const tasksByProject = {};
+  for (const t of d.tasks) (tasksByProject[t.project] ||= []).push(t);
+  const summarize = ts => STATUS_ORDER.filter(s => s !== "done" && ts.some(t => t.status === s))
+    .map(s => `${ts.filter(t => t.status === s).length} ${s}`).join(" · ");
+
+  const projects = d.projects.map(p => {
+    const pts = tasksByProject[p.name] || [];
+    const pa = pts.filter(t => !t.archived);
+    const pspent = pts.reduce((s,t) => s + (t.cost || 0), 0);
+    const roll = pa.length ? `${pa.length} active — ${summarize(pa)}` : "no active tasks";
+    return `
     <div class="card panel">
       <span class="tag">${esc(p.permission_mode)}${p.model ? " · " + esc(p.model) : ""}</span>
       <span class="name">${esc(p.name)}</span>
       ${p.absent ? '<span class="chip s-failed">ABSENT</span>' : ""}
       <p>${esc(p.purpose)}</p>
       <p class="small">${esc(p.remote)}${p.path ? " → " + esc(p.path) : ""}</p>
-    </div>`).join("");
+      <p class="small"><span class="dim">tasks:</span> ${esc(roll)} · spent ${money(pspent)}</p>
+    </div>`;
+  }).join("");
 
   const activeRows = active.map(t => `
     <tr class="task ${openIds.has(t.id) ? "open" : ""}" data-id="${esc(t.id)}">
       <td class="dim">${esc(t.id)}</td>
       <td>${chip(t.status)}</td>
+      <td class="dim small">${esc(t.project)}</td>
       <td>${esc(t.title)}<div class="dim small">${esc(t.lastLog)}</div></td>
       <td class="cost">${money(t.cost)}</td>
     </tr>
-    ${openIds.has(t.id) ? detailRow(t, 4) : ""}`).join("");
+    ${openIds.has(t.id) ? detailRow(t, 5) : ""}`).join("");
 
   const doneRows = done.map(t => `
     <tr class="task ${openIds.has(t.id) ? "open" : ""}" data-id="${esc(t.id)}">
       <td class="dim">${esc(t.id)}</td>
+      <td class="dim small">${esc(t.project)}</td>
       <td>${esc(t.title)}<div class="outcome-snip">${esc((t.outcome || "").trim().split("\n")[0].slice(0, 160))}</div></td>
       <td class="cost">${money(t.cost)}</td>
     </tr>
-    ${openIds.has(t.id) ? detailRow(t, 3) : ""}`).join("");
+    ${openIds.has(t.id) ? detailRow(t, 4) : ""}`).join("");
 
   const events = d.events.slice(0, 30).map(e => {
     const cls = e.outcome === "review" ? "ok" : ["failed","stalled"].includes(e.outcome) ? "bad" : e.outcome === "blocked-needs-input" ? "warn" : "";
@@ -170,13 +184,13 @@ function render(d) {
     <div class="cards">${projects || '<div class="panel card dim">no projects onboarded</div>'}</div>
     <h2>Active tasks (${active.length})</h2>
     <div class="panel"><table>
-      <thead><tr><th>id</th><th>status</th><th>task</th><th>cost</th></tr></thead>
-      <tbody>${activeRows || '<tr><td colspan="4" class="dim">no active tasks</td></tr>'}</tbody>
+      <thead><tr><th>id</th><th>status</th><th>project</th><th>task</th><th>cost</th></tr></thead>
+      <tbody>${activeRows || '<tr><td colspan="5" class="dim">no active tasks</td></tr>'}</tbody>
     </table></div>
     <h2>Completed (${done.length} · total spent ${money(spent)})</h2>
     <div class="panel"><table>
-      <thead><tr><th>id</th><th>outcome</th><th>cost</th></tr></thead>
-      <tbody>${doneRows || '<tr><td colspan="3" class="dim">nothing completed yet</td></tr>'}</tbody>
+      <thead><tr><th>id</th><th>project</th><th>outcome</th><th>cost</th></tr></thead>
+      <tbody>${doneRows || '<tr><td colspan="4" class="dim">nothing completed yet</td></tr>'}</tbody>
     </table></div>
     <h2>Activity</h2>
     <div class="panel" id="events">${events || '<div class="dim">no events yet</div>'}</div>`;

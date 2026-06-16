@@ -183,3 +183,13 @@
 {"ts":"2026-06-16T06:40:18Z","event":"dispatch_finished","task":"T-0030","project":"zavi-mac","outcome":"review","session":"6eb87be8-5471-4747-a678-b1676f2c3e7b","cost_usd":1.8065519999999997}
 {"ts":"2026-06-16T06:40:18Z","event":"run_usage","task":"T-0030","project":"zavi-mac","session":"6eb87be8-5471-4747-a678-b1676f2c3e7b","model":"claude-haiku-4-5-20251001+claude-opus-4-8","tokens_in":1255690,"tokens_out":26474,"cost_usd":1.8065519999999997}
 {"ts":"2026-06-16T06:46:40Z","event":"sweep_completed"}
+{"ts":"2026-06-16T07:18:15Z","event":"task_created","task":"T-0031","project":"reflect-arrow-out"}
+{"ts":"2026-06-16T07:22:49Z","event":"dispatch_started","task":"T-0031","project":"reflect-arrow-out","agent":"default","permission_mode":"bypassPermissions"}
+{"ts":"2026-06-16T07:25:58Z","event":"dispatch_finished","task":"T-0031","project":"reflect-arrow-out","outcome":"review","session":"5fc74081-d58e-494b-8550-8b360a72cee1","cost_usd":0.6797690000000001}
+{"ts":"2026-06-16T07:25:58Z","event":"run_usage","task":"T-0031","project":"reflect-arrow-out","session":"5fc74081-d58e-494b-8550-8b360a72cee1","model":"claude-haiku-4-5-20251001+claude-opus-4-8[1m]","tokens_in":418595,"tokens_out":7102,"cost_usd":0.6797690000000001}
+{"ts":"2026-06-16T07:59:54Z","event":"task_created","task":"T-0032","project":"zavi-mac"}
+{"ts":"2026-06-16T08:53:44Z","event":"dispatch_started","task":"T-0032","project":"zavi-mac","agent":"default","permission_mode":"bypassPermissions","model":"claude-opus-4-8"}
+{"ts":"2026-06-16T08:57:50Z","event":"dispatch_finished","task":"T-0032","project":"zavi-mac","outcome":"review","session":"eee9457b-fc79-43b5-8b52-124b71002019","cost_usd":1.3538805}
+{"ts":"2026-06-16T08:57:50Z","event":"run_usage","task":"T-0032","project":"zavi-mac","session":"eee9457b-fc79-43b5-8b52-124b71002019","model":"claude-haiku-4-5-20251001+claude-opus-4-8","tokens_in":1095058,"tokens_out":15156,"cost_usd":1.3538805}
+{"ts":"2026-06-16T09:10:09Z","event":"task_created","task":"T-0033","project":"zavi-mac"}
+{"ts":"2026-06-16T09:12:47Z","event":"dispatch_started","task":"T-0033","project":"zavi-mac","agent":"default","permission_mode":"bypassPermissions","model":"claude-opus-4-8"}

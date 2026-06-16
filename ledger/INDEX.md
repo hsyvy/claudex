@@ -11,3 +11,5 @@
 | T-0025 | zavi-mac | review | Improve post-processing prompts + judge calibration + re-eval |
 | T-0026 | zavi-mac | review | Whisper ASR/WER benchmark harness + real 5h report |
 | T-0030 | zavi-mac | review | Fix offline audio capture: AVAudioEngineConfigurationChange drops mic input |
+| T-0032 | zavi-mac | review | App crashes on macOS 26.4.1: DashboardView swift_task_isCurrentExecutor null-deref |
+| T-0033 | zavi-mac | open | Move llama inference to a bundled helper process (fix macOS-26 app crash; restore post-processing out-of-process) |

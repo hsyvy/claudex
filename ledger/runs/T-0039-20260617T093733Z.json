@@ -1,0 +1,53 @@
+{
+  "task": "T-0039",
+  "ts": "2026-06-17T09:37:33Z",
+  "pre_sha": "9663acb2b04f9183e65c07f6f494fcaa7d04b948",
+  "session_id": "ade29966-329b-4435-93ad-317a3402bf86",
+  "is_error": false,
+  "num_turns": 19,
+  "duration_ms": 211796,
+  "total_cost_usd": 2.4663405,
+  "usage": {
+    "input_tokens": 3908,
+    "cache_creation_input_tokens": 108626,
+    "cache_read_input_tokens": 2022231,
+    "output_tokens": 13977,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 108626,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 995,
+        "cache_read_input_tokens": 123002,
+        "cache_creation_input_tokens": 1245,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1245
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-opus-4-8": {
+      "inputTokens": 3908,
+      "outputTokens": 13977,
+      "cacheReadInputTokens": 2022231,
+      "cacheCreationInputTokens": 108626,
+      "webSearchRequests": 0,
+      "costUSD": 2.4663405,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "All five review items are fixed and `memory-sync` is clean. Done — not pushed.\n\n**Fixes (commit `93159a1`, kit + design):**\n1. **Anchored marker guard** — re-run check is now `grep -q '^## Project memory'` (column-0 match), so a `CLAUDE.md` that merely *quotes* the heading no longer false-skips installation. Verified with a quoted-heading test.\n2. **Blank-line on no-trailing-newline** — the append now probes the last byte and emits one or two newlines so a blank line always precedes the heading, even when the existing file has no final newline. Verified.\n3. **Template dead link** — `templates/MEMORY.md` now qualifies the recurring-failures link with `(if present; maintenance/ is grown on demand)`.\n4. **Doc drift** — the `memory-init.sh` header comment, the design doc's manifest example, and both layout diagrams now name `MEMORY.md` as the eager boot index (boot_files cap `≤5`).\n5. Per your note, left the manifest create-only behavior alone for existing repos.\n\n**Codebase-doc re-verification (commit `e9af39f`, `.agent-memory/` only — doesn't re-stale the trackers):**\n- `architecture.md`/`conventions.md` now describe the guard as an anchored heading-line match; `source_commit`/`last_verified` bumped to the verifying commit.\n- **Caught a latent bug while doing the bump:** my `source_commit` `sed` (this session *and* last session's commit `9663acb`) had also overwritten the placeholder in `conventions.md`'s in-body frontmatter-schema example (`source_commit: <sha|none>`) with a real sha. Harmless to `memory-sync` (it parses only leading frontmatter), but wrong as documentation — restored the placeholder, targeting only the example line.\n\n**Verification:** idempotent re-run on this repo (CLAUDE.md heading count stays 1), fresh-repo edge cases pass (no-trailing-newline, quoted-heading, create-if-absent), `memory-sync` clean, working tree clean apart from the pre-existing untracked `.DS_Store` and hook-managed `CHANGELOG.agent.md`."
+}

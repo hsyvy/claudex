@@ -11,6 +11,8 @@ owner: agent
 > hold real content (minimal-core, grow-on-demand) — add a line here when you add
 > a file.
 
+- Start at `MEMORY.md` (repo root of the memory) — the thin eager boot index that
+  orients you and links here; this file is the detailed map it points to.
 - Use `_index/current.md` for the current state and active priorities.
 - Use `_index/task-routing.md` to pick which files to read for a task.
 - Use `codebase/repo-map.md` to understand where code lives.

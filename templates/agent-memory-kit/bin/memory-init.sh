@@ -9,8 +9,10 @@
 # real value. ADRs and designs are added on demand via --add. A second run never
 # clobbers existing curated content — it creates only what is missing.
 #
-# Rides on Claude Code's native autoMemoryDirectory: this points it at
-# <repo>/.agent-memory so _index/current.md becomes the eager boot index. No
+# The primary read path is the target repo's committed CLAUDE.md, into which this
+# installs a pointer to .agent-memory/MEMORY.md (the eager boot index). It also
+# points Claude Code's native autoMemoryDirectory at <repo>/.agent-memory, where
+# the native loader expects that same MEMORY.md — both paths converge on it. No
 # custom loader. Pure bash + standard Unix; no jq required.
 set -euo pipefail
 
@@ -102,6 +104,9 @@ fi
 echo "memory-init: scaffolding $MEM"
 mkdir -p "$MEM/journal"
 
+# MEMORY.md is the eager boot index: the FIRST file any agent reads (and the file
+# the native autoMemoryDirectory loader expects). Both read paths converge here.
+copy_if_missing "MEMORY.md"
 copy_if_missing "_index/current.md"
 copy_if_missing "_index/map.md"
 copy_if_missing "_index/task-routing.md"
@@ -121,7 +126,7 @@ else
   "project_type": "coding",
   "memory_root": ".agent-memory",
   "privacy": { "store_secrets": false, "project_local_only": true },
-  "boot_files": ["_index/current.md", "_index/map.md", "_index/task-routing.md"]
+  "boot_files": ["MEMORY.md", "_index/current.md", "_index/map.md", "_index/task-routing.md"]
 }
 EOF
   echo "  create: manifest.json"
@@ -187,4 +192,38 @@ for line in "/.agent-memory/journal/" "/.agent-memory/episodes/" "/.agent-memory
   fi
 done
 
-echo "memory-init: done. Boot index: ${MEM#$REPO/}/_index/current.md"
+# ---- install the read/update protocol into the target repo's CLAUDE.md --------
+# CLAUDE.md is the PRIMARY, agent-agnostic entry point: every session loads it,
+# so this is what tells ANY worker (claudex, plain claude, Cursor, a teammate) to
+# read .agent-memory/MEMORY.md. Marker-guarded by the heading so a re-run is a
+# no-op — mirrors the gitignore/settings idempotency above. Content stays lazy in
+# .agent-memory/; this block carries only the pointer + protocol, never facts.
+CLAUDE_MD="$REPO/CLAUDE.md"
+# Marker-match must be ANCHORED to the start of a line: an unanchored substring
+# match would false-skip a CLAUDE.md that merely *quotes* the heading text, and
+# then never install the block. Match the heading at column 0 only.
+if [ -f "$CLAUDE_MD" ] && grep -q '^## Project memory' "$CLAUDE_MD"; then
+  echo "  skip (CLAUDE.md already has memory protocol)"
+else
+  # Separate from any preceding content with exactly one blank line. The existing
+  # file may or may not end in a newline; guarantee the heading lands at column 0
+  # after a blank line in both cases. Append, never clobber — a repo's CLAUDE.md
+  # holds other instructions.
+  if [ -s "$CLAUDE_MD" ]; then
+    if [ -n "$(tail -c1 "$CLAUDE_MD")" ]; then
+      printf '\n\n' >> "$CLAUDE_MD"   # no trailing newline: terminate line + blank line
+    else
+      printf '\n' >> "$CLAUDE_MD"     # ends in newline: add the blank line
+    fi
+  fi
+  cat >> "$CLAUDE_MD" <<'EOF'
+## Project memory — `.agent-memory/`
+
+This project's durable memory lives in `.agent-memory/`. **Start every task by reading `.agent-memory/MEMORY.md`** (the boot index) — it routes you to current state, per-task reading, and recurring defect classes. Read only what the task needs.
+
+**Before you finish**, update the curated `.agent-memory/` files for any durable fact you introduced (a new/changed command, module responsibility, architecture constraint, reusable helper, defect class, artifact path, or project-state change) and bump their `last_verified`/`source_commit`. The journal is written automatically by a hook — never hand-edit it.
+EOF
+  echo "  CLAUDE.md: installed memory protocol block"
+fi
+
+echo "memory-init: done. Boot index: ${MEM#$REPO/}/MEMORY.md"

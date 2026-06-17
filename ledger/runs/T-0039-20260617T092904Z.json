@@ -1,0 +1,63 @@
+{
+  "task": "T-0039",
+  "ts": "2026-06-17T09:29:04Z",
+  "pre_sha": "9f2330715d0552ce5d88fa7602e124b10d2b55fa",
+  "session_id": "ade29966-329b-4435-93ad-317a3402bf86",
+  "is_error": false,
+  "num_turns": 61,
+  "duration_ms": 605825,
+  "total_cost_usd": 3.7814185,
+  "usage": {
+    "input_tokens": 10590,
+    "cache_creation_input_tokens": 84594,
+    "cache_read_input_tokens": 3744527,
+    "output_tokens": 40333,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 84594,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 958,
+        "cache_read_input_tokens": 99332,
+        "cache_creation_input_tokens": 888,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 888
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 1815,
+      "outputTokens": 25,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.0019399999999999999,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    },
+    "claude-opus-4-8[1m]": {
+      "inputTokens": 10590,
+      "outputTokens": 40333,
+      "cacheReadInputTokens": 3744527,
+      "cacheCreationInputTokens": 84594,
+      "webSearchRequests": 0,
+      "costUSD": 3.7794784999999997,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "All done. Everything works end-to-end and the tree is clean.\n\n## Summary\n\nI closed the **read path** so `.agent-memory/` self-loads for any agent (claudex, plain `claude`, Cursor, a teammate), via two committed entry points.\n\n**Kit changes (commit `fb6a573`):**\n- **`templates/MEMORY.md`** (new) — the thin eager boot index that orients + links to `_index/`; it's also the file the native `autoMemoryDirectory` loader expects, so both read paths converge on it.\n- **`bin/memory-init.sh`** — scaffolds `MEMORY.md` as the first core file and first `boot_files` entry, and installs a **marker-guarded** `## Project memory` protocol block into the target repo's `CLAUDE.md` (the primary, agent-agnostic entry point). Append-only, no-clobber, idempotent.\n- **`templates/_index/map.md`** — notes `MEMORY.md` as the thin boot entry; map.md stays the detailed map (no duplication).\n- **`project-agent-memory-design.md`** — rewrote *Agent Read Protocol* and decision #1: primary path is committed `CLAUDE.md` → `MEMORY.md` → lazy files; `autoMemoryDirectory` is a native bonus converging on the same file; memory is now portable/agent-agnostic.\n\n**Dogfood (commit `9663acb`):** ran the new behavior on this repo — real `MEMORY.md`, manifest `boot_files`, the `CLAUDE.md` block coexisting with the claudex snippet, and re-curated stale `codebase/*` + `current.md`.\n\n**Verification:** `memory-sync` is **clean**; idempotent on re-run (CLAUDE.md block count = 1); fresh-repo end-to-end passes for both the existing-CLAUDE.md and absent-CLAUDE.md cases. Not pushed; changelog hook recorded both commits.\n\n**One finding worth flagging:** pointing the native `autoMemoryDirectory` at `.agent-memory/` means Claude Code's auto-memory adoption rewrites any file I edit *via the Edit/Write tools* into a nested `metadata:` frontmatter schema (adding `node_type`/`originSessionId`) — which the kit's flat-frontmatter contract and `memory-sync`'s parser don't understand (it silently skips them → false \"clean\"). I worke"
+}

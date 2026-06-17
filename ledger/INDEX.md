@@ -13,4 +13,8 @@
 | T-0030 | zavi-mac | review | Fix offline audio capture: AVAudioEngineConfigurationChange drops mic input |
 | T-0032 | zavi-mac | review | App crashes on macOS 26.4.1: DashboardView swift_task_isCurrentExecutor null-deref |
 | T-0033 | zavi-mac | review | Move llama inference to a bundled helper process (fix macOS-26 app crash; restore post-processing out-of-process) |
-| T-0035 | zavi-mac | dispatched | Fix macOS-26 DashboardView executor crash: split SessionController observed-state from controller |
+| T-0035 | zavi-mac | blocked-needs-input | Fix macOS-26 DashboardView executor crash: split SessionController observed-state from controller |
+| T-0036 | reflect-arrow-out | review | Polish: koto exit cue + safe-area insets + slower arrow exit |
+| T-0037 | reflect-arrow-out | dispatched | Onboarding demo set: keep 1-arrow & 1+mirror, add 2+2-mirror collision demo |
+| T-0038 | reflect-arrow-out | open | Boot splash: reflect-arrow animation then logo overlay (runtime, from Resources) |
+| T-0040 | zavi-mac | failed | "Ship stable offline dictation (no LLM post-processing) for macOS 26: main + audio fix" |

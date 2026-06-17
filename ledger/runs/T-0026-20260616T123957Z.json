@@ -1,0 +1,63 @@
+{
+  "task": "T-0026",
+  "ts": "2026-06-16T12:39:57Z",
+  "pre_sha": "6b01943803f6201af84ff21b9dfc7e0f7ae7ebad",
+  "session_id": "f28a3ce0-bbe8-43d8-87b7-ff22263c822d",
+  "is_error": false,
+  "num_turns": 11,
+  "duration_ms": 1340335,
+  "total_cost_usd": 1.9687959999999998,
+  "usage": {
+    "input_tokens": 1910,
+    "cache_creation_input_tokens": 14585,
+    "cache_read_input_tokens": 2780196,
+    "output_tokens": 10117,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 14585,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 821,
+        "cache_read_input_tokens": 259127,
+        "cache_creation_input_tokens": 883,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 883
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-opus-4-8": {
+      "inputTokens": 1910,
+      "outputTokens": 10117,
+      "cacheReadInputTokens": 2780196,
+      "cacheCreationInputTokens": 14585,
+      "webSearchRequests": 0,
+      "costUSD": 1.7984229999999999,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    },
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 3,
+      "outputTokens": 411,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 134652,
+      "webSearchRequests": 0,
+      "costUSD": 0.170373,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    }
+  },
+  "result": "Done — all four buckets × three models are committed, pushed to PR #5, and the report is updated. `swift test` green.\n\n## Final report — 3-model ASR benchmark\n\nSame 2255-clip / 5.01 h set (seed 1234), through the app's real `WhisperContext` (16 kHz mono Float32, greedy, `no_context`, `language=\"en\"`) on Metal. **Coverage 2255/2255 on every model — 0 missing, 0 decode-failed, 0 gaps.**\n\n### WER % (CER %) per bucket\n\n| bucket | base.en | small.en | large-v3 |\n|---|---:|---:|---:|\n| LibriSpeech **clean** | 3.95 (1.39) | 3.10 (1.08) | **1.96 (0.64)** |\n| LibriSpeech **other** | 10.94 (4.82) | 7.45 (3.15) | **3.95 (1.59)** |\n| TED-LIUM **longform** | 5.08 (3.05) | 4.49 (2.77) | **3.94 (2.61)** |\n| VoxPopuli **accent** | **16.88 (11.47)** | 18.30 (13.18) | 17.67 (12.54) |\n| **overall** | 8.89 (4.99) | 7.93 (4.81) | **6.47 (4.12)** |\n\nRTF: base.en 0.011 · small.en 0.026 · large-v3 0.121.\n\n**Sanity:** large-v3 is the best overall (6.47% WER) and best on every clean/read bucket; `clean` 1.96% matches the whisper literature. The one exception is `accent` — all three cluster ~17–18% and large-v3 isn't strictly best (17.67 vs base 16.88). Non-native accented English (VoxPopuli en_accented) is the genuinely hard bucket where a bigger model doesn't reliably help; surfaced in the report, commit, and PR rather than buried.\n\n**Status:**\n- Commit `3026440` \"bench: add large-v3 to ASR report (base.en, small.en, large-v3)\" on `asr-bench`, pushed to PR #5.\n- `git log` shows the commit; `grep -c large-v3 Resources/bench/bench-results.json` = 3.\n- `swift test`: 46 passed, 1 skipped, 0 failures. `zavi-bench` remains out of the app bundle/CI; `main` and `CHANGELOG.agent.md` untouched."
+}

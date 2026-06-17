@@ -1,0 +1,63 @@
+{
+  "task": "T-0038",
+  "ts": "2026-06-17T10:16:46Z",
+  "pre_sha": "aaa93553d58aab7ea503334909db9f6b36e5d9c3",
+  "session_id": "3d091843-de40-40cd-b508-e927c53957f0",
+  "is_error": false,
+  "num_turns": 47,
+  "duration_ms": 725546,
+  "total_cost_usd": 3.556782500000001,
+  "usage": {
+    "input_tokens": 7706,
+    "cache_creation_input_tokens": 85066,
+    "cache_read_input_tokens": 2947248,
+    "output_tokens": 45453,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 85066,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1043,
+        "cache_read_input_tokens": 99263,
+        "cache_creation_input_tokens": 1438,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1438
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 651,
+      "outputTokens": 453,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 43782,
+      "webSearchRequests": 0,
+      "costUSD": 0.0576435,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    },
+    "claude-opus-4-8[1m]": {
+      "inputTokens": 7706,
+      "outputTokens": 45453,
+      "cacheReadInputTokens": 2947248,
+      "cacheCreationInputTokens": 85066,
+      "webSearchRequests": 0,
+      "costUSD": 3.499139000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "The working tree is clean of my changes — only the pre-existing untracked/modified files (ProjectSettings, docs/store, Build Profiles, hook-owned CHANGELOG) remain, exactly as they were at session start. Everything else is committed in four scoped commits on `main`. No push.\n\n## Done — summary\n\nA runtime branded boot splash now plays at launch, then the normal first screen appears.\n\n**What shipped (4 commits on `main`):**\n1. **Assets** — `splash_lockup.png` + `splash_mark.png` staged under `Assets/Resources/Splash/` with hand-written `.meta`s (copied from `tap_word`'s texture meta, only the `guid` swapped) plus a folder `Splash.meta`.\n2. **`SplashController.cs`** — pure-IMGUI MonoBehaviour, created at runtime (no scene/prefab edits). Full-screen cream from frame 0 → reflect-arrow mark settles in (ease-out scale + fade) → wordmark fades in beneath → hold → fade out to the game (~2.1s, const phase fields for tuning). Tap/click/**Pen** press skips to the fade-out.\n3. **`BoardOrchestrator` hook** — the first-screen branch was refactored into `EnterFirstScreen()` and now runs *after* the splash via `AddComponent<SplashController>().Play(EnterFirstScreen)`. `bootOverride` (editor Test) skips the splash.\n4. **Memory** — boot-splash flow recorded in `codebase/architecture.md` (+ index pointer in `current.md`), commits bumped to the full 40-char hash, and the two onboarding globs added to `tracks:`.\n\n**Two deviations from the brief, both deliberate and documented in code + memory + commit messages:**\n- **`splash_mark.png` is not transparent.** It ships as an opaque, *dithered* light-gray PNG. I empirically confirmed (rendered a keyed composite — visible mottled gray square over cream). So rather than compositing it over the cream and shipping a gray box, the rendered hero is the clean cream **`splash_lockup`**, and the \"mark-first → wordmark-appears\" beat is a cream mask over the lockup's wordmark band that dissolves away. This keeps the cream pixel-exact and is the lowest-r"
+}

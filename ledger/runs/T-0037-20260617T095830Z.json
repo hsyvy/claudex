@@ -1,0 +1,63 @@
+{
+  "task": "T-0037",
+  "ts": "2026-06-17T09:58:30Z",
+  "pre_sha": "bc89f5406d3eb82841351d670f3614977c457419",
+  "session_id": "9c1eb617-0f7c-4718-a649-91d08d8985eb",
+  "is_error": false,
+  "num_turns": 35,
+  "duration_ms": 302925,
+  "total_cost_usd": 1.8882347499999999,
+  "usage": {
+    "input_tokens": 7428,
+    "cache_creation_input_tokens": 52924,
+    "cache_read_input_tokens": 1653129,
+    "output_tokens": 18011,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 52924,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 974,
+        "cache_read_input_tokens": 67715,
+        "cache_creation_input_tokens": 844,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 844
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 684,
+      "outputTokens": 351,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 34061,
+      "webSearchRequests": 0,
+      "costUSD": 0.04501525000000001,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    },
+    "claude-opus-4-8[1m]": {
+      "inputTokens": 7428,
+      "outputTokens": 18011,
+      "cacheReadInputTokens": 1653129,
+      "cacheCreationInputTokens": 52924,
+      "webSearchRequests": 0,
+      "costUSD": 1.8432195,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "Done. Goal met.\n\n## Summary\n\n**Onboarding trimmed to 3 boards and the two-bend capstone added** — committed on `main`, assets regenerated via Unity batchmode (the **full** path, not the fallback).\n\n**What changed (`OnboardingLevelGenerator.cs`):**\n- Removed the `Onboard_02_FreeOrder`, `_03_Wall`, `_04_Stakes` `Step()` blocks.\n- Kept Verb (`Board 1`) and Bend (renumbered `Board 5`→`Board 2`) unchanged in mechanics.\n- Added `Onboard_06_TwoBends` (`Board 3`) as the 3rd step, after Bend, exactly to the prescribed geometry.\n- Updated the class-doc to \"3 boards\" / \"1 verb · 2 bend · 3 two bends + order\".\n\n**Geometry — re-validated, no adjustment needed.** I re-read `Delta`/`Reflect`/`MarchCanExit` in `LevelSolverCore.cs` and ported them to a throwaway solver. Both CEO traces matched exactly:\n- A `(2,2)→Right`: →(3,2)→(4,2)`/`→(4,1)→(4,0)→exit. **Free first.**\n- B-after-A `(2,5)→Up`: →(2,4)→(2,3)→(2,2)→(2,1)`\\`→(1,1)→(0,1)→exit.\n- B-first: blocked at (2,2)=A.\n- Solver result: **solvable, exactly one winning order [A→B]**, A free first / B blocked first.\n\n`display` **is** user-visible — `BoardHUDView` sets the HUD title from `DisplayName.ToUpperInvariant()`, shown on `hideHud=false` boards (Bend + capstone), so the 1/2/3 renumbering matters.\n\n**Asset regeneration — Unity batchmode SUCCEEDED** (exit 0, license connected, no compile errors):\n- `Onboarding.asset` now references exactly 3 boards in order: Verb → Bend → TwoBends (verified by GUID).\n- `Onboard_06_TwoBends.asset` created with correct serialized data (cells (2,2)/(2,5), heads Right/Up, mirrors (4,2)`/`+(2,1)`\\`, display \"Board 3\").\n- `git rm`'d the 3 orphaned `.asset`+`.meta` files.\n\n**Commits (no push):**\n- `678d5f3` — generator `.cs` + regenerated `Data/*.asset` + orphan removals.\n- `aaa9355` — `.agent-memory/codebase/architecture.md` updated with the 3-board set + capstone teaching, `source_commit` bumped.\n\nOut-of-scope files (CHANGELOG, ProjectSettings, docs/store, Build Profiles) were left untouched."
+}

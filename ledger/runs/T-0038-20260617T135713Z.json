@@ -1,0 +1,63 @@
+{
+  "task": "T-0038",
+  "ts": "2026-06-17T13:57:13Z",
+  "pre_sha": "254447573d1fd9b573717f4b0ce96a321b147999",
+  "session_id": "3d091843-de40-40cd-b508-e927c53957f0",
+  "is_error": false,
+  "num_turns": 26,
+  "duration_ms": 484212,
+  "total_cost_usd": 4.162272,
+  "usage": {
+    "input_tokens": 964,
+    "cache_creation_input_tokens": 147318,
+    "cache_read_input_tokens": 3541071,
+    "output_tokens": 29706,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 147318,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 131,
+        "output_tokens": 959,
+        "cache_read_input_tokens": 162423,
+        "cache_creation_input_tokens": 1048,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1048
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-opus-4-8": {
+      "inputTokens": 966,
+      "outputTokens": 29867,
+      "cacheReadInputTokens": 3662693,
+      "cacheCreationInputTokens": 148699,
+      "webSearchRequests": 0,
+      "costUSD": 4.066624,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    },
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 3,
+      "outputTokens": 334,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 75180,
+      "webSearchRequests": 0,
+      "costUSD": 0.095648,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    }
+  },
+  "result": "All goal checks pass. Working tree is clean of my changes — only pre-existing untracked items and the hook-owned CHANGELOG/docs remain (ProjectSettings is now committed). No push.\n\n## Done — iOS launch-screen correction\n\nThe black-at-launch was the **iOS Launch Screen** (the static screen iOS shows *before* Unity initializes), not the in-scene `SplashController` — which can only render after the first scene loads. It was `Type: 0` (Default) with an all-zero (black) background. It's now cream.\n\n**3 commits on `main` after `2544475`:**\n\n| Commit | What |\n|--------|------|\n| `9a939a1` | `LaunchScreenSetup` editor tool — sets the launch-screen type via the public `PlayerSettings.iOS.Set{iPhone,iPad}LaunchScreenType` API (enum by name) and the background color via the PlayerSettings `SerializedObject` (no typed color setter exists). Tools menu + headless `-executeMethod`. |\n| `06b11e6` | `ProjectSettings.asset`: launch screen → cream for iPhone **and** iPad, plus the user's authorized in-progress iOS WIP. |\n| `99b9b52` | Memory: recorded the launch-screen fact (distinct from the post-init SplashController) and bumped `source_commit`. |\n\n**How I did it (robust path, as the goal preferred):** wrote a tiny Editor method and ran it via Unity batchmode (`-batchmode -quit -nographics`, exit 0, **0 compile errors** — which also validated the earlier `SplashController`/meta work). Letting the Unity API write the values means **no guessed magic int**: it wrote `Type: 4` for `ImageAndBackgroundConstant`, not the `5` I would have guessed — exactly the trap the goal warned about. The color encoding is confirmed too: Unity wrote `rgba: 4292210165`, matching the Color32 packing formula for (245,237,213,255).\n\n**Verified:**\n- `git log 2544475..HEAD` → 3 new commits ✓\n- iPhone: `Type: 4`, bg `rgba: 4292210165`; iPad: `Type: 4`, bg `rgba: 4292210165` — non-zero cream, background-rendering type, both devices ✓\n- No `docs/store` / `Build Profiles` staged; ProjectSettings diff is exactly la"
+}

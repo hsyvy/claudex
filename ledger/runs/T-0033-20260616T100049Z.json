@@ -1,0 +1,63 @@
+{
+  "task": "T-0033",
+  "ts": "2026-06-16T10:00:49Z",
+  "pre_sha": "2ac5f41ff90b7bad53a70606ca8cda3f2d1ad3c9",
+  "session_id": "5f19f311-754c-4f02-9e3f-93c897c4efed",
+  "is_error": false,
+  "num_turns": 36,
+  "duration_ms": 338267,
+  "total_cost_usd": 2.1228125,
+  "usage": {
+    "input_tokens": 7436,
+    "cache_creation_input_tokens": 65845,
+    "cache_read_input_tokens": 2152491,
+    "output_tokens": 13907,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 65845,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 745,
+        "cache_read_input_tokens": 80973,
+        "cache_creation_input_tokens": 229,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 229
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 3167,
+      "outputTokens": 19,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.003262,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    },
+    "claude-opus-4-8": {
+      "inputTokens": 7436,
+      "outputTokens": 13907,
+      "cacheReadInputTokens": 2152491,
+      "cacheCreationInputTokens": 65845,
+      "webSearchRequests": 0,
+      "costUSD": 2.1195505000000003,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "Done. Here's the summary.\n\n## T-0033 complete — helper-process rework reviewed, finished, and shipped\n\nI checked out `llama-helper-process`, reviewed the WIP commit `2ac5f41` against the spec, and found it **complete and correct as implemented** — no source corrections were needed. The full work was verified end-to-end:\n\n**Verification (all green):**\n- `swift build` ✓ and `swift test --parallel` ✓ — 113 tests pass, exit 0 (incl. the model-free `HelperProtocolTests`, `LlamaHelperClientTests` fake-helper paths, and the real-model `TextPostProcessorRealModelTests`).\n- **`nm .build/{debug,release}/zavi-app | grep -c ' _llama_'` → `0`** (the critical check). Helper → 233 llama symbols. App still links whisper (134 symbols).\n- **Real-model spot check** (Qwen3.5-0.8B) on the actual helper binary:\n  - cleanup: `um we was late cause it start to rain` → `We were late because it started to rain.`\n  - email: → `Hi John,\\n\\nThe report is done.\\n\\nRegards,`\n  - stdout was pure JSON, all diagnostics on stderr, model loaded once and resident.\n- Kill/timeout-mid-request → `nil` fallback covered by unit tests.\n- `make-app.sh release` bundled + inside-out signed the nested helper; **`codesign --verify --deep --strict Zavi.app` → OK**.\n\n**Finalization:** The WIP commit was unpushed, so I rewrote its \"INCOMPLETE/WIP\" message into a proper final commit message (content preserved, no force-push, branch never on remote). Pushed `llama-helper-process` and opened the PR against `fix-audio-capture`.\n\n**PR: https://github.com/hsyvy/zavi-mac/pull/8**\n\nI also saved the durable constraint (app must never link llama; helper-process architecture + the `nm` regression guard) to `memory/`.\n\nRemaining (CEO/user, per spec): rebuild the `.app` and confirm the app launches, dashboard opens without crashing, dictation works, and post-processing works via the helper."
+}

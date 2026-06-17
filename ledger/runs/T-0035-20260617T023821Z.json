@@ -1,0 +1,63 @@
+{
+  "task": "T-0035",
+  "ts": "2026-06-17T02:38:21Z",
+  "pre_sha": "f56a22c3c1202bdd03ac2fe00ca4e9bb1a139891",
+  "session_id": "a3d78e37-aaa2-4253-9b52-b5e3ffee27de",
+  "is_error": false,
+  "num_turns": 8,
+  "duration_ms": 56936,
+  "total_cost_usd": 0.42141350000000005,
+  "usage": {
+    "input_tokens": 6589,
+    "cache_creation_input_tokens": 20604,
+    "cache_read_input_tokens": 226560,
+    "output_tokens": 1914,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 20604,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 477,
+        "cache_read_input_tokens": 35541,
+        "cache_creation_input_tokens": 420,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 420
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 1191,
+      "outputTokens": 362,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 14638,
+      "webSearchRequests": 0,
+      "costUSD": 0.0212985,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    },
+    "claude-opus-4-8": {
+      "inputTokens": 6589,
+      "outputTokens": 1914,
+      "cacheReadInputTokens": 226560,
+      "cacheCreationInputTokens": 20604,
+      "webSearchRequests": 0,
+      "costUSD": 0.400115,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "Phase 1 complete. Stopping here as instructed — the user GUI-tests next.\n\n## Phase 1 — Diagnostic confirmation: DONE ✅\n\n- **Branch:** `confirm-disable-dynamic-isolation` (created off latest `llama-helper-process`, PR-#8 base; throwaway diagnostic — not pushed, no PR)\n- **Working flag spelling (compiled):** `.unsafeFlags([\"-Xfrontend\", \"-disable-dynamic-actor-isolation\"])` — the first form worked; no fallback needed. Applied to **only** the `zavi-app` executableTarget's `swiftSettings`.\n- **`swift build -c debug`:** green (`Build complete!`; one pre-existing unrelated `try?` warning in `SessionController.swift`).\n- **Built `.app` (absolute path):** `/Users/h/Projects/zavi-mac/.build/debug/Zavi.app`\n  - Bundle id `com.zavi.app.debug` (safe alongside an installed release)\n  - `…/Zavi.app/Contents/MacOS/zavi-app` confirmed present and executable (`-rwxr-xr-x`)\n\nTo launch for GUI testing:\n```\nopen '/Users/h/Projects/zavi-mac/.build/debug/Zavi.app'\n```\n\nNo source refactor performed (that's Phase 2). Stopping for your GUI test."
+}

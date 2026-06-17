@@ -1,0 +1,63 @@
+{
+  "task": "T-0036",
+  "ts": "2026-06-17T09:29:57Z",
+  "pre_sha": "574f20fd04bee6070d428e5c24ccad38289c9e22",
+  "session_id": "f0bdd06d-769c-499f-8b48-4271cf3fc822",
+  "is_error": false,
+  "num_turns": 61,
+  "duration_ms": 528257,
+  "total_cost_usd": 3.404843999999999,
+  "usage": {
+    "input_tokens": 8273,
+    "cache_creation_input_tokens": 79209,
+    "cache_read_input_tokens": 3356206,
+    "output_tokens": 33168,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 79209,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 131,
+        "output_tokens": 1237,
+        "cache_read_input_tokens": 93431,
+        "cache_creation_input_tokens": 1413,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1413
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 691,
+      "outputTokens": 639,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 48160,
+      "webSearchRequests": 0,
+      "costUSD": 0.064086,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    },
+    "claude-opus-4-8[1m]": {
+      "inputTokens": 8273,
+      "outputTokens": 33168,
+      "cacheReadInputTokens": 3356206,
+      "cacheCreationInputTokens": 79209,
+      "webSearchRequests": 0,
+      "costUSD": 3.340757999999999,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "All done. Four commits on `main`, all forbidden paths untouched.\n\n## Summary\n\n**Commit 1 — `audio: koto exit cue replaces ink-scratch`** (`965c59f`)\n- Copied `musics/arrow-out.wav` → `Assets/Resources/Audio/arrow-out.wav`\n- Created `arrow-out.wav.meta` as a byte-verbatim clone of `ink-scratch.wav.meta` with only the GUID changed (fresh `25d30a9e…`), so it inherits the working AudioImporter settings\n- `BoardAudio.cs`: `ClipArrowExit = \"Audio/arrow-out\"` (play/fade/mute gating untouched; `ink-scratch.wav` kept as fallback)\n\n**Commit 2 — `ui: inset HUD + level-select below the safe area`** (`83ca53c`)\n- New shared `SafeAreaInsets.Attach(root)` helper: real `Screen.safeArea` → padding, converted px→panel-point via `RuntimePanelUtils.ScreenToPanel` (scale-correct under HUDPanelSettings), applied on first `GeometryChangedEvent` and re-applied on safe-area change\n- Wired into `BoardHUDView` and `LevelSelectView` roots; replaced LevelSelect's fake `56px` top with normal inner padding + the real root inset; BoardHUD keeps its top-bar padding\n- Corrected the false safe-area comments in `BoardHUD.uss:22` and `docs/onboarding/final-design.md:139`; `BoardCamera` left full-bleed\n\n**Commit 3 — `feel: slow arrow exit slide ~30%`** (`1e786c2`)\n- `Arrow.prefab` **and** `ArrowView.cs` in lockstep: `0.085 / 0.36 / 0.95` (clamp formula, exit routines, four-twin rule unchanged)\n\n**Commit 4 — `memory: …`** (`7bea1fc`)\n- `memory/audio-cues.md` (exit cue = `arrow-out`, ink-scratch fallback), new `memory/arrow-exit-tuning.md` (both-files-in-lockstep), `architecture.md` + `reusable-functions.md` (safe-area helper + full-bleed camera), index pointers in `map.md`/`MEMORY.md`, `last_verified`/`source_commit` bumped\n\n`ProjectSettings.asset`, `docs/store/**`, `Build Profiles/**`, and `CHANGELOG.agent.md` were never staged. No push (left for the CEO). Runtime behavior (cue audio, notch clearance, exit feel) is human/device-verified — there's no headless test runner here."
+}

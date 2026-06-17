@@ -1,0 +1,30 @@
+{
+  "task": "T-0035",
+  "ts": "2026-06-17T02:46:36Z",
+  "pre_sha": "d3ab5811bb9fbe9aa03a483ee8064fe97c2875e4",
+  "session_id": "3c501a19-37b6-4536-9f51-c4f34c15ac37",
+  "is_error": false,
+  "num_turns": 0,
+  "duration_ms": 11,
+  "total_cost_usd": 0,
+  "usage": {
+    "input_tokens": 0,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 0,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "",
+    "iterations": [],
+    "speed": "standard"
+  },
+  "modelUsage": {},
+  "result": "Goal condition is limited to 4000 characters (got 6386)"
+}

@@ -1,0 +1,53 @@
+{
+  "task": "T-0026",
+  "ts": "2026-06-16T11:43:11Z",
+  "pre_sha": "821987a2bc05c14f46ba6e4c022a19ebd8d9c057",
+  "session_id": "f28a3ce0-bbe8-43d8-87b7-ff22263c822d",
+  "is_error": false,
+  "num_turns": 10,
+  "duration_ms": 825535,
+  "total_cost_usd": 1.4632625000000001,
+  "usage": {
+    "input_tokens": 1618,
+    "cache_creation_input_tokens": 12330,
+    "cache_read_input_tokens": 2284645,
+    "output_tokens": 7582,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 12330,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1013,
+        "cache_read_input_tokens": 233282,
+        "cache_creation_input_tokens": 1148,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1148
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-opus-4-8": {
+      "inputTokens": 1618,
+      "outputTokens": 7582,
+      "cacheReadInputTokens": 2284645,
+      "cacheCreationInputTokens": 12330,
+      "webSearchRequests": 0,
+      "costUSD": 1.4632625000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "All steps complete — everything ran synchronously in the foreground, committed, and pushed.\n\n## Final report\n\n**Pipeline:** prepare (already done, verified 2255 clips / 5.01 h / 4 buckets) → base.en inference (198s, 0 failures) → small.en inference (471s, 0 failures) → score → commit → push. `swift test`: 46 passed, 1 skipped, 0 failures.\n\n**WER / CER per bucket** (micro-averaged, EnglishTextNormalizer + jiwer):\n\n| bucket | base.en WER% | base.en CER% | small.en WER% | small.en CER% |\n|---|---:|---:|---:|---:|\n| LibriSpeech **clean** | 3.95 | 1.39 | 3.10 | 1.08 |\n| LibriSpeech **other** | 10.94 | 4.82 | 7.45 | 3.15 |\n| TED-LIUM **longform** | 5.08 | 3.05 | 4.49 | 2.77 |\n| VoxPopuli **accent** | 16.88 | 11.47 | 18.30 | 13.18 |\n| **overall** | **8.89** | **4.99** | **7.93** | **4.81** |\n\n**Coverage:** 2255/2255 scored on both models — 0 missing, 0 decode-failed, 0 dropped. RTF base.en 0.011, small.en 0.026 (Metal).\n\n**Sanity:** `clean` WER (base 3.95% / small 3.10%) matches the whisper literature — methodology confirmed. One real finding worth flagging: on `accent`, small.en (18.30%) is slightly *worse* than base.en (16.88%); every other bucket has small.en ahead. That's genuine behavior on non-native accented English, not a bug — surfaced in the report and PR rather than buried.\n\n**Commits on `asr-bench` (pushed, PR #5):**\n- `3d431d3` — streaming→direct-parquet root-cause fix (prepare.py + score.py/README): the old `streaming=True .shuffle(buffer_size=2000)` range-read TED-LIUM's 352 MB single parquet over a timing-out CDN → multi-hour stall; now loads only each bucket's per-split **test** parquet via the generic `parquet` loader, with a true seeded uniform shuffle.\n- `6b01943` — the real `Resources/bench/bench-report.md` + `bench-results.json`.\n\nPR #5 body updated with the fix summary and the per-bucket table. `main` and `CHANGELOG.agent.md` untouched; `zavi-bench` remains out of the app bundle/CI. `large-v3` is the separate later run."
+}

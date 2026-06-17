@@ -1,0 +1,63 @@
+{
+  "task": "T-0035",
+  "ts": "2026-06-17T03:01:25Z",
+  "pre_sha": "d3ab5811bb9fbe9aa03a483ee8064fe97c2875e4",
+  "session_id": "6b1790b5-d2d5-4e11-8bf7-6c60d02c98db",
+  "is_error": false,
+  "num_turns": 60,
+  "duration_ms": 598143,
+  "total_cost_usd": 4.56548375,
+  "usage": {
+    "input_tokens": 18339,
+    "cache_creation_input_tokens": 106884,
+    "cache_read_input_tokens": 4468489,
+    "output_tokens": 43087,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 106884,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 769,
+        "cache_read_input_tokens": 121779,
+        "cache_creation_input_tokens": 462,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 462
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 1503,
+      "outputTokens": 565,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 71361,
+      "webSearchRequests": 0,
+      "costUSD": 0.09352925,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    },
+    "claude-opus-4-8": {
+      "inputTokens": 18339,
+      "outputTokens": 43087,
+      "cacheReadInputTokens": 4468489,
+      "cacheCreationInputTokens": 106884,
+      "webSearchRequests": 0,
+      "costUSD": 4.4719545,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "Done. Phase 2 complete — all goal invariants verified.\n\n## Summary\n\nImplemented Codex's #1 fix (the `SessionController`/`SessionViewState` split) on a fresh `fix-executor-crash-split-state` branch off `llama-helper-process`.\n\n**What changed:**\n- **New `SessionViewState`** (`@MainActor @Observable public final class`) holds only the UI-facing props (uiState, transcripts, permissions, model/download state, etc.) — plus plain `llmModelDisplayName`/`llmModelSizeLabel` strings so views needn't import the LLM modules.\n- **`SessionController`** dropped `@Observable` (kept `@MainActor`), now owns `let state`, is the sole writer (`state.<prop> = …`), and keeps all infra (engine, tap, stores, `llamaHelper` actor, tasks) + action methods.\n- **`ZaviApp`** constructs the state, passes it into `SessionController(state:)`, injects `controller.state` as the observed env object, and exposes the controller for actions via a custom `\\.sessionController` EnvironmentKey (`@Entry`).\n- **Every view** (Dashboard, Home, Settings, History, Dictionary, Snippets, MenuBarContent, BubbleView, MenuBarExtra label, BubbleWindow) reads `@Environment(SessionViewState.self)` and calls actions via the controller env key. `import ZaviLLM` removed from SettingsView.\n\n**Verification (all green):**\n- `swift build` — clean\n- `swift test` — exit 0, **113 tests, 0 failures** (5 skipped)\n- `grep disable-dynamic-actor-isolation Package.swift` — empty\n- No SwiftUI `View` imports `ZaviLLM`/`ZaviLlama`; `SessionController` not `@Observable`\n\n**Two small commits** (`f173a96` infra split, `de1f854` view migration), pushed.\n\n**PR:** https://github.com/hsyvy/zavi-mac/pull/9 (base `llama-helper-process`, links T-0032/T-0035).\n\n`.agent-memory/` doesn't exist, so step 8 was skipped — but I recorded the defect-class learning in the project's `memory/` auto-memory instead."
+}

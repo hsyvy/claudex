@@ -1,0 +1,63 @@
+{
+  "task": "T-0032",
+  "ts": "2026-06-16T08:57:50Z",
+  "pre_sha": "f56a22c3c1202bdd03ac2fe00ca4e9bb1a139891",
+  "session_id": "eee9457b-fc79-43b5-8b52-124b71002019",
+  "is_error": false,
+  "num_turns": 35,
+  "duration_ms": 243987,
+  "total_cost_usd": 1.3538805,
+  "usage": {
+    "input_tokens": 7191,
+    "cache_creation_input_tokens": 41448,
+    "cache_read_input_tokens": 1046419,
+    "output_tokens": 15156,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 41448,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 950,
+        "cache_read_input_tokens": 55695,
+        "cache_creation_input_tokens": 1110,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1110
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 1211,
+      "outputTokens": 25,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.001336,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    },
+    "claude-opus-4-8": {
+      "inputTokens": 7191,
+      "outputTokens": 15156,
+      "cacheReadInputTokens": 1046419,
+      "cacheCreationInputTokens": 41448,
+      "webSearchRequests": 0,
+      "costUSD": 1.3525445,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "Done. Diagnostic build is ready for GUI testing.\n\n## Report\n\n**Branch:** `diag-unlink-llama` (off `prompt-tuning`, committed at `e7869e0`, not pushed, no PR — throwaway).\n\n**What changed (smallest set that compiles + does not link llama):**\n- `Package.swift` — removed `\"ZaviLlama\"` from the `zavi-app` executableTarget dependencies. This is the single link change; everything else (ZaviWhisper/whisper, all other targets) is untouched.\n- `Sources/zavi-app/LlamaDiagStub.swift` (new) — pure-Swift stand-ins for `LlamaModel` and `LlamaModelStore` (metadata + no-op store) so the Settings UI and download/delete call sites still compile. No llama runtime.\n- `SessionController.swift` — dropped `import ZaviLlama`, removed the `postProcessor` field and `ensurePostProcessor()` (the `LlamaContext`/`TextPostProcessor` path), and `postProcessIfEnabled` now returns the pre-LLM snippet-expanded text verbatim (post-processing disabled).\n- `SettingsView.swift` — dropped `import ZaviLlama`; the LLM model row now uses the local `LlamaModel` stub.\n- `DashboardView.swift` — **untouched** (still byte-identical to main).\n\n**Builds:** `swift build` is **green** (full package; `ZaviLlama` itself still compiles and is still used by `zavi-eval`/tests — only the app-layer link was cut).\n\n**nm confirmation:**\n- `nm .build/debug/zavi-app | grep -c ' _llama_'` → **0** (was thousands — llama is an `ld -r -all_load` whole-object pull, so any linkage would inject thousands of symbols)\n- `_whisper_` symbols → **134** (whisper still linked; app otherwise intact)\n- `llama.xcframework` appears nowhere in the linker inputs.\n- (The 1527 `_ggml` symbols are from **whisper**, which also ships on clean `main` where the dashboard renders fine — not from llama.)\n\n**Stopping here — not attempting the real fix.** Next step is yours: the CEO packages the `.app` from this branch and you GUI-test the dashboard on macOS 26.4.1.\n- **Crash gone** → cause is the llama link → real fix is moving llama into a separate helper "
+}

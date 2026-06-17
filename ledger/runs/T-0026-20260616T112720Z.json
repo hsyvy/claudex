@@ -1,0 +1,53 @@
+{
+  "task": "T-0026",
+  "ts": "2026-06-16T11:27:20Z",
+  "pre_sha": "821987a2bc05c14f46ba6e4c022a19ebd8d9c057",
+  "session_id": "f28a3ce0-bbe8-43d8-87b7-ff22263c822d",
+  "is_error": false,
+  "num_turns": 5,
+  "duration_ms": 76894,
+  "total_cost_usd": 2.6143640000000006,
+  "usage": {
+    "input_tokens": 1507,
+    "cache_creation_input_tokens": 206650,
+    "cache_read_input_tokens": 870008,
+    "output_tokens": 4213,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 206650,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 344,
+        "output_tokens": 73,
+        "cache_read_input_tokens": 221640,
+        "cache_creation_input_tokens": 460,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 460
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-opus-4-8": {
+      "inputTokens": 1507,
+      "outputTokens": 4213,
+      "cacheReadInputTokens": 870008,
+      "cacheCreationInputTokens": 206650,
+      "webSearchRequests": 0,
+      "costUSD": 2.6143640000000006,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "Build is ready. Now waiting on the prepare run (PID 73539) to finish the VoxPopuli download + accent WAV writes; I'll be notified when it exits, then verify the manifest and proceed to inference."
+}

@@ -1,0 +1,53 @@
+{
+  "task": "T-0026",
+  "ts": "2026-06-16T12:10:41Z",
+  "pre_sha": "6b01943803f6201af84ff21b9dfc7e0f7ae7ebad",
+  "session_id": "f28a3ce0-bbe8-43d8-87b7-ff22263c822d",
+  "is_error": false,
+  "num_turns": 7,
+  "duration_ms": 978492,
+  "total_cost_usd": 3.1479314999999994,
+  "usage": {
+    "input_tokens": 1953,
+    "cache_creation_input_tokens": 229975,
+    "cache_read_input_tokens": 1467133,
+    "output_tokens": 4194,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 229975,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 344,
+        "output_tokens": 50,
+        "cache_read_input_tokens": 244966,
+        "cache_creation_input_tokens": 459,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 459
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-opus-4-8": {
+      "inputTokens": 1953,
+      "outputTokens": 4194,
+      "cacheReadInputTokens": 1467133,
+      "cacheCreationInputTokens": 229975,
+      "webSearchRequests": 0,
+      "costUSD": 3.1479314999999994,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "The poll is still sleeping (output empty until it wakes). Waiting for the background notifications — either my poll's 5-minute window or the inference completing."
+}

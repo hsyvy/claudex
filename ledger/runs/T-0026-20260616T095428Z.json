@@ -1,0 +1,53 @@
+{
+  "task": "T-0026",
+  "ts": "2026-06-16T09:54:28Z",
+  "pre_sha": "821987a2bc05c14f46ba6e4c022a19ebd8d9c057",
+  "session_id": "f28a3ce0-bbe8-43d8-87b7-ff22263c822d",
+  "is_error": false,
+  "num_turns": 28,
+  "duration_ms": 845785,
+  "total_cost_usd": 4.879842999999999,
+  "usage": {
+    "input_tokens": 2920,
+    "cache_creation_input_tokens": 189243,
+    "cache_read_input_tokens": 5241026,
+    "output_tokens": 14092,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 189243,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 167,
+        "cache_read_input_tokens": 203886,
+        "cache_creation_input_tokens": 807,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 807
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-opus-4-8": {
+      "inputTokens": 2920,
+      "outputTokens": 14092,
+      "cacheReadInputTokens": 5241026,
+      "cacheCreationInputTokens": 189243,
+      "webSearchRequests": 0,
+      "costUSD": 4.879842999999999,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "Waiting on the parquet download to finish (TED-LIUM test parquet is ~352 MB; first-time download). The background task will report timing and output when done — I'll verify the manifest references and labels, run the final checks, then commit and push."
+}

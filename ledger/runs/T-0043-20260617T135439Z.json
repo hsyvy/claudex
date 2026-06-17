@@ -1,0 +1,63 @@
+{
+  "task": "T-0043",
+  "ts": "2026-06-17T13:54:39Z",
+  "pre_sha": "6ec7c623dbc8e1fea8cdbe62092fa694c2b6ccab",
+  "session_id": "93b965ac-fc0e-45f2-95e3-486735ff4271",
+  "is_error": false,
+  "num_turns": 38,
+  "duration_ms": 286912,
+  "total_cost_usd": 2.040619,
+  "usage": {
+    "input_tokens": 7295,
+    "cache_creation_input_tokens": 63585,
+    "cache_read_input_tokens": 1784430,
+    "output_tokens": 18971,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 63585,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 895,
+        "cache_read_input_tokens": 78574,
+        "cache_creation_input_tokens": 637,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 637
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 1714,
+      "outputTokens": 18,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.001804,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    },
+    "claude-opus-4-8[1m]": {
+      "inputTokens": 7295,
+      "outputTokens": 18971,
+      "cacheReadInputTokens": 1784430,
+      "cacheCreationInputTokens": 63585,
+      "webSearchRequests": 0,
+      "costUSD": 2.038815,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "Done. The AgentMemory layer is adopted and committed (not pushed).\n\n## What I did\n\n**Refreshed the kit** — ran `install-kit.sh`, which installed the journal hook, set `autoMemoryDirectory`, and confirmed the `## Project memory` block in `CLAUDE.md`. No legacy `memory/` content to fold (the dir was empty).\n\n**Populated `.agent-memory/` with real content** scouted from the source plus the authoritative dossier:\n- `_index/current.md` — local-only one-off, no active tasks, the two caveats (unexercised live API/download paths; ffmpeg/libass).\n- `codebase/repo-map.md` — per-module ownership for all 17 `.py` files + test/cache/output layout.\n- `codebase/architecture.md` — shared front half (search→transcribe→LLM-select) vs supercut/narrate back halves, data flow, storage, runtime assumptions, constraints.\n- `codebase/conventions.md` — `util.run()`-only subprocesses, fail-fast `die/warn/log`, lazy `anthropic` import, graceful degradation, runtime ffmpeg capability probing.\n- `codebase/reusable-functions.md` — helper catalog + the **no-key agent-driving pattern**.\n- `maintenance/recurring-failures.md` — the four defect classes encoded faithfully (libass burn-vs-soft, verify-on-behaviour recipe, unexercised live paths, JSON shape drift).\n- `decisions/` — ADRs for transcript-only selection, defensive JSON (not structured-output), and the decoupled no-key pipeline.\n- Updated `map.md`, `task-routing.md`; `MEMORY.md` links all resolve.\n\n**Fixed a kit-merge bug** — the hook merge had duplicated `append-changelog.sh` and `append-session-log.sh` entries (would have fired twice per event); deduped them while keeping the new journal hooks.\n\n**Verified** — JSON valid; `scripts/selftest.py` GREEN offline; `memory-sync` reports **0 stale / 0 broken routing** (the 1 \"uncurated\" is this curation commit's own journal baseline — expected). Commit `c41e6b6` touches only `.agent-memory/`, `.claude/`, `CLAUDE.md`, `.gitignore`. No source code touched, nothing pushed.\n\nOne note: I could not run "
+}

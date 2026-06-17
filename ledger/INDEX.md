@@ -18,7 +18,3 @@
 | T-0037 | reflect-arrow-out | review | Onboarding demo set: keep 1-arrow & 1+mirror, add 2+2-mirror collision demo |
 | T-0038 | reflect-arrow-out | review | Boot splash: reflect-arrow animation then logo overlay (runtime, from Resources) |
 | T-0040 | zavi-mac | failed | "Ship stable offline dictation (no LLM post-processing) for macOS 26: main + audio fix" |
-| T-0042 | zavi-mac | open | "Adopt .agent-memory/: scaffold + MEMORY.md/CLAUDE.md read-path + migrate dossier knowledge" |
-| T-0043 | clipforge | open | "Adopt .agent-memory/: scaffold + MEMORY.md/CLAUDE.md read-path + migrate dossier knowledge" |
-| T-0044 | inboundos | open | "Adopt .agent-memory/: scaffold + MEMORY.md/CLAUDE.md read-path + migrate dossier knowledge" |
-| T-0045 | dadiAI | open | "Adopt .agent-memory/: scaffold + MEMORY.md/CLAUDE.md read-path + migrate dossier knowledge" |

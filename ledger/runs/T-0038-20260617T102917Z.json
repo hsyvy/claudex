@@ -1,0 +1,63 @@
+{
+  "task": "T-0038",
+  "ts": "2026-06-17T10:29:17Z",
+  "pre_sha": "0ee67c64882e2e3824b111dca245653c631c6f80",
+  "session_id": "3d091843-de40-40cd-b508-e927c53957f0",
+  "is_error": false,
+  "num_turns": 17,
+  "duration_ms": 167826,
+  "total_cost_usd": 2.2509815,
+  "usage": {
+    "input_tokens": 1677,
+    "cache_creation_input_tokens": 102980,
+    "cache_read_input_tokens": 1792387,
+    "output_tokens": 9751,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 102980,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 131,
+        "output_tokens": 734,
+        "cache_read_input_tokens": 117555,
+        "cache_creation_input_tokens": 1055,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1055
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-opus-4-8": {
+      "inputTokens": 1677,
+      "outputTokens": 9751,
+      "cacheReadInputTokens": 1792387,
+      "cacheCreationInputTokens": 102980,
+      "webSearchRequests": 0,
+      "costUSD": 2.1781535,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    },
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 3,
+      "outputTokens": 342,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 56892,
+      "webSearchRequests": 0,
+      "costUSD": 0.072828,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    }
+  },
+  "result": "All goal checks pass. Cleanup round complete — no push.\n\n## Done — cleanup round\n\nThree scoped commits landed on `main` after `0ee67c6`:\n\n| Commit | What |\n|--------|------|\n| `a7c9691` | `git rm` the unused `splash_mark.png` + `.meta` (884KB dead build weight — SplashController loads only `splash_lockup`; the image-gen mark had no alpha so it wasn't reusable). Also updated the now-stale SplashController doc comment that called it \"staged for future branding,\" so the comment can't drift from the code. |\n| `8b75040` | Re-authored `splash_lockup.png.meta` from a verbatim `tap_word` **Sprite** clone into a proper **Default** texture import: `textureType: 0`, `textureCompression: 0` (Uncompressed) on all platforms, `maxTextureSize: 2048`, `sRGBTexture: 1` kept, all sprite-sheet/`spriteID`/`tap_word` leftovers dropped — **same guid**, so no reference dangles. This keeps the letterboxed cream pixel-exact against the `Cream` const. |\n| `69dbb39` | Updated the `.agent-memory/` Boot-splash note (splash_mark removed; lockup is the only splash asset, now a Default/Uncompressed import) and bumped `source_commit` to the full 40-char cleanup HEAD. |\n\n**Verification (all per the goal's stated checks):**\n- `git log 0ee67c6..HEAD` → 3 commits (non-empty) ✓\n- `splash_mark.png` absent from `Resources/` (tracked + filesystem) ✓\n- `splash_lockup.png.meta` → `textureType: 0` and `textureCompression: 0` (×3 platforms) ✓\n- No `ProjectSettings` / `docs/store` / `Build Profiles` staged; working tree holds only the pre-existing untracked/modified files ✓\n- No code reference to `splash_mark` remains ✓\n\nThe one thing I can't verify here is the runtime appearance (the Uncompressed/Default import removing the letterbox seam) — that stays user-verified on device, as noted."
+}

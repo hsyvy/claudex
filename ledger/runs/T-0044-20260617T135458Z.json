@@ -1,0 +1,63 @@
+{
+  "task": "T-0044",
+  "ts": "2026-06-17T13:54:58Z",
+  "pre_sha": "19432aa3b1b127f57c754f62b14be12138a93c5c",
+  "session_id": "71d99c68-15a7-4493-ae2b-60ba6a09900c",
+  "is_error": false,
+  "num_turns": 40,
+  "duration_ms": 304574,
+  "total_cost_usd": 2.3448494999999996,
+  "usage": {
+    "input_tokens": 7426,
+    "cache_creation_input_tokens": 85345,
+    "cache_read_input_tokens": 1854885,
+    "output_tokens": 20997,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 85345,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 976,
+        "cache_read_input_tokens": 99764,
+        "cache_creation_input_tokens": 1207,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1207
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 1797,
+      "outputTokens": 21,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.001902,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    },
+    "claude-opus-4-8[1m]": {
+      "inputTokens": 7426,
+      "outputTokens": 20997,
+      "cacheReadInputTokens": 1854885,
+      "cacheCreationInputTokens": 85345,
+      "webSearchRequests": 0,
+      "costUSD": 2.3429474999999993,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "Done. The AgentMemory layer is adopted and committed.\n\n## What I did\n\n**1. Refreshed the kit** — `install-kit.sh` merged the management hooks (including the journal hook `journal-append.sh`), scaffolded `.agent-memory/`, confirmed the `## Project memory` block in `CLAUDE.md`, and pointed `autoMemoryDirectory` at `.agent-memory` (machine-local).\n\n**2. Folded the old `memory/`** — its durable facts (DB boundary, injectable LLM, Sonnet model choice, no-key build, stable ordering, scope boundary) are all captured in the new curated files. Left the git-tracked `memory/` dir untouched to honor the \"touch only the four paths\" constraint.\n\n**3. Populated `.agent-memory/` with real, scouted content** (not stubs):\n- `_index/current.md` — v0 local-core-COMPLETE state, \"no live posting,\" next step = Reddit read-only discovery.\n- `codebase/repo-map.md` — where code lives, `db.ts` as sole SQLite boundary, 61 tests across 5 files.\n- `codebase/architecture.md` — the layered model, the two state machines (content-item transitions + free-movement leads), storage/migration rules, runtime assumptions.\n- `codebase/conventions.md` — parameterized SQL, stable `created_at DESC, id DESC` ordering, injectable LLM, `extractJson`→`normalize*`, graceful-failure, `{ok,error}` actions.\n- `codebase/reusable-functions.md` — the existing helper surface (llm/db/engines/actions/types).\n- `maintenance/recurring-failures.md` — the **deferred-hardening bucket** encoded faithfully: IDOR, unbounded inputs, the `source_url` self-XSS (verified at `conversation-card.tsx:57–66`), `extractJson` multi-fence robustness, `generateProfileAction` raw-error leak, plus project gotchas.\n- `decisions/0001-local-core-no-live-posting.md` — the scope ADR.\n\nAll frontmatter: `last_verified: 2026-06-17`, `source_commit:` = prior HEAD `19432aa`, real `tracks` globs. MEMORY.md, map, and routing all cross-link the new files.\n\n**4. Self-check + commit** — `memory-sync`: **0 stale, 0 broken routing** (the lone \"uncurated\" is the a"
+}

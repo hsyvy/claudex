@@ -1,0 +1,63 @@
+{
+  "task": "T-0040",
+  "ts": "2026-06-17T09:30:12Z",
+  "pre_sha": "de1f85445d7f312d260d64c12cd72387eb17ff51",
+  "session_id": "8f44c99d-a9da-404d-b8ce-dfd202009bad",
+  "is_error": false,
+  "num_turns": 13,
+  "duration_ms": 112917,
+  "total_cost_usd": 0.53047125,
+  "usage": {
+    "input_tokens": 7003,
+    "cache_creation_input_tokens": 19242,
+    "cache_read_input_tokens": 368083,
+    "output_tokens": 4001,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 19242,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 649,
+        "cache_read_input_tokens": 34267,
+        "cache_creation_input_tokens": 605,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 605
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 686,
+      "outputTokens": 434,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 12891,
+      "webSearchRequests": 0,
+      "costUSD": 0.01896975,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    },
+    "claude-opus-4-8": {
+      "inputTokens": 7003,
+      "outputTokens": 4001,
+      "cacheReadInputTokens": 368083,
+      "cacheCreationInputTokens": 19242,
+      "webSearchRequests": 0,
+      "costUSD": 0.5115014999999999,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "Done. The stable offline-dictation build is assembled and all goal conditions are verified.\n\n## Summary\n\n**Branch `stable-offline-no-llm`** = `main` + the single audio-fix cherry-pick, nothing else:\n- `2f09bfd` — fix(ZaviAudio): make offline capture survive post-start config change (`f56a22c`, applied cleanly: only `AudioCapture.swift` + `AudioFrameTests.swift`)\n\n**Verification (all green):**\n| Check | Result |\n|---|---|\n| `git log main..stable-offline-no-llm` | exactly 1 commit (the audio fix) |\n| `swift build` | complete (one benign `try?` warning) |\n| `swift test` | exit 0 — 34 tests, 0 failures |\n| `grep -cE 'ZaviLLM\\|ZaviLlama' Package.swift` | **0** |\n| `nm .build/debug/zavi-app \\| grep -c ' _llama_'` | **0** |\n| whisper-only fetch | idempotent, no llama fetched |\n\nNo LLM feature is linked → the macOS-26 post-proc executor crash (T-0032/T-0035) structurally cannot occur.\n\n**Artifact:** `.build/debug/Zavi.app` (signed, bundle id `com.zavi.app.debug` — safe alongside an installed release)\n\n**PR:** https://github.com/hsyvy/zavi-mac/pull/10 (base `main`, OPEN)\n\nOne note for your awareness: `.build/debug/` still contains stale `zavi-llama-helper`/`zavi-llama-smoke` binaries left over from a prior branch's build (the `.build` dir is shared across branches). They are **not** products of this branch's `Package.swift` and the shipped `zavi-app` links zero llama symbols, so they don't affect the build — but a `swift package clean` before distribution would remove the clutter if you want a pristine tree."
+}

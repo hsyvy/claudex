@@ -1,0 +1,63 @@
+{
+  "task": "T-0036",
+  "ts": "2026-06-17T09:45:49Z",
+  "pre_sha": "7bea1fc2a8046aa5e42a4917e010fc8a86da26d2",
+  "session_id": "f0bdd06d-769c-499f-8b48-4271cf3fc822",
+  "is_error": false,
+  "num_turns": 24,
+  "duration_ms": 436561,
+  "total_cost_usd": 3.51467225,
+  "usage": {
+    "input_tokens": 6731,
+    "cache_creation_input_tokens": 129686,
+    "cache_read_input_tokens": 2698471,
+    "output_tokens": 29634,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 129686,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 929,
+        "cache_read_input_tokens": 143786,
+        "cache_creation_input_tokens": 1530,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1530
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-opus-4-8": {
+      "inputTokens": 6731,
+      "outputTokens": 29634,
+      "cacheReadInputTokens": 2698471,
+      "cacheCreationInputTokens": 129686,
+      "webSearchRequests": 0,
+      "costUSD": 3.4206005,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    },
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 3,
+      "outputTokens": 496,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 73271,
+      "webSearchRequests": 0,
+      "costUSD": 0.09407175,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    }
+  },
+  "result": "All goal conditions are satisfied. Correction round complete — two new scoped commits landed after `7bea1fc`, original four untouched.\n\n## What changed\n\n**`9aa4e32` — fix(ui): safe-area insets on HUD chrome, not the scrim-parenting root** *(the BLOCKER)*\n- **Root cause:** `.hud-root` parents the win/fail/complete `position:absolute` full-bleed scrims. Padding the root resolved against its padding box and shrank all three scrims inward → on notched devices they stopped covering the notch/home-indicator.\n- **Fix:** `SafeAreaInsets.Attach(element, SafeAreaEdge)` now sets a **per-edge margin on chrome elements**, never padding on a scrim's parent:\n  - BoardHUD: **top bar** gets top + horizontal insets (clears the Dynamic Island / landscape notch); each overlay's **`.win-buttons` row** gets the bottom inset. Scrims stay edge-to-edge.\n  - LevelSelect: **header** gets top + horizontal, **grid** gets bottom; `.select-root` keeps its full-bleed paper background.\n- **(b) Lifecycle-symmetric:** a `HashSet` guard makes re-Attach a no-op, and the `GeometryChangedEvent` callback + 500 ms ticker tear down on `DetachFromPanelEvent`.\n- **(c)** Corrected the scale-mode comment in the helper + `BoardHUD.uss`: HUDPanelSettings is **Constant Physical Size / DPI** (`m_ScaleMode: 2`, confirmed in the asset), not resolution scaling.\n\n**`94189b1` — memory**\n- **(d)** New defect class in `recurring-failures.md`: *a comment/doc claiming work is \"already handled\" is a claim, not proof* — grep for the implementation first; correct the now-true claim in the same commit. Cross-referenced the camera-framing entry.\n- Updated `architecture.md` + `reusable-functions.md` to the chrome-not-root reality and DPI scale mode; bumped `last_verified=2026-06-17` / `source_commit=9aa4e32` on all three touched memory files.\n\n**Verifier checks:** `git log 7bea1fc..HEAD` non-empty ✓; `SafeAreaInsets.Attach` called only on chrome (top-bar, button rows, header, grid) — never a scrim or scrim parent ✓; teardown + gu"
+}

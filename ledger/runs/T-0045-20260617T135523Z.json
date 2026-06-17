@@ -1,0 +1,63 @@
+{
+  "task": "T-0045",
+  "ts": "2026-06-17T13:55:23Z",
+  "pre_sha": "80ba467a6c933323fb35b3f1573c7ded640375f4",
+  "session_id": "0ac6e4d9-36b9-4c27-a98e-75846f5483f3",
+  "is_error": false,
+  "num_turns": 45,
+  "duration_ms": 328896,
+  "total_cost_usd": 2.7625695,
+  "usage": {
+    "input_tokens": 12211,
+    "cache_creation_input_tokens": 95838,
+    "cache_read_input_tokens": 2402281,
+    "output_tokens": 21607,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 95838,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 986,
+        "cache_read_input_tokens": 110834,
+        "cache_creation_input_tokens": 630,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 630
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 1734,
+      "outputTokens": 17,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.001819,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    },
+    "claude-opus-4-8[1m]": {
+      "inputTokens": 12211,
+      "outputTokens": 21607,
+      "cacheReadInputTokens": 2402281,
+      "cacheCreationInputTokens": 95838,
+      "webSearchRequests": 0,
+      "costUSD": 2.7607505,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "Done. The AgentMemory layer is adopted and committed (not pushed).\n\n## What I did\n\n**1. Refreshed the kit** — `install-kit.sh .` installed the claudex management hooks (journal, changelog, session-log, guard), merged `.claude/settings.json`, scaffolded `.agent-memory/`, added the `## Project memory` block to the root `CLAUDE.md`, and added AgentMemory ignore lines to `.gitignore`.\n\n**2. Scouted the repo and populated `.agent-memory/`** with real, per-app content (frontmatter `last_verified: 2026-06-17`, `source_commit: 80ba467`, real `tracks` globs):\n- `codebase/repo-map.md` — the **3-app polyrepo** (`agent/` uv, `web/` pnpm, `marketing/` npm) with per-subdir build/test recipes, entry points, and the don't-clobber note for `agent/`'s non-claudex configs.\n- `codebase/architecture.md` — stateless agent + dispatch-metadata vs by-phone identity resolution, `VOICE_PROVIDER` switch, persona/native-script/voice-gender rules, anti-repetition guard, `SUMMARY_PROVIDER`, the runtime-applied SQLite schema, and constraints (dev-only `/api/token`, keep agent stateless).\n- `codebase/conventions.md` — per-app conventions (uv/ruff/TDD, server-only DB, the `ALTER TABLE` migration style, `normalizePhone`, ID prefixes).\n- `_index/{current,map,task-routing}.md` — current state, memory map, task routing.\n- `decisions/telephony-exotel.md` + `maintenance/recurring-failures.md` (stub).\n\n**Key finding encoded:** the seed's \"deferred telephony\" flag is now an **active workstream** — the Exotel→LiveKit SIP foundation (phone_number column, `by-phone` route, agent SIP resolution, `test_telephony.py`) is implemented but sitting **uncommitted** in the working tree. `_index/current.md` and the decision record capture done-vs-next and the external-provisioning blocker.\n\n**3. Self-check + commit** — `memory-sync.sh .` → **0 stale / 0 broken routing** (the 1 uncurated is this session's own journal events). Committed only `.agent-memory/`, `.claude/`, root `CLAUDE.md`, `.gitignore` (749 insertions, no "
+}

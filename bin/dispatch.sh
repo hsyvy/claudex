@@ -61,16 +61,29 @@ if [ -z "$RESUME_SESSION" ]; then
   [ -n "$DIRECTIVE" ] || die "task $TASK has an empty '## Directive' section"
 fi
 
-# Optional '## Goal' — a /goal completion condition prepended to the headless
-# prompt so the dispatched session LOOPS until the goal is verifiably met,
-# instead of doing one step and stopping (the headless bail-out we kept hitting).
-# /goal works in `claude -p` and runs the loop to completion. The condition is
-# collapsed to one line; empty if the section is absent or still 'pending'.
+# Optional '## Goal' — a /goal completion condition that makes the dispatched
+# session LOOP until the goal is verifiably met, instead of doing one step and
+# stopping (the headless bail-out we kept hitting). Collapsed to one line; empty
+# if the section is absent or still 'pending'/'none'.
 GOAL="$(awk '/^## Goal/{f=1;next} /^## (Directive|Verification|Follow-ups|Reviews|Outcome|Log)/{f=0} f' "$TASK_FILE" | grep -viE '^[[:space:]]*(pending|none)\b' | tr '\n' ' ' | sed 's/  */ /g; s/^ //; s/ *$//')"
 GOAL_MAX_TURNS=80
-prompt_with_goal() {  # $1 = body (directive or resume message)
+# /goal hard-caps its condition at 4000 chars. The directive now rides
+# --append-system-prompt (below), so only an over-long '## Goal' line can still
+# trip that cap. Catch it here — before spawning — with an actionable message,
+# rather than burning a 0-turn bail run.
+[ "${#GOAL}" -le 3900 ] || die "'## Goal' is ${#GOAL} chars; /goal caps the condition at 4000 — shorten it to a one-line completion criterion (task detail belongs in '## Directive')"
+# WIRING — verified empirically; do NOT collapse the directive back into the /goal
+# message. The built-in /goal consumes the ENTIRE user message as its condition
+# (hard 4000-char cap → a real ~4KB directive bails the run at 0 turns before any
+# work), and the loop fires ONLY in the single-message `claude -p "text"` form —
+# stream-json multi-message input and `--resume` hand-offs each run exactly one
+# turn and silently drop the loop. So when a Goal is set, the /goal user message
+# carries ONLY the short condition and the (unbounded) directive is delivered via
+# --append-system-prompt (added at each RUNNER below). No Goal → directive rides
+# as the plain user message as before.
+goal_prompt() {  # $1 = body (directive or resume message)
   if [ -n "$GOAL" ]; then
-    printf '/goal %s — or stop after %s turns\n\n%s' "$GOAL" "$GOAL_MAX_TURNS" "$1"
+    printf '/goal %s — or stop after %s turns' "$GOAL" "$GOAL_MAX_TURNS"
   else
     printf '%s' "$1"
   fi
@@ -101,12 +114,14 @@ PRE_SHA="$(git -C "$PROJ_PATH" rev-parse HEAD 2>/dev/null || true)"
 [ -n "$PRE_SHA" ] && printf -- '- %s pre-dispatch HEAD: %s\n' "$(ts)" "$PRE_SHA" >> "$TASK_FILE"
 
 if [ -n "$RESUME_SESSION" ]; then
-  RUNNER=(claude -p "$(prompt_with_goal "$RESUME_MSG")" --resume "$RESUME_SESSION" --permission-mode "$PERM_MODE" --output-format json)
+  RUNNER=(claude -p "$(goal_prompt "$RESUME_MSG")" --resume "$RESUME_SESSION" --permission-mode "$PERM_MODE" --output-format json)
+  [ -n "$GOAL" ] && RUNNER+=(--append-system-prompt "$RESUME_MSG")   # body rides the system prompt; /goal user msg stays under the 4000-char cap
   [ -n "$MODEL" ] && RUNNER+=(--model "$MODEL")
   event dispatch_resumed ",\"session\":\"$RESUME_SESSION\",\"permission_mode\":\"$PERM_MODE\"${MODEL:+,\"model\":\"$MODEL\"}"
   set_status dispatched "resumed session $RESUME_SESSION (mode=$PERM_MODE${MODEL:+, model=$MODEL})"
 else
-  RUNNER=(claude -p "$(prompt_with_goal "$DIRECTIVE")" --permission-mode "$PERM_MODE" --output-format json)
+  RUNNER=(claude -p "$(goal_prompt "$DIRECTIVE")" --permission-mode "$PERM_MODE" --output-format json)
+  [ -n "$GOAL" ] && RUNNER+=(--append-system-prompt "$DIRECTIVE")    # body rides the system prompt; /goal user msg stays under the 4000-char cap
   [ -n "$AGENT" ] && RUNNER+=(--agent "$AGENT")
   [ -n "$MODEL" ] && RUNNER+=(--model "$MODEL")
   event dispatch_started ",\"agent\":\"${AGENT:-default}\",\"permission_mode\":\"$PERM_MODE\"${MODEL:+,\"model\":\"$MODEL\"}"
@@ -133,6 +148,9 @@ SESSION_ID="${SESSION_ID//[\"\\]/}"   # JSON-safe: interpolated into events.json
 COST="$(echo "$OUT" | jq -r '.total_cost_usd // empty' 2>/dev/null)"
 case "$COST" in (''|*[!0-9.]*) COST="" ;; esac   # only a plain number may enter the JSON event
 IS_ERROR="$(echo "$OUT" | jq -r '.is_error // false' 2>/dev/null)"
+# On a pre-run bail the error text sits in .result (e.g. "Goal condition is limited
+# to 4000 characters") — keep a one-line copy to surface in the no-run failure below.
+RESULT_MSG="$(echo "$OUT" | jq -r '.result // empty' 2>/dev/null | tr '\n' ' ' | sed 's/  */ /g' | cut -c1-200)"
 [ -n "$SESSION_ID" ] && /usr/bin/sed -i '' "s/^session: .*/session: $SESSION_ID/" "$TASK_FILE"
 
 # Per-run usage capture: model, tokens, turns, duration — plus a full run
@@ -153,12 +171,27 @@ fi
 case "$TOK_IN"  in (''|*[!0-9]*) TOK_IN=""  ;; esac
 case "$TOK_OUT" in (''|*[!0-9]*) TOK_OUT="" ;; esac
 
+# Did the child actually do any work? A real run always reports >=1 turn; 0 or
+# empty turns means it bailed BEFORE running (e.g. a /goal condition over the
+# 4000-char cap, or no JSON at all). Such runs come back rc=0 / is_error=false /
+# subtype=success with the error hidden in .result — they MUST NOT be mistaken
+# for "done". Classified as a loud failure below, not silently sent to review.
+DID_RUN=false
+case "$NUM_TURNS" in
+  ''|*[!0-9]*) ;;                              # missing or non-numeric -> never ran
+  *) [ "$NUM_TURNS" -ge 1 ] && DID_RUN=true ;; # numeric: a turn happened only if >=1
+esac
+
 Q_AFTER=$({ wc -l < "$QUESTIONS"; } 2>/dev/null || echo 0)
 
 if [ "$RC" -eq 124 ]; then
   set_status stalled "timed out after ${TIMEOUT}s"
   event dispatch_finished ",\"outcome\":\"stalled\""
   "$ROOT/bin/notify.sh" "$TASK stalled" "$PROJECT dispatch timed out"
+elif [ "$DID_RUN" != true ]; then
+  set_status failed "dispatch NEVER RAN — 0 turns (model=${MODEL_USED:-?}, cost=\$${COST:-0}, rc=$RC)${RESULT_MSG:+ — $RESULT_MSG}"
+  event dispatch_finished ",\"outcome\":\"failed\",\"reason\":\"no-run\",\"session\":\"$SESSION_ID\""
+  "$ROOT/bin/notify.sh" "$TASK FAILED — dispatch never ran" "${RESULT_MSG:-no output (0 turns); see .locks/dispatch-$PROJECT.stderr}"
 elif [ "$Q_AFTER" -gt "$Q_BEFORE" ]; then
   set_status blocked-needs-input "session asked a question (see $QUESTIONS)"
   event dispatch_finished ",\"outcome\":\"blocked-needs-input\",\"session\":\"$SESSION_ID\""

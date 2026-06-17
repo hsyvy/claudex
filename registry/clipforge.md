@@ -1,7 +1,7 @@
 ---
 remote: no-remote
 default_path: ~/Projects/clipforge
-permission_mode: acceptEdits
+permission_mode: bypassPermissions
 model:
 ---
 # clipforge

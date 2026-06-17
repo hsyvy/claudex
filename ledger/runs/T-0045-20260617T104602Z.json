@@ -1,0 +1,63 @@
+{
+  "task": "T-0045",
+  "ts": "2026-06-17T10:46:02Z",
+  "pre_sha": "80ba467a6c933323fb35b3f1573c7ded640375f4",
+  "session_id": "62600f8f-37fc-48a6-8b29-c6d59e3a90c1",
+  "is_error": true,
+  "num_turns": 4,
+  "duration_ms": 81214,
+  "total_cost_usd": 0.23345574999999993,
+  "usage": {
+    "input_tokens": 5846,
+    "cache_creation_input_tokens": 5241,
+    "cache_read_input_tokens": 15626,
+    "output_tokens": 1460,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 5241,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 5846,
+        "output_tokens": 1460,
+        "cache_read_input_tokens": 15626,
+        "cache_creation_input_tokens": 5241,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 5241
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 1786,
+      "outputTokens": 2303,
+      "cacheReadInputTokens": 293055,
+      "cacheCreationInputTokens": 51917,
+      "webSearchRequests": 0,
+      "costUSD": 0.10750275000000001,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    },
+    "claude-opus-4-8[1m]": {
+      "inputTokens": 5846,
+      "outputTokens": 1460,
+      "cacheReadInputTokens": 15626,
+      "cacheCreationInputTokens": 5241,
+      "webSearchRequests": 0,
+      "costUSD": 0.12595299999999998,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "You've hit your session limit · resets 7pm (Asia/Calcutta)"
+}

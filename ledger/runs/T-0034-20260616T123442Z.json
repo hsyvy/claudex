@@ -1,0 +1,63 @@
+{
+  "task": "T-0034",
+  "ts": "2026-06-16T12:34:42Z",
+  "pre_sha": "77afe2e55611d65c81cbecf2228f3b549ae10394",
+  "session_id": "2b4cbd7c-07ef-44f8-a95a-493964d997ce",
+  "is_error": false,
+  "num_turns": 29,
+  "duration_ms": 163316,
+  "total_cost_usd": 1.1837060000000004,
+  "usage": {
+    "input_tokens": 7103,
+    "cache_creation_input_tokens": 37426,
+    "cache_read_input_tokens": 1004270,
+    "output_tokens": 10794,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 37426,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 751,
+        "cache_read_input_tokens": 52372,
+        "cache_creation_input_tokens": 416,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 416
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 1846,
+      "outputTokens": 20,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.001946,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    },
+    "claude-opus-4-8[1m]": {
+      "inputTokens": 7103,
+      "outputTokens": 10794,
+      "cacheReadInputTokens": 1004270,
+      "cacheCreationInputTokens": 37426,
+      "webSearchRequests": 0,
+      "costUSD": 1.1817600000000004,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "Done. The write-back flush is complete and verified.\n\n## Summary\n\nBoth durable facts are now in curated memory, and all touched files re-pinned to HEAD `77afe2e` (`last_verified: 2026-06-16`). I verified every claim against the actual commits before writing.\n\n**Changes (commit `574f20f`, 6 files, all under `.agent-memory/`):**\n\n1. **`maintenance/recurring-failures.md`** — new **\"Apple Pencil is a separate `Pen` device\"** input-hazard section, inserted right after the BoardInput UI-occlusion block (input hazards kept together). Captures: new Input System only (`activeInputHandler: 1`), Pencil ≠ touch/mouse, the silent-drop failure mode, and the RULE to handle `Pen.current` via the shared entry point + exercise with a real Pencil on device (T-0031, fixed `36deb74` + `895f9ab`).\n2. **`codebase/repo-map.md`** — iOS build entry point (`Build iOS (Device | Device Fresh | Simulator)`, Device Fresh → `Builds/iOS-Device-Current`); layout note for `Assets/Settings/Build Profiles/iOS.asset` + placeholder `Assets/ios-scenes.unity`.\n3. **`codebase/conventions.md`** — iOS build note in the Verification section (Device Fresh clean output; Build Profile pins scene list to `Game.unity`).\n4. **`codebase/architecture.md`** — constraint line: input must cover `Pen` + touch + mouse.\n5. **`codebase/reusable-functions.md`** — `BoardInput` now notes `HandlePen` (touch + mouse + Pen).\n6. **`_index/task-routing.md`** — gameplay/board route now points to the Pen hazard.\n\n**Verification:** `memory-sync.sh .` → clean, exit 0 (0 stale / 0 broken routing / 0 uncurated). `git diff --name-only 77afe2e..HEAD` shows only `.agent-memory/` files. `_index/current.md` left unchanged; Mirror-level WIP and the hook-managed `CHANGELOG.agent.md` left untouched. Not pushed."
+}

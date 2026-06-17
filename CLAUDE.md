@@ -31,3 +31,9 @@ You are the CEO session of a global harness that manages all of the user's proje
 - Projects are identified by git remote URL; local paths live in gitignored `paths.local.json` (rebuilt by `bin/doctor.sh`).
 - Proactivity behavior is governed by `policies.md` — read it before any proactive action.
 - Context caps (checked by `/sweep`): this file < 120 lines, `registry/INDEX.md` one line per project, `ledger/INDEX.md` non-`done` tasks only.
+
+## Project memory — `.agent-memory/`
+
+This project's durable memory lives in `.agent-memory/`. **Start every task by reading `.agent-memory/MEMORY.md`** (the boot index) — it routes you to current state, per-task reading, and recurring defect classes. Read only what the task needs.
+
+**Before you finish**, update the curated `.agent-memory/` files for any durable fact you introduced (a new/changed command, module responsibility, architecture constraint, reusable helper, defect class, artifact path, or project-state change) and bump their `last_verified`/`source_commit`. The journal is written automatically by a hook — never hand-edit it.

@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0",
+  "project_id": "claudex",
+  "project_type": "coding",
+  "memory_root": ".agent-memory",
+  "privacy": { "store_secrets": false, "project_local_only": true },
+  "boot_files": ["MEMORY.md", "_index/current.md", "_index/map.md", "_index/task-routing.md"]
+}

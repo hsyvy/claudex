@@ -5,3 +5,7 @@ dashboard/data.json
 icon-candidates/
 obsidian.local
 .gstack/
+/.agent-memory/journal/
+/.agent-memory/episodes/
+/.agent-memory/artifacts/runs/
+/.agent-memory/_index/sync-report.md

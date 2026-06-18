@@ -61,5 +61,36 @@ for f in "$ROOT"/ledger/questions/Q-*.json; do
   jq -e '.task' "$f" >/dev/null 2>&1 || note "$base: missing task"
 done
 
+# 5. UserTask graph: U records valid + bidirectional T links (no dangling either way).
+for f in "$ROOT"/ledger/usertasks/U-*.json; do
+  [ -f "$f" ] || continue
+  base="$(basename "$f" .json)"
+  if ! jq -e . "$f" >/dev/null 2>&1; then note "$base: invalid JSON"; continue; fi
+  uid="$(jq -r '.id // ""' "$f")"
+  [ "$uid" = "$base" ] || note "$base: id '$uid' != filename"
+  for c in $(jq -r '.children[]?' "$f"); do
+    cf="$ROOT/ledger/tasks/$c.md"; [ -f "$cf" ] || cf="$ROOT/ledger/archive/$c.md"
+    if [ -f "$cf" ]; then
+      cp="$(grep -E '^usertask:' "$cf" | head -1 | sed 's/^usertask:[[:space:]]*//')"
+      [ "$cp" = "$base" ] || note "$base: child $c declares usertask '$cp' (expected $base)"
+    else
+      note "$base: child $c has no task file"
+    fi
+  done
+done
+# Every task that declares a usertask: back-ref must be listed by that U as a child.
+# (`parent:` is the officer task->task key — out of scope here, left untouched.)
+for f in "$ROOT"/ledger/tasks/T-*.md "$ROOT"/ledger/archive/T-*.md; do
+  [ -f "$f" ] || continue
+  p="$(grep -E '^usertask:' "$f" | head -1 | sed 's/^usertask:[[:space:]]*//')"
+  if [ -z "$p" ] || [ "$p" = none ]; then continue; fi
+  tid="$(basename "$f" .md)"; uf="$ROOT/ledger/usertasks/$p.json"
+  if [ -f "$uf" ]; then
+    jq -e --arg t "$tid" '.children | index($t)' "$uf" >/dev/null 2>&1 || note "$tid: parent $p does not list it as a child"
+  else
+    note "$tid: parent $p has no user-task record"
+  fi
+done
+
 if [ "$ERR" = 0 ]; then echo "claudex validate: OK"; else echo "claudex validate: FAILED" >&2; fi
 exit $ERR

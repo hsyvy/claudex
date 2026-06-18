@@ -156,14 +156,9 @@ This wrapper is the natural home for the receipt validator too — one small con
 
 ### UserTask
 
-An inbox item *becomes* a `U-NNNN` — the unit of user intent, parent of its `T-NNNN`. **Storage is the existing inbox file** (file-per-item preserved); we add frontmatter:
+An inbox item *becomes* a `U-NNNN` — the unit of user intent, parent of its `T-NNNN`. **Storage is a ledger record** `ledger/usertasks/U-NNNN.json` (like `tasks/` and `questions/`, so it survives the inbox→processed move), `{id, source, title, status, children:[T-…], inbox, created, updated}`; the inbox file carries the `inbox` back-ref. Each task gains a **`usertask: U-NNNN`** back-reference — *not* `parent:`, which the officer layer (§6) already uses for task→task hierarchy (a collision real-data testing caught). Tasks without a `usertask:` are valid orphans. Allocation mirrors `task-new.sh` under a `usertask.lock`. **Minting happens at adoption** — an interactive `/user-task` session — never at capture, since a scheduled capture run may write only `inbox/` (single-writer rule). `claudex usertask new|link|status|set|show|list` manages the graph; `claudex validate` checks both directions of every link (no dangling child, no orphan back-ref).
 
-```yaml
-id: U-0017
-children: [T-0036, T-0037, T-0038]
-```
-
-and each task file gains `parent: U-0017` (or `parent: none` — orphans are valid). Allocation extends the proven pattern in [task-new.sh:24](../bin/task-new.sh): mint `U-NNNN` under the **same** `ledger-id.lock`, scanning `inbox/` + `inbox/processed/` for the max id; write a `usertask_created` event.
+**Status rollup (user decision: blocked wins).** With children, status is *derived* every time: all children `done` → `done`; else any `blocked-needs-input` → `needs_input`; else any `failed`/`stalled` → `failed`; else `in_progress`. With zero children, the independent state stands (`new`/`triaging`/`needs_input`/`dismissed`/`done`). This is what lets a notification say *"U-0017 — 2/3 done, one blocked on a question."*
 
 **UserTask status is partly derived, partly independent:**
 
@@ -222,6 +217,8 @@ Auto-mode (DESIGN §9) becomes trustworthy on top of this: on `failed` + `retrya
 | **M2** | `claudex event` typed wrapper + `claudex set-status` validated transitions | every status write is a validated transition emitting a typed event |
 | **M3** | Questions (`Q-NNNN`) + kit rollout (fleet) | a real `blocked_needs_input` round-trips: receipt → Q-NNNN → notify → phone answer → resume |
 | **M4** | UserTask graph (`U-NNNN`) | a multi-task intent reports derived status; sweep validates links |
+
+> **Build status (2026-06-18): M0–M4 all built, tested (83-case offline suite), committed.** Receipt emission is live via dispatch system-prompt injection (no fleet rollout was needed). Remaining integration (small): route the `/user-task` skill through `claudex usertask new|link|status`; route the phone "answer \<id\>:" path through `claudex question answer`; call `claudex validate` from `/sweep`.
 
 **M1 acceptance — the triplet** (this proves the typed state model; everything else is additive):
 

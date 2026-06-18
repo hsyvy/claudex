@@ -355,3 +355,5 @@
 {"ts":"2026-06-18T13:19:51Z","event":"dispatch_resumed","task":"T-0038","project":"reflect-arrow-out","session":"3d091843-de40-40cd-b508-e927c53957f0","permission_mode":"bypassPermissions"}
 {"ts":"2026-06-18T13:20:54Z","event":"task_created","task":"T-0050","project":"reflect-arrow-out"}
 {"ts":"2026-06-18T13:21:33Z","event":"codex_review_done","project":"zavi-mac","task":"T-0048","range":"5b2e213..fix-audio-nsexception-crash","range_src":"explicit","effort":"high","verdict":"PASS","blockers":0,"minors":0,"rc":0,"run":"codex-review-T-0048-20260618T132133Z-17223.md"}
+{"ts":"2026-06-18T13:24:29Z","event":"dispatch_finished","task":"T-0038","project":"reflect-arrow-out","outcome":"review_ready","status":"review","session":"3d091843-de40-40cd-b508-e927c53957f0","cost_usd":4.53317}
+{"ts":"2026-06-18T13:24:30Z","event":"run_usage","task":"T-0038","project":"reflect-arrow-out","session":"3d091843-de40-40cd-b508-e927c53957f0","model":"claude-haiku-4-5-20251001+claude-opus-4-8","tokens_in":4286346,"tokens_out":14622,"cost_usd":4.53317}

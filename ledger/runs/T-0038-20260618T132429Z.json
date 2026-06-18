@@ -1,0 +1,63 @@
+{
+  "task": "T-0038",
+  "ts": "2026-06-18T13:24:29Z",
+  "pre_sha": "077d76a0caf1c136ace78be3766cd3827312a021",
+  "session_id": "3d091843-de40-40cd-b508-e927c53957f0",
+  "is_error": false,
+  "num_turns": 21,
+  "duration_ms": 275817,
+  "total_cost_usd": 4.53317,
+  "usage": {
+    "input_tokens": 1583,
+    "cache_creation_input_tokens": 198019,
+    "cache_read_input_tokens": 4086744,
+    "output_tokens": 14622,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 198019,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 328,
+        "cache_read_input_tokens": 212345,
+        "cache_creation_input_tokens": 1304,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1304
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-opus-4-8": {
+      "inputTokens": 1583,
+      "outputTokens": 14622,
+      "cacheReadInputTokens": 4086744,
+      "cacheCreationInputTokens": 198019,
+      "webSearchRequests": 0,
+      "costUSD": 4.3970270000000005,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    },
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 3,
+      "outputTokens": 322,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 107624,
+      "webSearchRequests": 0,
+      "costUSD": 0.136143,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    }
+  },
+  "result": "Both final fixes are landed and verified:\n\n1. **Launch screen** (`32688f1`) — committed the user's live-dialed-in change: Type 4→1 (relative size) for iPhone + iPad, and the cream+logo image assigned to the previously-empty `iOSLaunchScreenLandscape` slot (the missing landscape image was the black). Diff is launch fields only.\n\n2. **Splash→game flash** (`8d3f6bf`) — `SplashController` now fires `EnterFirstScreen` at the start of the fade-out (guarded by `_revealed`), so the fade reveals the correct first screen instead of the scene default for ~0.3s. Compiles clean.\n\n3. **Memory** (`2052eea`) — both facts recorded, `source_commit` bumped.\n\nNo `ProjectSettings`/`docs/store`/`Build Profiles` collateral, no push, delivery receipt written. The on-device no-black / no-flash render is user-verified on a clean build."
+}

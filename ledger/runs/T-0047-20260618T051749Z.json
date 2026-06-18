@@ -1,0 +1,63 @@
+{
+  "task": "T-0047",
+  "ts": "2026-06-18T05:17:49Z",
+  "pre_sha": "a50f70fbd096215851846f2ff6ad6688c33f239f",
+  "session_id": "820a3788-d66b-4b26-845b-f047a1becc14",
+  "is_error": false,
+  "num_turns": 70,
+  "duration_ms": 799383,
+  "total_cost_usd": 5.4147142499999985,
+  "usage": {
+    "input_tokens": 8135,
+    "cache_creation_input_tokens": 107874,
+    "cache_read_input_tokens": 5599378,
+    "output_tokens": 56569,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 107874,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1189,
+        "cache_read_input_tokens": 122837,
+        "cache_creation_input_tokens": 672,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 672
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 794,
+      "outputTokens": 803,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 61261,
+      "webSearchRequests": 0,
+      "costUSD": 0.08138525,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    },
+    "claude-opus-4-8[1m]": {
+      "inputTokens": 8135,
+      "outputTokens": 56569,
+      "cacheReadInputTokens": 5599378,
+      "cacheCreationInputTokens": 107874,
+      "webSearchRequests": 0,
+      "costUSD": 5.333328999999998,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "All work is landed. Here's what shipped, as five scoped commits on `main`:\n\n| Commit | Scope |\n|---|---|\n| `794b5e0` | **UXML/USS structure** — `win-card` wrapper + hearts-row / `Perfect!` badge / confetti styles |\n| `98a98c3` | **BoardHUDView** — entrance coroutine, confetti, flawless hearts/badge |\n| `4bb3638` | **BoardAudio** — `PlayCelebration` cue + orchestrator flawless wiring |\n| `2c1b465` | **iOS haptic** — `Plugins/iOS/RAOHaptics.mm` + `Haptics.cs`, hand-authored metas |\n| `9d7ec94` | **Memory** — curated `.agent-memory/` + `memory/audio-cues.md`, hashes bumped |\n\n**What it does at runtime:**\n- **No more hard cut.** `HandleCleared` lays the overlay out (`.show`) then runs an *unscaled-time* `ShowWinRoutine`: scrim fades 0→1, the `win-card` pops 0.85→1 with an easeOutBack overshoot + a few-px rise; title pops first, card hearts settle ~0.08s later. **Every animated inline style is reset at the top of the coroutine**, so each clear re-animates.\n- **Confetti** are UI-Toolkit `VisualElement`s (never a ParticleSystem — that draws behind the UIDocument): ~22–30 palette pieces (coral/lavender/navy/soft-gold, squares/dots + a few `▸` glyphs) inserted at index 0 so they're **behind the card**, every one `PickingMode.Ignore` so they never block `btn-win-next`/`btn-win-levels`; gentle gravity fall + sway + spin + fade-out, then self-remove. Cleared defensively on show-start and in `HideWin`. Suppressed on the calm onboarding card.\n- **Flawless reward** — the card carries its own hearts-remaining row + a coral `Perfect!` pill, shown only on a real campaign clear with hearts active, badge only at max hearts. The `Punch` primitive (generalized from `PunchHeartsRoutine`) drives title + hearts pops.\n- **Audio** — flawless clears play `BoardAudio.PlayCelebration` (prefers a bespoke `Resources/Audio/win-fanfare` drop-in if added later, else a layered pitched-up \"ta-da\" on a 2nd source); every play gated on `SoundSettings.Muted` (re-checked after the realtime delay); `PlayCle"
+}

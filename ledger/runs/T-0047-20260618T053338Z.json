@@ -1,0 +1,63 @@
+{
+  "task": "T-0047",
+  "ts": "2026-06-18T05:33:38Z",
+  "pre_sha": "9d7ec94a66d70b7c453e4ba1249b855ab08386cf",
+  "session_id": "820a3788-d66b-4b26-845b-f047a1becc14",
+  "is_error": false,
+  "num_turns": 8,
+  "duration_ms": 79009,
+  "total_cost_usd": 1.7984007499999997,
+  "usage": {
+    "input_tokens": 1401,
+    "cache_creation_input_tokens": 115091,
+    "cache_read_input_tokens": 908778,
+    "output_tokens": 4045,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 115091,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 462,
+        "cache_read_input_tokens": 130262,
+        "cache_creation_input_tokens": 459,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 459
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-opus-4-8": {
+      "inputTokens": 1401,
+      "outputTokens": 4045,
+      "cacheReadInputTokens": 908778,
+      "cacheCreationInputTokens": 115091,
+      "webSearchRequests": 0,
+      "costUSD": 1.7134289999999996,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    },
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 3,
+      "outputTokens": 298,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 66783,
+      "webSearchRequests": 0,
+      "costUSD": 0.08497174999999998,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    }
+  },
+  "result": "Done. The memory-keeper STALE correction is applied exactly to spec:\n\n**`.agent-memory/maintenance/recurring-failures.md`** — one memory-only scoped commit `76785003` on `main`:\n\n1. **Frontmatter** — added `ReflectArrowOut/Assets/Plugins/iOS/**` to `tracks:` (existing entries kept), and bumped `last_verified: 2026-06-18` + `source_commit: 2c1b4652313e310e00f6fc2ee07651fed27e8e07` (full 40-char hash).\n2. **Body** — added the new `## UI-Toolkit overlay FX: use VisualElements, NOT a ParticleSystem` rule with the exact verbatim content, placed directly after the BoardInput no-occlusion rule so its \"ties into the BoardInput no-occlusion rule above\" reference resolves correctly (and it sits among the UI-Toolkit / runtime-defect rules).\n\n**Verification:**\n- `git show --stat HEAD` shows **exactly one file changed** (`.agent-memory/maintenance/recurring-failures.md`, +18/−2).\n- The pre-existing WIP — `CHANGELOG.agent.md` (hook-owned), `docs/store/**`, `Build Profiles/**` — remains untouched and unstaged.\n- `git log` shows the commit at the top."
+}

@@ -1,5 +1,5 @@
 ---
-last_verified: 2026-06-17
+last_verified: 2026-06-18
 source_commit: 27371b8cdc3f56055c4bacf8184f327969679a6f
 tracks: ["bin/**", ".claude/skills/**", ".claude/agents/**", "templates/**"]
 owner: ceo
@@ -20,6 +20,7 @@ Defect classes that bite when building/operating the harness. Read before changi
 - **The CEO can't write a managed project's files.** It discovers defect classes during review but can only record them in the dossier; they reach in-repo `.agent-memory/` via a **flush dispatch** (see /sweep write-back). claudex's own `.agent-memory/` (this file) is the exception — the CEO writes it directly.
 
 ## Tooling foot-guns
+- **Unexpanded shell vars corrupt the JSONL ledger.** A manual `dispatch.sh --resume "$SID"` with `$SID` unset once wrote a literal `"session":""$SID""` into `events.jsonl` → invalid JSON that breaks every jq consumer (incl. `dashboard-data.sh`). `bin/claudex validate` (docs/claudex-core.md §11) now lints the ledger fail-loud — invalid JSON, unknown event types, missing fields, and task↔INDEX drift; run it in `/sweep`. One corrupt line repaired 2026-06-18.
 - **Hand-rolled JSON text-merge corrupts files.** The kit's `settings.local.json` merge once produced invalid JSON on inline objects and didn't escape `"`/`\` in the path. Rule: insert after the opening brace *character* (not the line), JSON-escape the value, and test inline / pretty / empty / already-set shapes. (T-0027.)
 - **`memory-sync` phantom-uncurated.** A memory/curation commit necessarily appends a journal event newer than the `last_curated` it set, so every clean curation reports ≥1 "uncurated" on the next sync — a cry-wolf that trains readers to ignore the signal. Fix pending (chip): count only `event:"commit"` entries with `ts > last_curated` whose commit ≠ `source_commit`/`.last-commit-hash`, and exclude `session_end`. (T-0041.)
 

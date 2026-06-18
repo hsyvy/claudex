@@ -4,7 +4,9 @@
 # after a locked mutation; replaces hand-editing the INDEX.
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-OUT="$ROOT/ledger/INDEX.md"
+# Optional output path (default: the real INDEX). claudex-validate.sh passes a
+# temp path to compare against truth without mutating the committed INDEX.
+OUT="${1:-$ROOT/ledger/INDEX.md}"
 
 fm() { grep -E "^$2:" "$1" 2>/dev/null | head -1 | sed "s/^$2:[[:space:]]*//"; }
 

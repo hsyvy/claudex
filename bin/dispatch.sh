@@ -34,6 +34,9 @@ event() {
 set_status() {
   /usr/bin/sed -i '' "s/^status: .*/status: $1/" "$TASK_FILE"
   printf -- '- %s %s\n' "$(ts)" "$2" >> "$TASK_FILE"
+  # Regenerate the INDEX from task-file truth in the same path that wrote the
+  # status, so the view can never lag the task (docs/claudex-core.md §7).
+  "$ROOT/bin/ledger-index.sh" >/dev/null 2>&1 || true
 }
 
 [ -f "$TASK_FILE" ] || die "no task file $TASK_FILE"
@@ -106,6 +109,13 @@ trap 'rm -rf "$LOCKDIR" 2>/dev/null' EXIT
 QUESTIONS="$PROJ_PATH/.claude/state/QUESTIONS.md"
 Q_BEFORE=$({ wc -l < "$QUESTIONS"; } 2>/dev/null || echo 0)
 
+# Staleness guard: delete any prior run's delivery receipt BEFORE this run, so a
+# stale receipt can never be mistaken for this run's outcome. The post-run read
+# (claudex-resolve.sh) also requires the receipt's session_id to match this run.
+# Spec: docs/claudex-core.md §4.
+RECEIPT="$PROJ_PATH/.claude/state/result.json"
+rm -f "$RECEIPT" 2>/dev/null || true
+
 # Anchor for cross-model review (bin/codex-review.sh): the exact HEAD before
 # this dispatch touches anything, so the reviewed range is precisely what the
 # session lands — works whether the project commits to a branch or straight
@@ -171,40 +181,49 @@ fi
 case "$TOK_IN"  in (''|*[!0-9]*) TOK_IN=""  ;; esac
 case "$TOK_OUT" in (''|*[!0-9]*) TOK_OUT="" ;; esac
 
-# Did the child actually do any work? A real run always reports >=1 turn; 0 or
-# empty turns means it bailed BEFORE running (e.g. a /goal condition over the
-# 4000-char cap, or no JSON at all). Such runs come back rc=0 / is_error=false /
-# subtype=success with the error hidden in .result — they MUST NOT be mistaken
-# for "done". Classified as a loud failure below, not silently sent to review.
-DID_RUN=false
-case "$NUM_TURNS" in
-  ''|*[!0-9]*) ;;                              # missing or non-numeric -> never ran
-  *) [ "$NUM_TURNS" -ge 1 ] && DID_RUN=true ;; # numeric: a turn happened only if >=1
-esac
-
 Q_AFTER=$({ wc -l < "$QUESTIONS"; } 2>/dev/null || echo 0)
+# NOTE: the "did the child actually run?" check (>=1 turn) now lives in
+# claudex-resolve.sh as Tier 1 (no_run), keeping the liveness logic in one place.
 
-if [ "$RC" -eq 124 ]; then
-  set_status stalled "timed out after ${TIMEOUT}s"
-  event dispatch_finished ",\"outcome\":\"stalled\""
-  "$ROOT/bin/notify.sh" "$TASK stalled" "$PROJECT dispatch timed out"
-elif [ "$DID_RUN" != true ]; then
-  set_status failed "dispatch NEVER RAN — 0 turns (model=${MODEL_USED:-?}, cost=\$${COST:-0}, rc=$RC)${RESULT_MSG:+ — $RESULT_MSG}"
-  event dispatch_finished ",\"outcome\":\"failed\",\"reason\":\"no-run\",\"session\":\"$SESSION_ID\""
-  "$ROOT/bin/notify.sh" "$TASK FAILED — dispatch never ran" "${RESULT_MSG:-no output (0 turns); see .locks/dispatch-$PROJECT.stderr}"
-elif [ "$Q_AFTER" -gt "$Q_BEFORE" ]; then
-  set_status blocked-needs-input "session asked a question (see $QUESTIONS)"
-  event dispatch_finished ",\"outcome\":\"blocked-needs-input\",\"session\":\"$SESSION_ID\""
-  "$ROOT/bin/notify.sh" "$TASK needs input" "$PROJECT has a question in QUESTIONS.md"
-elif [ "$RC" -ne 0 ] || [ "$IS_ERROR" = "true" ]; then
-  set_status failed "run failed (rc=$RC)"
-  event dispatch_finished ",\"outcome\":\"failed\",\"session\":\"$SESSION_ID\""
-  "$ROOT/bin/notify.sh" "$TASK failed" "$PROJECT dispatch failed (rc=$RC)"
-else
-  set_status review "session claims done — verify against git log + CHANGELOG.agent.md${COST:+ (cost \$$COST)}"
-  event dispatch_finished ",\"outcome\":\"review\",\"session\":\"$SESSION_ID\"${COST:+,\"cost_usd\":$COST}"
-  "$ROOT/bin/notify.sh" "$TASK ready for review" "$PROJECT finished — verify before marking done"
-fi
+# Two-tier resolution: the run envelope decides liveness; the worker's delivery
+# receipt (if present and session-matched) refines a live-and-clean run. The
+# decision is computed by claudex-resolve.sh (pure, unit-tested); this block owns
+# only the user-facing status text, events, and notifications. The result is a
+# strict superset of the previous classifier — no receipt => identical behaviour.
+# Spec: docs/claudex-core.md §5.
+QDELTA=$(( Q_AFTER - Q_BEFORE ))
+RES="$("$ROOT/bin/claudex-resolve.sh" --rc "$RC" --turns "${NUM_TURNS:-}" --is-error "${IS_ERROR:-false}" --session "${SESSION_ID:-}" --proj "$PROJ_PATH" --qdelta "$QDELTA" 2>/dev/null)"
+ST="$(echo "$RES"        | jq -r '.status    // "review"'     2>/dev/null)"
+OUTCOME="$(echo "$RES"   | jq -r '.outcome   // "no_receipt"' 2>/dev/null)"
+RETRYABLE="$(echo "$RES" | jq -r '.retryable // false'        2>/dev/null)"
+SUMMARY="$(echo "$RES"   | jq -r '.summary   // ""'           2>/dev/null)"
+EVIDENCE="$(echo "$RES"  | jq -rc '.evidence // []'           2>/dev/null)"
+case "$RETRYABLE" in true|false) ;; *) RETRYABLE=false ;; esac
+
+case "$ST" in
+  stalled)
+    set_status stalled "timed out after ${TIMEOUT}s"
+    event dispatch_finished ",\"outcome\":\"timeout\",\"status\":\"stalled\",\"session\":\"$SESSION_ID\""
+    "$ROOT/bin/notify.sh" "$TASK stalled" "$PROJECT dispatch timed out" ;;
+  blocked-needs-input)
+    set_status blocked-needs-input "session asked a question${SUMMARY:+ — $SUMMARY} (see $QUESTIONS)"
+    event dispatch_finished ",\"outcome\":\"$OUTCOME\",\"status\":\"blocked-needs-input\",\"session\":\"$SESSION_ID\""
+    "$ROOT/bin/notify.sh" "$TASK needs input" "${SUMMARY:-$PROJECT has a question}" ;;
+  failed)
+    case "$OUTCOME" in
+      no_run)    MSG="dispatch NEVER RAN — 0 turns (model=${MODEL_USED:-?}, cost=\$${COST:-0}, rc=$RC)${RESULT_MSG:+ — $RESULT_MSG}";;
+      run_error) MSG="run errored (rc=$RC)${RESULT_MSG:+ — $RESULT_MSG}";;
+      *)         MSG="worker reported failure (outcome=$OUTCOME, retryable=$RETRYABLE)${SUMMARY:+ — $SUMMARY}";;
+    esac
+    set_status failed "$MSG"
+    event dispatch_finished ",\"outcome\":\"$OUTCOME\",\"status\":\"failed\",\"retryable\":$RETRYABLE,\"session\":\"$SESSION_ID\""
+    "$ROOT/bin/notify.sh" "$TASK FAILED" "$MSG" ;;
+  review|*)
+    set_status review "session claims done (outcome=$OUTCOME)${SUMMARY:+ — $SUMMARY} — verify against git log + CHANGELOG.agent.md${COST:+ (cost \$$COST)}"
+    [ "$EVIDENCE" != "[]" ] && [ -n "$EVIDENCE" ] && printf -- '- %s receipt evidence: %s\n' "$(ts)" "$EVIDENCE" >> "$TASK_FILE"
+    event dispatch_finished ",\"outcome\":\"$OUTCOME\",\"status\":\"review\",\"session\":\"$SESSION_ID\"${COST:+,\"cost_usd\":$COST}"
+    "$ROOT/bin/notify.sh" "$TASK ready for review" "${SUMMARY:-$PROJECT finished — verify before marking done}" ;;
+esac
 
 # Usage trail: one script-written line in the task file + one ledger event.
 if [ -n "$MODEL_USED$TOK_IN$TOK_OUT$COST" ]; then

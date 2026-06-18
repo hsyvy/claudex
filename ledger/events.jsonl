@@ -284,7 +284,7 @@
 {"ts":"2026-06-17T10:46:13Z","event":"run_usage","task":"T-0044","project":"inboundos","session":"ba685af9-663c-49f3-9e00-c11b3aa8f7c2","model":"claude-haiku-4-5-20251001+claude-opus-4-8[1m]","tokens_in":443244,"tokens_out":5767,"cost_usd":1.018165}
 {"ts":"2026-06-17T10:46:29Z","event":"dispatch_finished","task":"T-0042","project":"zavi-mac","outcome":"failed","session":"7f147339-f8a2-4c0e-b80f-0b26faf81cd9"}
 {"ts":"2026-06-17T10:46:29Z","event":"run_usage","task":"T-0042","project":"zavi-mac","session":"7f147339-f8a2-4c0e-b80f-0b26faf81cd9","model":"claude-haiku-4-5-20251001+claude-opus-4-8","tokens_in":370336,"tokens_out":7372,"cost_usd":0.8146125}
-{"ts":"2026-06-17T13:44:01Z","event":"dispatch_resumed","task":"T-0036","project":"reflect-arrow-out","session":""$SID"","permission_mode":"bypassPermissions"}
+{"ts":"2026-06-17T13:44:01Z","event":"dispatch_resumed","task":"T-0036","project":"reflect-arrow-out","session":"","permission_mode":"bypassPermissions"}
 {"ts":"2026-06-17T13:44:03Z","event":"dispatch_finished","task":"T-0036","project":"reflect-arrow-out","outcome":"failed","reason":"no-run","session":""}
 {"ts":"2026-06-17T13:45:02Z","event":"dispatch_resumed","task":"T-0036","project":"reflect-arrow-out","session":"f0bdd06d-769c-499f-8b48-4271cf3fc822","permission_mode":"bypassPermissions"}
 {"ts":"2026-06-17T13:46:38Z","event":"dispatch_finished","task":"T-0036","project":"reflect-arrow-out","outcome":"review","session":"f0bdd06d-769c-499f-8b48-4271cf3fc822","cost_usd":2.24628775}
@@ -304,3 +304,6 @@
 {"ts":"2026-06-17T13:57:13Z","event":"run_usage","task":"T-0038","project":"reflect-arrow-out","session":"3d091843-de40-40cd-b508-e927c53957f0","model":"claude-haiku-4-5-20251001+claude-opus-4-8","tokens_in":3689353,"tokens_out":29706,"cost_usd":4.162272}
 {"ts":"2026-06-17T13:58:59Z","event":"dispatch_finished","task":"T-0042","project":"zavi-mac","outcome":"review","session":"7c4cbc4f-a174-4843-8fba-1d7134c0c635","cost_usd":2.3174620500000005}
 {"ts":"2026-06-17T13:58:59Z","event":"run_usage","task":"T-0042","project":"zavi-mac","session":"7c4cbc4f-a174-4843-8fba-1d7134c0c635","model":"claude-haiku-4-5-20251001+claude-opus-4-8","tokens_in":1685160,"tokens_out":29178,"cost_usd":2.3174620500000005}
+{"ts":"2026-06-17T16:25:05Z","event":"dispatch_resumed","task":"T-0038","project":"reflect-arrow-out","session":"3d091843-de40-40cd-b508-e927c53957f0","permission_mode":"bypassPermissions"}
+{"ts":"2026-06-17T16:28:39Z","event":"dispatch_finished","task":"T-0038","project":"reflect-arrow-out","outcome":"review","session":"3d091843-de40-40cd-b508-e927c53957f0","cost_usd":3.5983142500000005}
+{"ts":"2026-06-17T16:28:39Z","event":"run_usage","task":"T-0038","project":"reflect-arrow-out","session":"3d091843-de40-40cd-b508-e927c53957f0","model":"claude-haiku-4-5-20251001+claude-opus-4-8","tokens_in":3025343,"tokens_out":13167,"cost_usd":3.5983142500000005}

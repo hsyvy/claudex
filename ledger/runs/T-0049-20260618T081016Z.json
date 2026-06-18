@@ -1,0 +1,63 @@
+{
+  "task": "T-0049",
+  "ts": "2026-06-18T08:10:16Z",
+  "pre_sha": "1b407e722031c929d0f33d523c85a297ea666fc7",
+  "session_id": "f7aaecfc-70a3-47d2-8698-d27ec9b68836",
+  "is_error": false,
+  "num_turns": 20,
+  "duration_ms": 208075,
+  "total_cost_usd": 3.469719,
+  "usage": {
+    "input_tokens": 9485,
+    "cache_creation_input_tokens": 155643,
+    "cache_read_input_tokens": 2847672,
+    "output_tokens": 12648,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 155643,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 648,
+        "cache_read_input_tokens": 170808,
+        "cache_creation_input_tokens": 465,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 465
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-opus-4-8": {
+      "inputTokens": 9485,
+      "outputTokens": 12648,
+      "cacheReadInputTokens": 2847672,
+      "cacheCreationInputTokens": 155643,
+      "webSearchRequests": 0,
+      "costUSD": 3.343891,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    },
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 3,
+      "outputTokens": 246,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 99676,
+      "webSearchRequests": 0,
+      "costUSD": 0.125828,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    }
+  },
+  "result": "Done. The de-clutter landed on `main` as two scoped commits:\n\n**`04e359d` — HUD declutter (3 files)**\n- **`ConfigureWin`**: on the campaign card the `win-title` is now hidden (`display:none`, takes no space) so the 🎉 `win-emoji` image is the **standalone header**; the calm onboarding card is unchanged — plain `\"Cleared\"` text, no emoji. Exactly one of emoji/title shows per card.\n- **USS**: emoji sized up **40px → 68px** and its right margin dropped so the lone header centers cleanly; `scale-to-fit` keeps it aspect-correct and centered, `picking-mode=\"Ignore\"` retained in UXML.\n- **`ShowWinRoutine`**: the entrance pop now lands on whichever header is visible (the emoji on campaign, the text on calm) instead of firing invisibly on the hidden title.\n- **Unchanged**, as required: the subtitle (`Nicely solved.` / `Not a single misstep.`), the flawless `Perfect!` badge, the hearts row, the single centered `Next Level ▶` CTA, and the continuous confetti.\n\n**`077d76a` — memory correction (2 files)**\n- `architecture.md` + `reusable-functions.md` no longer claim the campaign title text is `\"You did it!\"` — they now state the campaign header is the 🎉 image **alone** (no title text, emoji at 68px) and the calm card keeps plain `\"Cleared\"`. Both `source_commit` bumped to the full hash `04e359da1331193b2a6225fd8a757151eb31414e`.\n\n`git show --stat` confirms each commit touched only its intended files. `ProjectSettings.asset`, `docs/store/**`, `Build Profiles/**`, and the hook-owned `CHANGELOG.agent.md` were never staged. No push — on-device feel remains your acceptance gate."
+}

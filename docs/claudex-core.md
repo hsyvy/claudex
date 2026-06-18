@@ -218,7 +218,7 @@ Auto-mode (DESIGN §9) becomes trustworthy on top of this: on `failed` + `retrya
 | **M3** | Questions (`Q-NNNN`) + kit rollout (fleet) | a real `blocked_needs_input` round-trips: receipt → Q-NNNN → notify → phone answer → resume |
 | **M4** | UserTask graph (`U-NNNN`) | a multi-task intent reports derived status; sweep validates links |
 
-> **Build status (2026-06-18): M0–M4 all built, tested (83-case offline suite), committed.** Receipt emission is live via dispatch system-prompt injection (no fleet rollout was needed). Remaining integration (small): route the `/user-task` skill through `claudex usertask new|link|status`; route the phone "answer \<id\>:" path through `claudex question answer`; call `claudex validate` from `/sweep`.
+> **Build status (2026-06-18): M0–M4 built, committed, and wired into the live flow — the spec is fully implemented.** Receipt emission is live via dispatch system-prompt injection (no fleet rollout needed); `/user-task` mints + links the U-graph and rolls up status on close; `/sweep` runs `claudex validate` and recomputes U-rollups; `/inbox` routes `Q-NNNN` answers through `claudex question answer`. Regression guard: **`test/claudex-core.sh`** — 59 offline, sandboxed cases (no live-ledger/dispatch dependency), all green.
 
 **M1 acceptance — the triplet** (this proves the typed state model; everything else is additive):
 

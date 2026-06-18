@@ -1,0 +1,63 @@
+{
+  "task": "T-0049",
+  "ts": "2026-06-18T07:29:51Z",
+  "pre_sha": "d436827e2c79bb7953c59491a12d2688ba74f054",
+  "session_id": "f7aaecfc-70a3-47d2-8698-d27ec9b68836",
+  "is_error": false,
+  "num_turns": 11,
+  "duration_ms": 96879,
+  "total_cost_usd": 1.886922,
+  "usage": {
+    "input_tokens": 1432,
+    "cache_creation_input_tokens": 110993,
+    "cache_read_input_tokens": 1120408,
+    "output_tokens": 4888,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 110993,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 335,
+        "cache_read_input_tokens": 126291,
+        "cache_creation_input_tokens": 332,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 332
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-opus-4-8": {
+      "inputTokens": 1432,
+      "outputTokens": 4888,
+      "cacheReadInputTokens": 1120408,
+      "cacheCreationInputTokens": 110993,
+      "webSearchRequests": 0,
+      "costUSD": 1.799494,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    },
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 3,
+      "outputTokens": 139,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 69384,
+      "webSearchRequests": 0,
+      "costUSD": 0.087428,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    }
+  },
+  "result": "Done. Single scoped commit `76ab171` on `main`:\n\n- **`ConfigureWin`** now sets the real-campaign title to `\"You did it!\"` (was `\"Cleared!\"`); the calm onboarding branch keeps plain `\"Cleared\"`.\n- Updated the UXML editor-preview default and the doc/comment references to match (no stale `\"Cleared!\"` literals left).\n- **Unchanged**, as required: the 🎉 `win-emoji` image, the celebratory subtitle (`Nicely solved.` / `Not a single misstep.`), the single centered `Next Level ▶` CTA, the continuous confetti, and the flawless `Perfect!` badge.\n\nOnly 2 files touched (4 insertions / 4 deletions). `ProjectSettings.asset`, `docs/store/**`, `Build Profiles/**`, and the hook-owned `CHANGELOG.agent.md` were never staged; no push. Compile + on-device feel remain your acceptance gate."
+}

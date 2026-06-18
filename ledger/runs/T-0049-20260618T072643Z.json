@@ -1,0 +1,63 @@
+{
+  "task": "T-0049",
+  "ts": "2026-06-18T07:26:43Z",
+  "pre_sha": "76785003cf6f8ee6ce5c7af23d74ff412f803ff9",
+  "session_id": "f7aaecfc-70a3-47d2-8698-d27ec9b68836",
+  "is_error": false,
+  "num_turns": 68,
+  "duration_ms": 564691,
+  "total_cost_usd": 4.48351875,
+  "usage": {
+    "input_tokens": 15689,
+    "cache_creation_input_tokens": 102293,
+    "cache_read_input_tokens": 4633221,
+    "output_tokens": 39332,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 102293,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1067,
+        "cache_read_input_tokens": 117014,
+        "cache_creation_input_tokens": 914,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 914
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 762,
+      "outputTokens": 382,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 63649,
+      "webSearchRequests": 0,
+      "costUSD": 0.08223325000000001,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    },
+    "claude-opus-4-8[1m]": {
+      "inputTokens": 15689,
+      "outputTokens": 39332,
+      "cacheReadInputTokens": 4633221,
+      "cacheCreationInputTokens": 102293,
+      "webSearchRequests": 0,
+      "costUSD": 4.4012855,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "Done. All four changes landed on `main` as scoped small commits, plus a memory update and a small convention fixup.\n\n## What shipped\n\n**a) `8abc3f3` — 🎉 as an image (kill the tofu)**\n- Staged `musics/win_party_popper_cut.png` → `Assets/Resources/UI/win_party_popper.png` with a hand-authored `.meta` (cloned from the splash lockup's Default/uncompressed texture meta, fresh GUID) so it imports as `Texture2D` for `Resources.Load`. Added the new `Resources/UI.meta` folder meta (folder metas are tracked here).\n- New `win-emoji` `VisualElement` in a center-justified `win-title-row` before `Cleared!`; loaded once in `OnEnable` and assigned via `StyleBackground`, shown only on real campaign clears, hidden on the calm card.\n- Dropped the literal 🎉 from the title string; also dropped the 💔/🏆 tofu glyphs from the fail/complete titles (same font limitation, same in-scope file).\n\n**b) `3a7577e` — celebratory subtitle:** `Nicely solved.` normally, `Not a single misstep.` on a flawless (max-hearts) clear; calm card keeps its hidden subtitle.\n\n**c) `4fd60b9` — single CTA:** removed `btn-win-levels` + its win-only wiring (`_winLevels` field/query/click + the `ConfigureWin` toggle), relabeled the lone centered CTA to `Next Level ▶`. **Kept** `OnLevelsClicked`/`ExitToSelect` — they're shared by the fail and campaign-complete cards (removing them would have broken those, which the task explicitly protects).\n\n**d) `d557089` — continuous confetti:** a `ConfettiEmitterRoutine` (1–2 pieces every ~0.2–0.4s, unscaled, soft drift not a storm) started on the show path; `HideWin` stops the loop **and** `ClearConfetti`s live pieces so nothing leaks. Audio stays a one-shot; suppressed on the calm card.\n\n**e) `9180c85` + `d436827` — memory + convention:** updated `architecture.md`/`reusable-functions.md` (🎉-as-image, continuous confetti, single-CTA), bumped `source_commit` to the full hash; simplified `.win-emoji` USS to `scale-to-fit` only to match the HUD icon convention.\n\n**Scope honored:** no `"
+}

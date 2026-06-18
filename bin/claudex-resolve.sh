@@ -52,8 +52,12 @@ fi
 RECEIPT="$PROJ/.claude/state/result.json"
 valid=false
 if [ -n "$PROJ" ] && [ -f "$RECEIPT" ] && jq -e . "$RECEIPT" >/dev/null 2>&1; then
+  # Freshness is guaranteed upstream by dispatch's pre-run delete + the
+  # per-project dispatch lock, so a receipt present here belongs to THIS run.
+  # session_id is an optional extra cross-check: trust a receipt that omits it,
+  # reject only an explicit mismatch (a leaked/foreign file).
   rsid="$(jq -r '.session_id // ""' "$RECEIPT")"
-  [ -n "$SESSION" ] && [ "$rsid" = "$SESSION" ] && valid=true
+  if [ -z "$rsid" ] || [ "$rsid" = "$SESSION" ]; then valid=true; fi
 fi
 
 if [ "$valid" = true ]; then

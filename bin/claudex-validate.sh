@@ -50,5 +50,16 @@ if [ -f "$ROOT/ledger/events.jsonl" ]; then
   done < "$ROOT/ledger/events.jsonl"
 fi
 
+# 4. Questions: valid JSON, id matches filename, valid status, has a task.
+for f in "$ROOT"/ledger/questions/Q-*.json; do
+  [ -f "$f" ] || continue
+  base="$(basename "$f" .json)"
+  if ! jq -e . "$f" >/dev/null 2>&1; then note "$base: invalid JSON"; continue; fi
+  qid="$(jq -r '.id // ""' "$f")"; qst="$(jq -r '.status // ""' "$f")"
+  [ "$qid" = "$base" ] || note "$base: id '$qid' != filename"
+  case "$qst" in open|answered) ;; *) note "$base: invalid question status '$qst'";; esac
+  jq -e '.task' "$f" >/dev/null 2>&1 || note "$base: missing task"
+done
+
 if [ "$ERR" = 0 ]; then echo "claudex validate: OK"; else echo "claudex validate: FAILED" >&2; fi
 exit $ERR

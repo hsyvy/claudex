@@ -123,15 +123,22 @@ rm -f "$RECEIPT" 2>/dev/null || true
 PRE_SHA="$(git -C "$PROJ_PATH" rev-parse HEAD 2>/dev/null || true)"
 [ -n "$PRE_SHA" ] && printf -- '- %s pre-dispatch HEAD: %s\n' "$(ts)" "$PRE_SHA" >> "$TASK_FILE"
 
+# Delivery-receipt instruction injected into EVERY dispatch's system prompt so the
+# worker self-reports a typed outcome (docs/claudex-core.md §4). Works regardless
+# of whether a project's committed CLAUDE.md predates receipts — no fleet rollout.
+RECEIPT_SP='claudex delivery receipt — REQUIRED as your final action before you finish: use the Write tool to write the file .claude/state/result.json describing what you delivered, so the harness can classify this run without guessing.
+JSON shape: {"outcome":"<review_ready|done_no_code|blocked_needs_input|failed_retryable|failed_terminal>","summary":"<one line>","evidence":[{"kind":"commit","value":"<sha>"},{"kind":"test","command":"<cmd>","exit_code":0},{"kind":"pr","value":"<url>"}],"questions":[{"text":"<question>","blocking":true}]}
+Rules: review_ready = you landed code/artifacts; done_no_code = ran but nothing needed changing; blocked_needs_input = you need a human decision (fill questions[] AND also append the question to .claude/state/QUESTIONS.md as before); failed_retryable/terminal = you could not finish. Include only evidence you actually have (omit test evidence if you lack Bash permission). The receipt does NOT mark the task done — the harness still verifies.'
+
 if [ -n "$RESUME_SESSION" ]; then
   RUNNER=(claude -p "$(goal_prompt "$RESUME_MSG")" --resume "$RESUME_SESSION" --permission-mode "$PERM_MODE" --output-format json)
-  [ -n "$GOAL" ] && RUNNER+=(--append-system-prompt "$RESUME_MSG")   # body rides the system prompt; /goal user msg stays under the 4000-char cap
+  if [ -n "$GOAL" ]; then RUNNER+=(--append-system-prompt "$RESUME_MSG"$'\n\n'"$RECEIPT_SP"); else RUNNER+=(--append-system-prompt "$RECEIPT_SP"); fi   # always inject the receipt; GOAL body also rides the system prompt (under the 4000-char /goal cap)
   [ -n "$MODEL" ] && RUNNER+=(--model "$MODEL")
   event dispatch_resumed ",\"session\":\"$RESUME_SESSION\",\"permission_mode\":\"$PERM_MODE\"${MODEL:+,\"model\":\"$MODEL\"}"
   set_status dispatched "resumed session $RESUME_SESSION (mode=$PERM_MODE${MODEL:+, model=$MODEL})"
 else
   RUNNER=(claude -p "$(goal_prompt "$DIRECTIVE")" --permission-mode "$PERM_MODE" --output-format json)
-  [ -n "$GOAL" ] && RUNNER+=(--append-system-prompt "$DIRECTIVE")    # body rides the system prompt; /goal user msg stays under the 4000-char cap
+  if [ -n "$GOAL" ]; then RUNNER+=(--append-system-prompt "$DIRECTIVE"$'\n\n'"$RECEIPT_SP"); else RUNNER+=(--append-system-prompt "$RECEIPT_SP"); fi    # always inject the receipt; GOAL body also rides the system prompt (under the 4000-char /goal cap)
   [ -n "$AGENT" ] && RUNNER+=(--agent "$AGENT")
   [ -n "$MODEL" ] && RUNNER+=(--model "$MODEL")
   event dispatch_started ",\"agent\":\"${AGENT:-default}\",\"permission_mode\":\"$PERM_MODE\"${MODEL:+,\"model\":\"$MODEL\"}"
@@ -208,6 +215,15 @@ case "$ST" in
   blocked-needs-input)
     set_status blocked-needs-input "session asked a question${SUMMARY:+ — $SUMMARY} (see $QUESTIONS)"
     event dispatch_finished ",\"outcome\":\"$OUTCOME\",\"status\":\"blocked-needs-input\",\"session\":\"$SESSION_ID\""
+    # Mint a first-class Q-NNNN per receipt question (docs/claudex-core.md §9). The
+    # legacy QUESTIONS.md path carries no structured questions and is unchanged.
+    QCOUNT="$(echo "$RES" | jq '(.questions // []) | length' 2>/dev/null || echo 0)"
+    qi=0; while [ "${QCOUNT:-0}" -gt 0 ] && [ "$qi" -lt "$QCOUNT" ]; do
+      qtext="$(echo "$RES" | jq -r ".questions[$qi].text // empty" 2>/dev/null)"
+      qblock="$(echo "$RES" | jq -r "if .questions[$qi].blocking==false then \"false\" else \"true\" end" 2>/dev/null)"
+      [ -n "$qtext" ] && "$ROOT/bin/claudex-question.sh" open "$TASK" "$SESSION_ID" "$qtext" "$qblock" >/dev/null 2>&1 || true
+      qi=$((qi+1))
+    done
     "$ROOT/bin/notify.sh" "$TASK needs input" "${SUMMARY:-$PROJECT has a question}" ;;
   failed)
     case "$OUTCOME" in

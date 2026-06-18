@@ -16,6 +16,7 @@ case "$cmd" in
   event)      exec "$ROOT/bin/claudex-event.sh" "$@";;
   render)     exec "$ROOT/bin/ledger-index.sh" "$@";;
   validate)   exec "$ROOT/bin/claudex-validate.sh" "$@";;
+  question)   exec "$ROOT/bin/claudex-question.sh" "$@";;
   task)       sub="${1:-}"; [ $# -gt 0 ] && shift
               case "$sub" in
                 new) exec "$ROOT/bin/task-new.sh" "$@";;
@@ -31,6 +32,7 @@ claudex — control layer for the claudex harness (no daemon)
   claudex event      <type> <task> <project> [k=v|k:=json ...]
   claudex render     [outfile]                     # regenerate ledger/INDEX.md
   claudex validate                                 # fail-loud lint of ledger truth
+  claudex question   open|answer|list ...          # first-class Q-NNNN questions
   claudex task new   <project> <title...>
   claudex resolve    --rc N --turns N --is-error BOOL --session ID --proj PATH --qdelta N
 EOF

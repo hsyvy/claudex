@@ -1,0 +1,63 @@
+{
+  "task": "T-0046",
+  "ts": "2026-06-18T05:07:11Z",
+  "pre_sha": "d139632d99691564a7c82523c1a5d7f601f25023",
+  "session_id": "419fb612-54f2-4646-91e4-41e28271a2cc",
+  "is_error": false,
+  "num_turns": 46,
+  "duration_ms": 455123,
+  "total_cost_usd": 2.5278970000000003,
+  "usage": {
+    "input_tokens": 11082,
+    "cache_creation_input_tokens": 61109,
+    "cache_read_input_tokens": 2290051,
+    "output_tokens": 26580,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 61109,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 947,
+        "cache_read_input_tokens": 76231,
+        "cache_creation_input_tokens": 508,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 508
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 654,
+      "outputTokens": 447,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 39186,
+      "webSearchRequests": 0,
+      "costUSD": 0.051871499999999994,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    },
+    "claude-opus-4-8": {
+      "inputTokens": 11082,
+      "outputTokens": 26580,
+      "cacheReadInputTokens": 2290051,
+      "cacheCreationInputTokens": 61109,
+      "webSearchRequests": 0,
+      "costUSD": 2.4760255,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "Done. Here's what I delivered against the goal.\n\n## Summary\n\nAn ObjC exception-catching bridge now exists, and **every** throwing AVFoundation call in `AudioCapture` is wrapped so a Core Audio `NSException` becomes a thrown Swift error instead of corrupting the runtime.\n\n**1. New C/ObjC target `CObjCException`** (`Package.swift`, `Sources/CObjCException/`)\n- `ZaviRunCatchingNSException(block, &error)` → ObjC `@try/@catch`, returns the exception as an `NSError` (domain `ZaviAudio.NSException`, desc `<name>: <reason>`). Block marked `NS_NOESCAPE` so Swift imports it non-escaping. `ZaviAudio` depends on it.\n\n**2. Swift helper** `AudioCapture.catchingNSException(_ what:_ body:)` (`Sources/ZaviAudio/NSExceptionBridge.swift`)\n- On NSException: `log.error`s callsite+reason, mirrors `audio-nsexception at <what>: <reason>` to `/tmp/zavi-perms.log` (same sink as the app's permission debug trace), then throws `CaptureError.engineStartFailed(\"<what>: <reason>\")`.\n\n**3. Every AVFoundation call wrapped** — `engine.prepare()` (init), `engine.start()` (both Swift-throw and NSException captured) + `installTap()` internals (`outputFormat`, `removeTap`, `AVAudioConverter`, `installTap`), `stop()`, `handleConfigChange()`, and the realtime-thread `process(buffer:)`. init/start surface a `CaptureError`; tap/process/config-change paths log + abort the step and never crash.\n\n**4.** `init`'s wrapped `prepare()` propagates, so `beginSession`'s existing `do/catch` shows the graceful \"Mic unavailable\" message.\n\n**5. Tests** — `NSExceptionBridgeTests` asserting the bridge returns the `NSError` for a raised exception and succeeds cleanly otherwise.\n\n## Verification\n- `swift build` — Build complete.\n- `swift test` — **exit 0**, 36 tests, 0 failures (incl. 2 new bridge tests).\n- Branch `fix-audio-nsexception-crash` pushed; commits `926f6c4`, `9cf0d63`, `31f5421`, `f80b068`.\n- **PR: https://github.com/hsyvy/zavi-mac/pull/11** (base `stable-offline-no-llm`, OPEN), links T-0032/T-0046.\n\nDid not touch"
+}

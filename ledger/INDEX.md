@@ -16,5 +16,8 @@
 | T-0035 | zavi-mac | blocked-needs-input | Fix macOS-26 DashboardView executor crash: split SessionController observed-state from controller |
 | T-0036 | reflect-arrow-out | review | Polish: koto exit cue + safe-area insets + slower arrow exit |
 | T-0037 | reflect-arrow-out | review | Onboarding demo set: keep 1-arrow & 1+mirror, add 2+2-mirror collision demo |
-| T-0038 | reflect-arrow-out | review | Boot splash: reflect-arrow animation then logo overlay (runtime, from Resources) |
+| T-0038 | reflect-arrow-out | dispatched | Boot splash: reflect-arrow animation then logo overlay (runtime, from Resources) |
 | T-0040 | zavi-mac | failed | "Ship stable offline dictation (no LLM post-processing) for macOS 26: main + audio fix" |
+| T-0046 | zavi-mac | review | "Fix dictation crash: AVAudioEngine NSException unwinds through Swift async and corrupts the concurrency runtime (catch via ObjC bridge)" |
+| T-0048 | zavi-mac | failed | "Fix dictation capturing no audio: AVAudioEngine.prepare() raises because no input node is instantiated first (macOS 26)" |
+| T-0050 | reflect-arrow-out | open | Onboarding clears celebrate too: 🎉 header + continuous confetti + celebratory subtitle on the (calm) onboarding win card; hearts/badge stay campaign-only |

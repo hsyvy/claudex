@@ -25,6 +25,12 @@
 # over *.md (multithreaded, skips binaries/attachments) to a candidate list,
 # then exact per-file rules.
 #
+# Image embeds: an `![[shot.png|474]]` in a captured note is just text — a
+# vault-internal wikilink the headless worker can't follow. Each image/PDF embed
+# is rewritten to an absolute path the worker can Read (`![shot.png](</abs/shot.png>)`),
+# resolved against the vault the way Obsidian does (match by basename, shortest
+# path wins). Embeds we can't resolve are left untouched.
+#
 # Config: CLAUDEX_OBSIDIAN_DIR, else first line of $ROOT/obsidian.local
 # (gitignored — launchd has no shell env). Unset/missing -> silent no-op.
 set -uo pipefail
@@ -115,6 +121,55 @@ clean_task() {
 
 blank() { [ -z "$(printf '%s' "$1" | tr -d '[:space:]')" ]; }
 
+# Rewrite Obsidian image/PDF embeds (`![[shot.png|474]]`) in stdin text to an
+# absolute path the worker can Read (`![shot.png](</vault/abs/shot.png>)`).
+# Resolution mimics Obsidian: match the embed's basename against the vault,
+# shortest path wins. Embeds that don't resolve to a file — wrong name, or a
+# note transclusion with no image extension — are left exactly as-is. The vault
+# image index is built once, lazily, and only when a candidate file is processed.
+_EMBED_INDEX=""
+_EMBED_INDEX_BUILT=0
+build_embed_index() {
+  [ "$_EMBED_INDEX_BUILT" = 1 ] && return
+  _EMBED_INDEX_BUILT=1
+  _EMBED_INDEX="$(find "$DIR" -type f \( \
+       -iname '*.png'  -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.gif' \
+    -o -iname '*.webp' -o -iname '*.svg' -o -iname '*.bmp'  -o -iname '*.heic' \
+    -o -iname '*.heif' -o -iname '*.pdf' \) 2>/dev/null)"
+}
+
+resolve_embeds() {
+  local text; text="$(cat)"
+  # no `![[` anywhere -> nothing to resolve; skip the vault-wide find entirely
+  [ "${text#*"![["}" = "$text" ] && { printf '%s' "$text"; return; }
+  build_embed_index
+  [ -z "$_EMBED_INDEX" ] && { printf '%s' "$text"; return; }   # no vault images
+  printf '%s' "$text" | EMBED_INDEX="$_EMBED_INDEX" awk '
+    BEGIN {
+      n = split(ENVIRON["EMBED_INDEX"], paths, "\n")
+      for (i = 1; i <= n; i++) {
+        p = paths[i]; if (p == "") continue
+        b = p; sub(/.*\//, "", b); bl = tolower(b)         # basename, lowercased
+        if (!(bl in best) || length(p) < length(best[bl])) best[bl] = p
+      }
+    }
+    {
+      line = $0; out = ""
+      while (match(line, /!\[\[[^]]*\]\]/)) {               # next ![[ ... ]]
+        out  = out substr(line, 1, RSTART - 1)
+        emb  = substr(line, RSTART, RLENGTH)
+        line = substr(line, RSTART + RLENGTH)
+        tgt = emb; sub(/^!\[\[/, "", tgt); sub(/\]\]$/, "", tgt)
+        sub(/[|#].*$/, "", tgt)                             # drop |width and #anchor
+        b = tgt; sub(/.*\//, "", b); bl = tolower(b)
+        if (bl in best) out = out "![" b "](<" best[bl] ">)"
+        else            out = out emb                       # unresolved: keep verbatim
+      }
+      print out line
+    }
+  '
+}
+
 IMPORTED=0
 
 import_prose() {
@@ -126,9 +181,8 @@ import_prose() {
   # stay line-scoped; only whole-note prose carries the full file.)
   body="$(cat "$f")"
   proj="$(project_fm "$f")"   # also lift project: to a machine field on the item
-  text="$title
-
-$body"
+  # capture whole; rewrite image embeds to absolute paths the worker can Read
+  text="$(printf '%s\n\n%s' "$title" "$body" | resolve_embeds)"
   blank "$text" && return
   if path="$(printf '%s' "$text" | "$INBOX_BIN" --source obsidian --project "$proj")"; then
     id="$(basename "$path")"
@@ -144,7 +198,7 @@ import_boxes() {
   proj="$(project_fm "$f")"   # note's project: property — every box here inherits it (empty ok)
   while IFS="$(printf '\t')" read -r ln raw; do
     [ -z "$ln" ] && continue
-    task="$(clean_task "$raw")"
+    task="$(clean_task "$raw" | resolve_embeds)"
     total=$((total+1))
     blank "$task" && continue
     if printf '%s' "$task" | "$INBOX_BIN" --source obsidian --project "$proj" >/dev/null; then

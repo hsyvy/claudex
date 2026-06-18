@@ -1,0 +1,63 @@
+{
+  "task": "T-0046",
+  "ts": "2026-06-18T05:33:14Z",
+  "pre_sha": "f80b068ab809e4e979ccf8d6ff529a69aa28138c",
+  "session_id": "9679e43e-b8ea-4e76-91e9-4760d62acc94",
+  "is_error": false,
+  "num_turns": 53,
+  "duration_ms": 781528,
+  "total_cost_usd": 4.14454875,
+  "usage": {
+    "input_tokens": 7796,
+    "cache_creation_input_tokens": 112287,
+    "cache_read_input_tokens": 3574749,
+    "output_tokens": 44366,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 112287,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1179,
+        "cache_read_input_tokens": 127449,
+        "cache_creation_input_tokens": 468,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 468
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 678,
+      "outputTokens": 385,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 66857,
+      "webSearchRequests": 0,
+      "costUSD": 0.08617425000000001,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    },
+    "claude-opus-4-8": {
+      "inputTokens": 7796,
+      "outputTokens": 44366,
+      "cacheReadInputTokens": 3574749,
+      "cacheCreationInputTokens": 112287,
+      "webSearchRequests": 0,
+      "costUSD": 4.0583745,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "Done. Here's the summary.\n\n## What was wrong (the Codex P1 on v1)\n\nv1 wrapped each throwing AVFoundation call in a **Swift closure** passed to a generic ObjC `@try { block(); } @catch`. That doesn't work: the `NSException` raised by `engine.prepare()` / `installTap()` / `convert()` still unwinds through the **Swift closure frame** before reaching the ObjC `@catch` — the exact boundary that corrupts the Swift runtime.\n\n## The fix (v2)\n\nThe throwing AVFoundation call now **executes inside Objective-C**, with `@try` directly enclosing it and no Swift frame between the throw and the `@catch`.\n\n- **`CObjCException`** (`commit 1a67b8e`): replaced the single closure-taking shim with **one shim per throwing op** — `ZaviAudioEnginePrepare`, `…Start` (wraps `startAndReturnError:`, which can also raise), `…Stop`, `ZaviAudioNodeOutputFormat`, `…RemoveTap`, `ZaviAudioMakeConverter`, `ZaviAudioNodeInstallTap`, `ZaviAudioConvert` (wraps the realtime `convertToBuffer:` so an audio-thread NSException is caught in ObjC, not unwound through the Swift tap closure). Each runs the call itself inside `@try/@catch`, returns `BOOL` + `NSError**` (domain `ZaviAudio.NSException`, desc `<name>: <reason>`). Linked AVFoundation/AVFAudio.\n- **`AudioCapture` + bridge** (`commit 4087562`): every call site (init prepare, start, stop, installTap, process, handleConfigChange) calls the shims **directly** and maps the returned NSError → `CaptureError` via `throwCaptureError` / `logCaptureFailure` (run only *after* the shim returns). Deleted the closure-based `catchingNSException` and the generic `ZaviRunCatchingNSException`. init/start → throw (→ \"Mic unavailable\"); tap/process/config-change → log + `/tmp/zavi-perms.log` trace + abort, never crash.\n- **Tests** (`commit 6b869ed`): exercise the real shims — a duplicate `installTap` deterministically raises an NSException that must surface as `false` + `ZaviAudio.NSException` (caught in ObjC); `prepare()` must always return control to Swift. The headless "
+}

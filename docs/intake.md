@@ -85,6 +85,16 @@ cp obsidian.local.example obsidian.local   # then edit the path (gitignored)
   the note's `project:` property if one is set, else it's routed at triage. A file
   flag wins over inline tags inside it (no double-counting).
 
+**Image embeds resolve to absolute paths.** An Obsidian image/PDF embed in a
+captured note — `![[shot.png|474]]` — is a vault-internal wikilink a headless
+worker can't follow, so on import each one is rewritten to an absolute path it
+can read: `![shot.png](</abs/vault/path/shot.png>)`. Resolution matches the
+embed's basename against the vault (shortest path wins, like Obsidian); the
+angle brackets keep paths-with-spaces intact. An embed that names no real file,
+or transcludes a note rather than an image, is left untouched. So a screenshot
+pasted under a bug report rides along to the worker — see `/user-task` for how it
+reads and forwards the image.
+
 **Keep the vault outside `~/Documents`** (and `~/Desktop`/`~/Downloads`). Those
 are macOS TCC-protected: the launchd capture job runs `/bin/bash`, which has no
 Full Disk Access, so it silently reads nothing there (the poller logs a loud

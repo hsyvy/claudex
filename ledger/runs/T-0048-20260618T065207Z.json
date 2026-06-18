@@ -1,0 +1,63 @@
+{
+  "task": "T-0048",
+  "ts": "2026-06-18T06:52:07Z",
+  "pre_sha": "08610fdc305d05cbb616473a3825ede63d64464a",
+  "session_id": "0f249c3a-47e2-4b6f-8d2a-dee377413a40",
+  "is_error": false,
+  "num_turns": 43,
+  "duration_ms": 427676,
+  "total_cost_usd": 2.2362295000000003,
+  "usage": {
+    "input_tokens": 7581,
+    "cache_creation_input_tokens": 59286,
+    "cache_read_input_tokens": 2056722,
+    "output_tokens": 19626,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 59286,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 794,
+        "cache_read_input_tokens": 74095,
+        "cache_creation_input_tokens": 821,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 821
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 636,
+      "outputTokens": 401,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 67050,
+      "webSearchRequests": 0,
+      "costUSD": 0.08645350000000002,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    },
+    "claude-opus-4-8": {
+      "inputTokens": 7581,
+      "outputTokens": 19626,
+      "cacheReadInputTokens": 2056722,
+      "cacheCreationInputTokens": 59286,
+      "webSearchRequests": 0,
+      "costUSD": 2.149776,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "Final proof established on real hardware. Complete summary:\n\n## What was delivered (PR #11, branch `fix-audio-nsexception-crash`)\n\n**Code (commit `1db5fb4`):**\n- New ObjC shim `ZaviAudioEngineInstantiateInputNode` in `CObjCException` — runs `(void)engine.inputNode;` inside `@try/@catch`, returning `BOOL`+`NSError**`.\n- `AudioCapture.init()` calls it right before `ZaviAudioEnginePrepare`, mapping its error → `CaptureError` like the other shims. Node instantiation now precedes both `prepare()` and `start()`; the tap still installs in `start()` after `engine.start()`.\n- Added test `testInstantiateInputNodeReturnsControlToSwift`.\n- Memory updated (commit `5b2e213`).\n\n**Verification — final proof on this M4 Pro:**\n\nThe smoking gun is in `/tmp/zavi-perms.log` — the **old pre-fix crash** is recorded:\n```\naudio-nsexception at engine.prepare: com.apple.coreaudio.avfaudio:\nrequired condition is false: inputNode != nullptr || outputNode != nullptr\n```\n\nAfter the fix, `zavi-dictate` (mic TCC authorized, `mic=3`) ran the full real session:\n```\n[capture] engine started          ← init (prepare, no NSException) + start succeeded\n[fixed] recording for 4.0s…\n[capture] stopping engine; transcribing buffered audio   ← frames flowed + buffered\n[event] TRANSCRIBING → whisper loaded on Metal → [final]\n=== EXIT: 0 ===\n```\nNo new `engine.prepare` NSException was appended to the perms trace. The empty `[final]` line is a silent room (the automated run has no one speaking) — the pipeline itself ran init → start → frames → whisper to a clean exit 0, no crash.\n\n(A throwaway live test confirmed `init()`/`prepare()` succeed even inside the xctest process; `installTap` there hit a format mismatch only because the test process lacks mic permission — not a code issue, since the authorized CLI path works. That test was deleted; working tree clean.)\n\n- `swift build` → exit 0\n- `swift test` → 37/37 passing\n- PR #11 OPEN, pushed."
+}

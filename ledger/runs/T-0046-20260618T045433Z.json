@@ -1,0 +1,30 @@
+{
+  "task": "T-0046",
+  "ts": "2026-06-18T04:54:33Z",
+  "pre_sha": "d139632d99691564a7c82523c1a5d7f601f25023",
+  "session_id": "611ffa7e-d7ad-4dcb-beec-28100a5f8683",
+  "is_error": true,
+  "num_turns": 1,
+  "duration_ms": 3220,
+  "total_cost_usd": 0,
+  "usage": {
+    "input_tokens": 0,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 0,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "",
+    "iterations": [],
+    "speed": "standard"
+  },
+  "modelUsage": {},
+  "result": "Failed to authenticate. API Error: 401 Invalid authentication credentials"
+}

@@ -1,0 +1,63 @@
+{
+  "task": "T-0038",
+  "ts": "2026-06-17T16:28:39Z",
+  "pre_sha": "99b9b5231baa5ee4501c3def8671ca2b336675df",
+  "session_id": "3d091843-de40-40cd-b508-e927c53957f0",
+  "is_error": false,
+  "num_turns": 17,
+  "duration_ms": 211251,
+  "total_cost_usd": 3.5983142500000005,
+  "usage": {
+    "input_tokens": 1548,
+    "cache_creation_input_tokens": 171845,
+    "cache_read_input_tokens": 2851950,
+    "output_tokens": 13167,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 171845,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1052,
+        "cache_read_input_tokens": 185782,
+        "cache_creation_input_tokens": 1693,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1693
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-opus-4-8": {
+      "inputTokens": 1548,
+      "outputTokens": 13167,
+      "cacheReadInputTokens": 2851950,
+      "cacheCreationInputTokens": 171845,
+      "webSearchRequests": 0,
+      "costUSD": 3.4813400000000003,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    },
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 3,
+      "outputTokens": 389,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 92021,
+      "webSearchRequests": 0,
+      "costUSD": 0.11697425000000002,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    }
+  },
+  "result": "All goal checks pass. Working tree holds only pre-existing untracked/WIP and the hook-owned CHANGELOG/docs — nothing of mine stray. No push.\n\n## Done — launch-image correction (round 2)\n\n**Root cause confirmed and fixed:** Type-4 (`ImageAndBackgroundConstant`) with **no** launch image made Unity generate a 1×1 near-black (#231F20) placeholder and stretch it fullscreen, covering the cream background — so round-1's color-only fix still read near-black on device. Assigning a real cream+logo image makes the launch deterministically cream.\n\n**2 commits on `main` after `99b9b52`:**\n\n| Commit | What |\n|--------|------|\n| `89e635a` | Imported `Art/launch_cream_logo.png` (1320×2868, seamless cream + centered logo) as a **Default/uncompressed** texture (`textureType: 0`, `textureCompression: 0`, `maxTextureSize: 4096` so the 2868px height isn't downscaled, `sRGBTexture: 1`). Extended `LaunchScreenSetup` to load the Texture2D and set `iOSLaunchScreenPortrait` + `iOSLaunchScreeniPadImage` object-refs on the PlayerSettings `SerializedObject`. Baked via batchmode. |\n| `a50f70f` | Memory: documented the placeholder gotcha + the now-assigned image; bumped `source_commit`. |\n\n**How (robust path):** ran the Editor method via Unity batchmode (`-batchmode -quit -nographics`, **exit 0, 0 compile errors**). Letting Unity write the object reference means no hand-packed fileID/guid — it produced `{fileID: 2800000, guid: 739520…, type: 3}` for both refs. The API path worked cleanly, so the direct-edit fallback wasn't needed.\n\n**Verified:**\n- `git log 99b9b52..HEAD` → 2 new commits ✓\n- `iOSLaunchScreenPortrait` **and** `iOSLaunchScreeniPadImage` both reference the new image's guid `739520ada53c46c0bf0564ef46ca0ee1` (fileID 2800000), **not** `fileID: 0` ✓\n- Image present in `Assets/ReflectArrowOut/Art/` with a Default/uncompressed `.meta` (textureType 0, maxTextureSize 4096) ✓\n- Type 4 + cream bg `rgba: 4292210165` retained for both devices ✓\n- ProjectSettings diff is exactly the two image re"
+}

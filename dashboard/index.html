@@ -53,6 +53,31 @@
   .block h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--dim); margin-bottom: 4px; }
   .block pre { white-space: pre-wrap; word-break: break-word; font: 12px/1.55 inherit; color: var(--text); }
   .block.muted pre { color: var(--dim); }
+  .md { font: 12px/1.6 inherit; color: var(--text); word-break: break-word; }
+  .md > :first-child { margin-top: 0; } .md > :last-child { margin-bottom: 0; }
+  .md p { margin: 7px 0; }
+  .md .mh { font-weight: 600; margin: 13px 0 6px; line-height: 1.3; color: var(--text); }
+  .md .mh1 { font-size: 15px; } .md .mh2 { font-size: 14px; }
+  .md .mh3 { font-size: 12px; color: var(--accent); }
+  .md .mh4, .md .mh5, .md .mh6 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--dim); }
+  .md ul, .md ol { margin: 7px 0; padding-left: 20px; }
+  .md li { margin: 3px 0; }
+  .md li.task-li { list-style: none; margin-left: -18px; }
+  .md .cbx { display: inline-block; width: 13px; color: var(--dim); }
+  .md .cbx.on { color: var(--green); }
+  .md a { color: var(--accent); text-decoration: none; }
+  .md a:hover { text-decoration: underline; }
+  .md strong { color: #eef1f6; font-weight: 600; }
+  .md em { font-style: italic; }
+  .md code { background: #0b0e13; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; font-size: 11.5px; }
+  .md pre.code { background: #0b0e13; border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; margin: 8px 0; overflow-x: auto; }
+  .md pre.code code { background: none; border: none; padding: 0; line-height: 1.5; }
+  .md blockquote { margin: 8px 0; padding: 2px 0 2px 12px; border-left: 3px solid var(--line); color: var(--dim); }
+  .md hr { border: none; border-top: 1px solid var(--line); margin: 12px 0; }
+  .md table.mdt { border-collapse: collapse; margin: 9px 0; font-size: 11.5px; }
+  .md table.mdt th, .md table.mdt td { border: 1px solid var(--line); padding: 4px 9px; text-align: left; vertical-align: top; }
+  .md table.mdt thead th { color: var(--dim); background: #12151b; font-weight: normal; }
+  .block.muted .md p, .block.muted .md li { color: var(--dim); }
   details summary { cursor: pointer; font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--dim); margin-bottom: 4px; }
   details[open] summary { color: var(--text); }
   .outcome-snip { color: var(--green); font-size: 12px; }
@@ -77,14 +102,120 @@ const since = ts => { const s = Math.floor((Date.now() - new Date(ts).getTime())
 const money = c => c > 0 ? `$${c.toFixed(2)}` : "—";
 const blank = s => !s || !s.trim() || ["none","none yet","pending"].includes(s.trim().toLowerCase());
 
+// --- minimal, self-contained GitHub-flavored markdown → HTML --------------
+// Detail blocks (directive, reviews, log, …) are authored as Markdown; render
+// a safe subset inline so the dashboard stays a single dependency-free file.
+function mdInline(s) {
+  const codes = [];                                            // protect `code` so emphasis can span it
+  let t = String(s).replace(/`([^`]+)`/g, (m, c) => `${codes.push(`<code>${esc(c)}</code>`) - 1}`);
+  t = esc(t);                                                  // escape the prose, then format
+  t = t.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, txt, url) =>
+    /^(https?:\/\/|mailto:|[./#])/.test(url)
+      ? `<a href="${url}" target="_blank" rel="noopener">${txt}</a>` : m);
+  t = t.replace(/\*\*([^*]+?)\*\*/g, "<strong>$1</strong>");
+  t = t.replace(/(^|[^\w*])\*([^*\n]+?)\*(?=[^\w*]|$)/g, "$1<em>$2</em>");
+  t = t.replace(/~~([^~]+?)~~/g, "<del>$1</del>");
+  return t.replace(/(\d+)/g, (m, n) => codes[+n]); // restore code spans
+}
+function mdList(lines, start) {
+  const itemRe = /^(\s*)([-*+]|\d+[.)])\s+([\s\S]*)$/;
+  const base = lines[start].match(itemRe)[1].length;
+  const ordered = /^\s*\d+[.)]/.test(lines[start]);
+  let i = start, html = ordered ? "<ol>" : "<ul>";
+  while (i < lines.length) {
+    const m = lines[i].match(itemRe);
+    if (!m || m[1].length !== base) break;
+    let content = m[3], cls = "", lead = "";
+    const cbm = content.match(/^\[([ xX])\]\s+([\s\S]*)$/);
+    if (cbm) {
+      const on = /[xX]/.test(cbm[1]);
+      lead = `<span class="cbx${on ? " on" : ""}">${on ? "✓" : "○"}</span> `;
+      content = cbm[2]; cls = " class='task-li'";
+    }
+    i++;
+    const nested = [];                                          // deeper-indented lines → recurse
+    while (i < lines.length && lines[i].trim() && lines[i].match(/^(\s*)/)[1].length > base) {
+      nested.push(lines[i]); i++;
+    }
+    let inner = lead + mdInline(content);
+    if (nested.length) inner += md(nested.join("\n"));
+    html += `<li${cls}>${inner}</li>`;
+    if (i < lines.length && !lines[i].trim()) {                 // tolerate a blank line between siblings
+      let j = i; while (j < lines.length && !lines[j].trim()) j++;
+      const mm = j < lines.length ? lines[j].match(itemRe) : null;
+      if (mm && mm[1].length === base) { i = j; continue; }
+      break;
+    }
+  }
+  return [html + (ordered ? "</ol>" : "</ul>"), i];
+}
+function mdIsBlock(line, next) {
+  return /^\s*(```+|~~~+)/.test(line)
+      || /^\s*#{1,6}\s/.test(line)
+      || /^\s*>/.test(line)
+      || /^\s*([-*+]|\d+[.)])\s+/.test(line)
+      || /^\s*([-*_])(\s*\1){2,}\s*$/.test(line)
+      || (line.includes("|") && next != null && /^\s*\|?[\s:|-]*-[\s:|-]*\|?\s*$/.test(next));
+}
+function md(src) {
+  if (src == null || !String(src).trim()) return "";
+  const lines = String(src).replace(/\r\n?/g, "\n").replace(/\t/g, "    ").split("\n");
+  const out = [];
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    if (!line.trim()) { i++; continue; }
+
+    const fence = line.match(/^\s*(```+|~~~+)/);
+    if (fence) {
+      const close = fence[1][0] === "`" ? /^\s*```/ : /^\s*~~~/;
+      const buf = []; i++;
+      while (i < lines.length && !close.test(lines[i])) { buf.push(lines[i]); i++; }
+      i++;
+      out.push(`<pre class="code"><code>${esc(buf.join("\n"))}</code></pre>`);
+      continue;
+    }
+    const h = line.match(/^\s*(#{1,6})\s+(.*?)\s*#*\s*$/);
+    if (h) { out.push(`<div class="mh mh${h[1].length}">${mdInline(h[2])}</div>`); i++; continue; }
+
+    if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(line)) { out.push("<hr>"); i++; continue; }
+
+    if (line.includes("|") && i + 1 < lines.length &&
+        /^\s*\|?[\s:|-]*-[\s:|-]*\|?\s*$/.test(lines[i + 1])) {
+      const cells = r => r.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(c => c.trim());
+      const head = cells(line); i += 2;
+      const rows = [];
+      while (i < lines.length && lines[i].includes("|") && lines[i].trim()) { rows.push(cells(lines[i])); i++; }
+      let t = `<table class="mdt"><thead><tr>${head.map(c => `<th>${mdInline(c)}</th>`).join("")}</tr></thead><tbody>`;
+      for (const r of rows) t += `<tr>${head.map((_, ci) => `<td>${mdInline(r[ci] || "")}</td>`).join("")}</tr>`;
+      out.push(t + "</tbody></table>");
+      continue;
+    }
+    if (/^\s*>/.test(line)) {
+      const buf = [];
+      while (i < lines.length && /^\s*>/.test(lines[i])) { buf.push(lines[i].replace(/^\s*>\s?/, "")); i++; }
+      out.push(`<blockquote>${md(buf.join("\n"))}</blockquote>`);
+      continue;
+    }
+    if (/^\s*([-*+]|\d+[.)])\s+/.test(line)) {
+      const [block, next] = mdList(lines, i);
+      out.push(block); i = next; continue;
+    }
+    const buf = [];
+    while (i < lines.length && lines[i].trim() && !mdIsBlock(lines[i], lines[i + 1])) { buf.push(lines[i]); i++; }
+    out.push(`<p>${mdInline(buf.join(" "))}</p>`);
+  }
+  return out.join("");
+}
+
 function detailRow(t, cols) {
   const block = (name, body, opts = {}) => {
     if (blank(body)) return "";
     if (opts.fold) {
       const key = `${t.id}::${name}`;
-      return `<details data-fold="${esc(key)}"${openFolds.has(key) ? " open" : ""}><summary>${esc(name)}</summary><div class="block ${opts.cls||""}"><pre>${esc(body.trim())}</pre></div></details>`;
+      return `<details data-fold="${esc(key)}"${openFolds.has(key) ? " open" : ""}><summary>${esc(name)}</summary><div class="block ${opts.cls||""}"><div class="md">${md(body.trim())}</div></div></details>`;
     }
-    return `<div class="block ${opts.cls||""}"><h3>${esc(name)}</h3><pre>${esc(body.trim())}</pre></div>`;
+    return `<div class="block ${opts.cls||""}"><h3>${esc(name)}</h3><div class="md">${md(body.trim())}</div></div>`;
   };
   return `<tr class="detail"><td colspan="${cols}">
     ${block("Outcome", t.outcome)}

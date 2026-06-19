@@ -1,0 +1,63 @@
+{
+  "task": "T-0057",
+  "ts": "2026-06-19T17:52:33Z",
+  "pre_sha": "e669e75d9f64c272ca85f186ff9d6f0c6158ef75",
+  "session_id": "271547cf-cc85-49d9-9c18-2305ea8721fe",
+  "is_error": false,
+  "num_turns": 60,
+  "duration_ms": 631298,
+  "total_cost_usd": 4.485041750000001,
+  "usage": {
+    "input_tokens": 7832,
+    "cache_creation_input_tokens": 101334,
+    "cache_read_input_tokens": 4417883,
+    "output_tokens": 45803,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 101334,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 843,
+        "cache_read_input_tokens": 115988,
+        "cache_creation_input_tokens": 976,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 976
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 619,
+      "outputTokens": 240,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 61365,
+      "webSearchRequests": 0,
+      "costUSD": 0.07852525,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    },
+    "claude-opus-4-8": {
+      "inputTokens": 7832,
+      "outputTokens": 45803,
+      "cacheReadInputTokens": 4417883,
+      "cacheCreationInputTokens": 101334,
+      "webSearchRequests": 0,
+      "costUSD": 4.406516500000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "Done. All goal conditions met.\n\n## Summary\n\nImplemented audio recording capture + History playback for the offline Zavi app, delivered as **PR #15: https://github.com/hsyvy/zavi-mac/pull/15**\n\n**What landed** (branch `feature/history-audio-playback`, 4 commits off `e669e75`):\n\n- **`ZaviStorage`** — `WAVEncoder` (pure-Foundation `[Float]→Data` PCM16, 16 kHz mono, NaN/inf clamped to silence — no AVFoundation); `HistoryEntry.audioFilename` (optional, legacy-safe, URL always derived from `entry.id` so it's path-traversal safe); `HistoryStore` audio lifecycle — best-effort write (transcript always persists), file cleanup on remove/clear/capacity-truncation, `pruneAudio()` size/count budget (`AudioRetentionBudget` ~500 MB / ~200, oldest-first, nils the filename), and startup reconciliation healing orphan/stale-ref drift; `StoredEngineSettings.saveAudioRecordings` with a decode-safe `init(from:)` (guards the model-reset regression).\n- **`zavi-app`** — `OfflineDictationSession.snapshotSamples()`; `SessionController` captures the session synchronously on `.final` (before `active` teardown) and threads samples only when the toggle is ON; \"Save audio recordings\" Settings toggle (default ON) with corrected privacy copy; per-row `AVAudioPlayer` playback owned by a view-local `@Observable HistoryAudioPlayer` `@State` in `HistoryView` (kept off the env-object `SessionController`, per recurring-failures #3).\n- **Tests** — WAV round-trip/header/NaN-clamp, legacy decode, settings migration, cleanup/no-orphans, prune-by-size, startup reconciliation.\n\n**Verification:**\n- `swift test --parallel` → exit 0 (green)\n- `nm .build/debug/zavi-app | grep -c ' _llama_'` → `0`\n- `.agent-memory/` refreshed (current.md brought to HEAD `e669e75` / PR #14 + v0.1.0; reusable-functions + repo-map document the new helpers, `audio/` path, retention budget, decode-safe pattern).\n\nJunk left untracked as required (`Zavi-0.1.0.dmg`, `memory/`, `CHANGELOG.agent.md`)."
+}

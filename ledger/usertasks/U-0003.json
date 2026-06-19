@@ -1,0 +1,12 @@
+{
+  "id": "U-0003",
+  "source": "obsidian",
+  "title": "zavi-mac: save audio recordings + play back through history UI",
+  "status": "done",
+  "children": [
+    "T-0057"
+  ],
+  "inbox": "inbox/20260619T172611Z-obsidian-zavi-mac-currently-we-only-show-the-transcript-le-7656.md",
+  "created": "2026-06-19T17:27:50Z",
+  "updated": "2026-06-19T18:10:12Z"
+}

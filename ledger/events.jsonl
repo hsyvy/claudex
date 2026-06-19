@@ -395,3 +395,24 @@
 {"ts":"2026-06-19T14:12:49Z","event":"status_changed","task":"T-0056","project":"zavi-mac","from":"review","to":"done","reason":"notarized DMG verified (Accepted+stapled+spctl-accepted, Developer ID, hardened runtime, built from e669e75); no release created yet"}
 {"ts":"2026-06-19T15:16:48Z","event":"status_changed","task":"T-0051","project":"zavi-mac","from":"review","to":"done","reason":"merged to main (PR #12), user-confirmed stable, shipped in v0.1.0 release"}
 {"ts":"2026-06-19T15:16:49Z","event":"usertask_status","task":"U-0001","project":"-","to":"done"}
+{"ts":"2026-06-19T17:26:58Z","event":"usertask_created","task":"U-0002","project":"-"}
+{"ts":"2026-06-19T17:27:50Z","event":"usertask_created","task":"U-0003","project":"-"}
+{"ts":"2026-06-19T17:35:58Z","event":"codex_consult_started","project":"zavi-mac","mode":"challenge","effort":"high"}
+{"ts":"2026-06-19T17:36:04Z","event":"task_created","task":"T-0057","project":"zavi-mac"}
+{"ts":"2026-06-19T17:37:00Z","event":"codex_consult_started","project":"zavi-mac","mode":"challenge","effort":"xhigh"}
+{"ts":"2026-06-19T17:38:22Z","event":"codex_consult_done","project":"zavi-mac","mode":"challenge","effort":"high","status":"ok","rc":0,"run":"codex-consult-zavi-mac-20260619T173822Z-28438.md"}
+{"ts":"2026-06-19T17:40:20Z","event":"codex_consult_done","project":"zavi-mac","mode":"challenge","effort":"xhigh","status":"ok","rc":0,"run":"codex-consult-zavi-mac-20260619T174020Z-29114.md"}
+{"ts":"2026-06-19T17:41:28Z","event":"usertask_status","task":"U-0003","project":"-","to":"in_progress"}
+{"ts":"2026-06-19T17:42:00Z","event":"dispatch_started","task":"T-0057","project":"zavi-mac","agent":"default","permission_mode":"bypassPermissions","model":"claude-opus-4-8"}
+{"ts":"2026-06-19T17:52:33Z","event":"dispatch_finished","task":"T-0057","project":"zavi-mac","outcome":"review_ready","status":"review","session":"271547cf-cc85-49d9-9c18-2305ea8721fe","cost_usd":4.485041750000001}
+{"ts":"2026-06-19T17:52:33Z","event":"run_usage","task":"T-0057","project":"zavi-mac","session":"271547cf-cc85-49d9-9c18-2305ea8721fe","model":"claude-haiku-4-5-20251001+claude-opus-4-8","tokens_in":4527049,"tokens_out":45803,"cost_usd":4.485041750000001}
+{"ts":"2026-06-19T17:56:48Z","event":"codex_review_started","project":"zavi-mac","task":"T-0057","range":"e669e75..b9796c6","effort":"high"}
+{"ts":"2026-06-19T18:01:41Z","event":"codex_review_done","project":"zavi-mac","task":"T-0057","range":"e669e75..b9796c6","range_src":"explicit","effort":"high","verdict":"PASS","blockers":0,"minors":0,"rc":0,"run":"codex-review-T-0057-20260619T180141Z-35500.md"}
+{"ts":"2026-06-19T18:02:58Z","event":"dispatch_resumed","task":"T-0057","project":"zavi-mac","session":"271547cf-cc85-49d9-9c18-2305ea8721fe","permission_mode":"bypassPermissions","model":"claude-opus-4-8"}
+{"ts":"2026-06-19T18:03:41Z","event":"dispatch_finished","task":"T-0057","project":"zavi-mac","outcome":"no_receipt","status":"review","session":"271547cf-cc85-49d9-9c18-2305ea8721fe","cost_usd":1.24520725}
+{"ts":"2026-06-19T18:03:41Z","event":"run_usage","task":"T-0057","project":"zavi-mac","session":"271547cf-cc85-49d9-9c18-2305ea8721fe","model":"claude-haiku-4-5-20251001+claude-opus-4-8","tokens_in":346815,"tokens_out":1192,"cost_usd":1.24520725}
+{"ts":"2026-06-19T18:05:19Z","event":"dispatch_resumed","task":"T-0057","project":"zavi-mac","session":"271547cf-cc85-49d9-9c18-2305ea8721fe","permission_mode":"bypassPermissions","model":"claude-opus-4-8"}
+{"ts":"2026-06-19T18:06:44Z","event":"dispatch_finished","task":"T-0057","project":"zavi-mac","outcome":"review_ready","status":"review","session":"271547cf-cc85-49d9-9c18-2305ea8721fe","cost_usd":1.87282875}
+{"ts":"2026-06-19T18:06:44Z","event":"run_usage","task":"T-0057","project":"zavi-mac","session":"271547cf-cc85-49d9-9c18-2305ea8721fe","model":"claude-haiku-4-5-20251001+claude-opus-4-8","tokens_in":1233996,"tokens_out":4439,"cost_usd":1.87282875}
+{"ts":"2026-06-19T18:09:35Z","event":"status_changed","task":"T-0057","project":"zavi-mac","from":"review","to":"done","reason":"5/5 review gates green; PR #15 open for user merge + on-device acceptance"}
+{"ts":"2026-06-19T18:10:12Z","event":"usertask_status","task":"U-0003","project":"-","to":"done"}

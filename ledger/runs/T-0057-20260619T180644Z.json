@@ -1,0 +1,63 @@
+{
+  "task": "T-0057",
+  "ts": "2026-06-19T18:06:44Z",
+  "pre_sha": "b9796c69cff32a8d668f3f0eb3cbd43770c0108a",
+  "session_id": "271547cf-cc85-49d9-9c18-2305ea8721fe",
+  "is_error": false,
+  "num_turns": 10,
+  "duration_ms": 80334,
+  "total_cost_usd": 1.87282875,
+  "usage": {
+    "input_tokens": 1533,
+    "cache_creation_input_tokens": 110364,
+    "cache_read_input_tokens": 1122099,
+    "output_tokens": 4439,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 110364,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 517,
+        "cache_read_input_tokens": 125499,
+        "cache_creation_input_tokens": 495,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 495
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-opus-4-8": {
+      "inputTokens": 1533,
+      "outputTokens": 4439,
+      "cacheReadInputTokens": 1122099,
+      "cacheCreationInputTokens": 110364,
+      "webSearchRequests": 0,
+      "costUSD": 1.7833295,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    },
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 3,
+      "outputTokens": 383,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 70065,
+      "webSearchRequests": 0,
+      "costUSD": 0.08949925,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    }
+  },
+  "result": "All four completion conditions are satisfied:\n\n1. **New test present** — `Tests/ZaviStorageTests/StoresTests.swift` now contains `testTranscriptPersistsWhenAudioWriteFails`. It occupies the `audio` dir path with a regular file so any `audio/<id>.wav` write throws (ENOTDIR), then asserts `add()` still persists the `HistoryEntry` and that a fresh store reloads it with `audioFilename == nil`.\n2. **New commit this session** — `3effe97 test(storage): transcript persists when audio write fails`; `git rev-list --count e669e75..feature/history-audio-playback` = **5**.\n3. **`swift test --parallel` green** — full suite exit 0, 0 failures; filtered run of the new test also exit 0 (`[1/1] Testing …/testTranscriptPersistsWhenAudioWriteFails`).\n4. **Pushed to PR #15, no force-push** — fast-forward `b9796c6..3effe97` to `origin/feature/history-audio-playback` (PR #15: https://github.com/hsyvy/zavi-mac/pull/15).\n\nOnly the test file was committed; junk (`Zavi-0.1.0.dmg`, `memory/`, hook-owned `CHANGELOG.agent.md`) left untracked. New commit SHA: **3effe97**; test name: **testTranscriptPersistsWhenAudioWriteFails**; commit count: **5**; `swift test --parallel`: **green (exit 0)**."
+}

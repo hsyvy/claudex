@@ -1,0 +1,63 @@
+{
+  "task": "T-0053",
+  "ts": "2026-06-19T11:45:34Z",
+  "pre_sha": "3be026cfd14fa733195645ae5033b931246431ce",
+  "session_id": "625e2f41-4ae5-41fc-b314-ed571367c6f4",
+  "is_error": false,
+  "num_turns": 10,
+  "duration_ms": 100170,
+  "total_cost_usd": 0.49901275000000006,
+  "usage": {
+    "input_tokens": 6832,
+    "cache_creation_input_tokens": 18670,
+    "cache_read_input_tokens": 278099,
+    "output_tokens": 4906,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 18670,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1104,
+        "cache_read_input_tokens": 33730,
+        "cache_creation_input_tokens": 570,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 570
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 677,
+      "outputTokens": 351,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 11217,
+      "webSearchRequests": 0,
+      "costUSD": 0.01645325,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    },
+    "claude-opus-4-8": {
+      "inputTokens": 6832,
+      "outputTokens": 4906,
+      "cacheReadInputTokens": 278099,
+      "cacheCreationInputTokens": 18670,
+      "webSearchRequests": 0,
+      "costUSD": 0.48255950000000003,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "Done. Build → install → launch all succeeded. No source edits, no commits, no PR changes; still on `feature/full-model-catalog`.\n\n## Result: ✅ Fresh build installed and running\n\n**Build + install**\n- Built from branch `feature/full-model-catalog` (clean tree — only untracked `.agent-memory/`, `CHANGELOG.agent.md`, `memory/`).\n- `whisper.xcframework` already present → skipped `fetch-whisper.sh`.\n- `./scripts/make-app.sh` exited **0** → produced `/Users/h/Projects/zavi-mac/.build/debug/Zavi.app` (symlink → `.build/arm64-apple-macosx/debug/Zavi.app`).\n- Quit running instance, `rm -rf /Applications/Zavi.app`, `cp -R` fresh bundle, `lsregister -f` succeeded.\n\n**Build identity** (`/Applications/Zavi.app`)\n- `CFBundleShortVersionString`: **0.1.0**\n- `CFBundleVersion`: **1**\n- Main exe: `Contents/MacOS/zavi-app` — **Jun 19 17:14 (today)**, 5,195,104 bytes\n- `codesign -dv`: signed `Developer ID Application: Himanshu Kumar (AR8U26HF34)`, hardened runtime (flags 0x10000), bundle id `com.zavi.app.debug` (the debug id is intentional per make-app.sh, so it won't conflict with a release install) — **not** ad-hoc.\n\n**Launch**\n- `open` exited 0; process **alive and stable**: PID 81997 → `/Applications/Zavi.app/Contents/MacOS/zavi-app` (still running after re-check). No crash; `/tmp/zavi-perms.log` not needed.\n\n**All `Zavi.app` copies on disk**\n1. `/Applications/Zavi.app` — ✅ the fresh one you just installed (mtime today 17:14)\n2. `/Users/h/Projects/zavi-mac/.build/arm64-apple-macosx/debug/Zavi.app` — build output (source of the copy; what `.build/debug` points to)\n3. `/Users/h/Projects/zavi-mac/.build/arm64-apple-macosx/release/Zavi.app` — **stale release artifact, mtime Jun 18 14:44** (a prior `release` build, not from this run)\n\nItems 2 & 3 are in-repo `.build/` artifacts — left untouched (not deleting outside `/Applications` without flagging). The one to launch is **/Applications/Zavi.app**.\n\n**Heads-up for your on-device verification**\n- This is a fresh binary, so macOS may requ"
+}

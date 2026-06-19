@@ -1,0 +1,63 @@
+{
+  "task": "T-0054",
+  "ts": "2026-06-19T13:04:10Z",
+  "pre_sha": "4c4f621131abd1a7c433cf159f985f2f579e3700",
+  "session_id": "e9dbf532-1fea-4b4e-b312-f547064ada0d",
+  "is_error": false,
+  "num_turns": 20,
+  "duration_ms": 165782,
+  "total_cost_usd": 0.8999429999999999,
+  "usage": {
+    "input_tokens": 7098,
+    "cache_creation_input_tokens": 29347,
+    "cache_read_input_tokens": 692067,
+    "output_tokens": 7900,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 29347,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1378,
+        "cache_read_input_tokens": 44291,
+        "cache_creation_input_tokens": 686,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 686
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 722,
+      "outputTokens": 447,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 19594,
+      "webSearchRequests": 0,
+      "costUSD": 0.0274495,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    },
+    "claude-opus-4-8": {
+      "inputTokens": 7098,
+      "outputTokens": 7900,
+      "cacheReadInputTokens": 692067,
+      "cacheCreationInputTokens": 29347,
+      "webSearchRequests": 0,
+      "costUSD": 0.8724935,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "Done. Here's the full report.\n\n## Local test build delivered — catalog feature + crash fix combined\n\n**Branch:** `integration/catalog-on-stable` (local-only, HEAD `a8056ba`)\n- Created off `origin/stable-offline-no-llm` (which contains merge `01ee3d5` = PR #11 NSException crash fix).\n- A plain `git merge feature/full-model-catalog` dragged in unrelated `main`-side history (the `zavi-bench` tree), so I aborted it and **cherry-picked the 4 catalog commits** `0dda1e6 c224a94 7bcafa3 4c4f621` in order instead.\n- `Package.swift` resolved as a **union**: keeps both the `CObjCException` target + `ZaviAudioTests` (NSException test target) *and* the catalog's `ZaviStorage` test-target dependency.\n\n**Build + test:**\n- `swift build` → clean (`Build complete!`; only a pre-existing unused-`try?` warning).\n- `swift test` → **exit 0, 49 tests, 0 failures**. Includes both the catalog tests (30-model count, IDs, URLs, legacy-ID migration, persistence — `WhisperModelTests`) and the audio shim tests (`NSExceptionBridgeTests`: install-tap-twice caught, prepare/start/inputFormat return control to Swift).\n\n**Crash fix confirmed present + wired (the whole point):**\n- `Sources/CObjCException/` exists (`CObjCException.m`, `include/CObjCException.h`).\n- `AudioCapture.swift` and `NSExceptionBridge.swift` both `import CObjCException`.\n- Every throwing AVFoundation call in `AudioCapture.swift` routes through the ObjC `@try/@catch` shims (`ZaviAudioEngineInstantiateInputNode/Prepare/Start/Stop`, `ZaviAudioNodeInputFormat/InstallTap/RemoveTap`, `ZaviAudioMakeConverter`, `ZaviAudioConvert`).\n- Shim symbols are **linked into both the built and installed binary** (`nm … | grep ZaviAudio(Engine|Node)` → 8 text symbols in `/Applications/Zavi.app/Contents/MacOS/zavi-app`).\n\n**Install identity:**\n- Packaged via `./scripts/make-app.sh` (exit 0) → debug bundle, id `com.zavi.app.debug`.\n- Quit running instance, removed stale, `cp -R` fresh bundle to `/Applications/Zavi.app`, `lsregister -f`.\n- `CFBundleShor"
+}

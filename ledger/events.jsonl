@@ -357,3 +357,41 @@
 {"ts":"2026-06-18T13:21:33Z","event":"codex_review_done","project":"zavi-mac","task":"T-0048","range":"5b2e213..fix-audio-nsexception-crash","range_src":"explicit","effort":"high","verdict":"PASS","blockers":0,"minors":0,"rc":0,"run":"codex-review-T-0048-20260618T132133Z-17223.md"}
 {"ts":"2026-06-18T13:24:29Z","event":"dispatch_finished","task":"T-0038","project":"reflect-arrow-out","outcome":"review_ready","status":"review","session":"3d091843-de40-40cd-b508-e927c53957f0","cost_usd":4.53317}
 {"ts":"2026-06-18T13:24:30Z","event":"run_usage","task":"T-0038","project":"reflect-arrow-out","session":"3d091843-de40-40cd-b508-e927c53957f0","model":"claude-haiku-4-5-20251001+claude-opus-4-8","tokens_in":4286346,"tokens_out":14622,"cost_usd":4.53317}
+{"ts":"2026-06-19T05:30:16Z","event":"usertask_created","task":"U-0001","project":"-"}
+{"ts":"2026-06-19T05:39:36Z","event":"task_created","task":"T-0051","project":"zavi-mac"}
+{"ts":"2026-06-19T05:41:42Z","event":"usertask_status","task":"U-0001","project":"-","to":"in_progress"}
+{"ts":"2026-06-19T05:42:00Z","event":"dispatch_started","task":"T-0051","project":"zavi-mac","agent":"default","permission_mode":"bypassPermissions","model":"claude-opus-4-8"}
+{"ts":"2026-06-19T05:50:10Z","event":"dispatch_finished","task":"T-0051","project":"zavi-mac","outcome":"review_ready","status":"review","session":"461f3190-0e15-4e39-aa18-9919bbfe213f","cost_usd":3.1330395000000006}
+{"ts":"2026-06-19T05:50:10Z","event":"run_usage","task":"T-0051","project":"zavi-mac","session":"461f3190-0e15-4e39-aa18-9919bbfe213f","model":"claude-haiku-4-5-20251001+claude-opus-4-8","tokens_in":2657364,"tokens_out":34150,"cost_usd":3.1330395000000006}
+{"ts":"2026-06-19T05:59:49Z","event":"task_created","task":"T-0052","project":"zavi-mac"}
+{"ts":"2026-06-19T06:00:45Z","event":"dispatch_started","task":"T-0052","project":"zavi-mac","agent":"default","permission_mode":"bypassPermissions","model":"claude-opus-4-8"}
+{"ts":"2026-06-19T06:09:05Z","event":"dispatch_finished","task":"T-0052","project":"zavi-mac","outcome":"review_ready","status":"review","session":"cf14908b-55a8-403b-a8bc-6626b8098ab4","cost_usd":3.661969999999999}
+{"ts":"2026-06-19T06:09:05Z","event":"run_usage","task":"T-0052","project":"zavi-mac","session":"cf14908b-55a8-403b-a8bc-6626b8098ab4","model":"claude-haiku-4-5-20251001+claude-opus-4-8","tokens_in":4202694,"tokens_out":28396,"cost_usd":3.661969999999999}
+{"ts":"2026-06-19T06:17:12Z","event":"status_changed","task":"T-0052","project":"zavi-mac","from":"review","to":"done","reason":"memory-keeper FRESH; PR #13 open, memory-only, re-pinned to main 8b48a0b"}
+{"ts":"2026-06-19T11:42:44Z","event":"task_created","task":"T-0053","project":"zavi-mac"}
+{"ts":"2026-06-19T11:43:45Z","event":"usertask_status","task":"U-0001","project":"-","to":"in_progress"}
+{"ts":"2026-06-19T11:43:52Z","event":"dispatch_started","task":"T-0053","project":"zavi-mac","agent":"default","permission_mode":"bypassPermissions","model":"claude-opus-4-8"}
+{"ts":"2026-06-19T11:45:34Z","event":"dispatch_finished","task":"T-0053","project":"zavi-mac","outcome":"done_no_code","status":"review","session":"625e2f41-4ae5-41fc-b314-ed571367c6f4","cost_usd":0.49901275000000006}
+{"ts":"2026-06-19T11:45:34Z","event":"run_usage","task":"T-0053","project":"zavi-mac","session":"625e2f41-4ae5-41fc-b314-ed571367c6f4","model":"claude-haiku-4-5-20251001+claude-opus-4-8","tokens_in":303601,"tokens_out":4906,"cost_usd":0.49901275000000006}
+{"ts":"2026-06-19T11:47:56Z","event":"status_changed","task":"T-0053","project":"zavi-mac","from":"review","to":"done","reason":"build+install verified on ground truth: /Applications/Zavi.app fresh (mtime today), PID 81997 alive, git clean, PR #12 open"}
+{"ts":"2026-06-19T11:48:17Z","event":"usertask_status","task":"U-0001","project":"-","to":"in_progress"}
+{"ts":"2026-06-19T13:00:29Z","event":"task_created","task":"T-0054","project":"zavi-mac"}
+{"ts":"2026-06-19T13:01:18Z","event":"usertask_status","task":"U-0001","project":"-","to":"in_progress"}
+{"ts":"2026-06-19T13:01:22Z","event":"dispatch_started","task":"T-0054","project":"zavi-mac","agent":"default","permission_mode":"bypassPermissions","model":"claude-opus-4-8"}
+{"ts":"2026-06-19T13:04:10Z","event":"dispatch_finished","task":"T-0054","project":"zavi-mac","outcome":"review_ready","status":"review","session":"e9dbf532-1fea-4b4e-b312-f547064ada0d","cost_usd":0.8999429999999999}
+{"ts":"2026-06-19T13:04:10Z","event":"run_usage","task":"T-0054","project":"zavi-mac","session":"e9dbf532-1fea-4b4e-b312-f547064ada0d","model":"claude-haiku-4-5-20251001+claude-opus-4-8","tokens_in":728512,"tokens_out":7900,"cost_usd":0.8999429999999999}
+{"ts":"2026-06-19T13:05:33Z","event":"status_changed","task":"T-0054","project":"zavi-mac","from":"review","to":"done","reason":"integration build verified on ground truth: /Applications/Zavi.app fresh (18:33), 8 NSException shim symbols linked, swift test 49/0, no push"}
+{"ts":"2026-06-19T13:28:10Z","event":"task_created","task":"T-0055","project":"zavi-mac"}
+{"ts":"2026-06-19T13:28:50Z","event":"usertask_status","task":"U-0001","project":"-","to":"in_progress"}
+{"ts":"2026-06-19T13:28:55Z","event":"dispatch_started","task":"T-0055","project":"zavi-mac","agent":"default","permission_mode":"bypassPermissions","model":"claude-opus-4-8"}
+{"ts":"2026-06-19T13:31:14Z","event":"dispatch_finished","task":"T-0055","project":"zavi-mac","outcome":"review_ready","status":"review","session":"3fa4c974-d021-4ee8-a95a-4e74b8d781e4","cost_usd":0.9090945}
+{"ts":"2026-06-19T13:31:14Z","event":"run_usage","task":"T-0055","project":"zavi-mac","session":"3fa4c974-d021-4ee8-a95a-4e74b8d781e4","model":"claude-haiku-4-5-20251001+claude-opus-4-8","tokens_in":748529,"tokens_out":6984,"cost_usd":0.9090945}
+{"ts":"2026-06-19T13:37:47Z","event":"status_changed","task":"T-0055","project":"zavi-mac","from":"review","to":"done","reason":"PR #14 merged; origin/main e669e75 has catalog + crash fix (CEO-verified). Release base ready."}
+{"ts":"2026-06-19T14:04:21Z","event":"task_created","task":"T-0056","project":"zavi-mac"}
+{"ts":"2026-06-19T14:05:10Z","event":"usertask_status","task":"U-0001","project":"-","to":"in_progress"}
+{"ts":"2026-06-19T14:05:10Z","event":"dispatch_started","task":"T-0056","project":"zavi-mac","agent":"default","permission_mode":"bypassPermissions","model":"claude-opus-4-8"}
+{"ts":"2026-06-19T14:08:33Z","event":"dispatch_finished","task":"T-0056","project":"zavi-mac","outcome":"review_ready","status":"review","session":"a9704003-f410-477c-8287-1da3619e60db","cost_usd":0.8428989999999998}
+{"ts":"2026-06-19T14:08:33Z","event":"run_usage","task":"T-0056","project":"zavi-mac","session":"a9704003-f410-477c-8287-1da3619e60db","model":"claude-haiku-4-5-20251001+claude-opus-4-8","tokens_in":625876,"tokens_out":8141,"cost_usd":0.8428989999999998}
+{"ts":"2026-06-19T14:12:49Z","event":"status_changed","task":"T-0056","project":"zavi-mac","from":"review","to":"done","reason":"notarized DMG verified (Accepted+stapled+spctl-accepted, Developer ID, hardened runtime, built from e669e75); no release created yet"}
+{"ts":"2026-06-19T15:16:48Z","event":"status_changed","task":"T-0051","project":"zavi-mac","from":"review","to":"done","reason":"merged to main (PR #12), user-confirmed stable, shipped in v0.1.0 release"}
+{"ts":"2026-06-19T15:16:49Z","event":"usertask_status","task":"U-0001","project":"-","to":"done"}

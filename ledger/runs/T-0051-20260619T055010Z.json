@@ -1,0 +1,63 @@
+{
+  "task": "T-0051",
+  "ts": "2026-06-19T05:50:10Z",
+  "pre_sha": "8b48a0b681b033cf72920d7829c8808c3aec3def",
+  "session_id": "461f3190-0e15-4e39-aa18-9919bbfe213f",
+  "is_error": false,
+  "num_turns": 43,
+  "duration_ms": 487552,
+  "total_cost_usd": 3.1330395000000006,
+  "usage": {
+    "input_tokens": 7880,
+    "cache_creation_input_tokens": 78110,
+    "cache_read_input_tokens": 2571374,
+    "output_tokens": 34150,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 78110,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 890,
+        "cache_read_input_tokens": 95213,
+        "cache_creation_input_tokens": 657,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 657
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 676,
+      "outputTokens": 587,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 50328,
+      "webSearchRequests": 0,
+      "costUSD": 0.066521,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    },
+    "claude-opus-4-8": {
+      "inputTokens": 7884,
+      "outputTokens": 34771,
+      "cacheReadInputTokens": 2710847,
+      "cacheCreationInputTokens": 80240,
+      "webSearchRequests": 0,
+      "costUSD": 3.066518500000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "Done. Goal met end-to-end.\n\n## What shipped\n\n**Catalog (single source of truth)** — `WhisperModel.swift` replaces the closed `tiny/base/small` enum with `WhisperModel.catalog`: all **30** verbatim whisper.cpp ids across 5 tiers (Tiny 5 · Base 5 · Small 6 · Medium 5 · Large 9). Each entry carries `id`/`tier`/`language`/`quant`/`displayName`/`approxBytes`/`downloadBaseURL`; filename (`ggml-<id>.bin`), full URL, size label, and variant label are all derived. `small.en-tdrz` uses the akashmjn mirror (per-entry base URL); loaded as a normal English ASR model.\n\n**Explicit selection** — `offlineModelId` holds the exact id; the session loads exactly `ggml-<id>.bin` with the language-driven `.en` remap removed. Legacy `tiny/base/small` remain valid ids; unknown ids fall back to `base`, preserving the boot built-in fallback. Controller now iterates the full catalog for installed/built-in/download/delete.\n\n**Settings UI** — collapsible `DisclosureGroup` per tier, auto-expanding the tier of the current selection; rows reuse the existing radio/Download+progress/Delete/Built-in controls and show variant + size; ≥1 GB downloads prompt a confirmation alert.\n\n## Verification\n- `./scripts/fetch-whisper.sh` — xcframework present; `swift build` — clean (lone warning pre-existing); GUI `zavi-app` links.\n- `swift test` — **58 executed, 1 skipped, 0 failures** (16 new catalog tests).\n- Live HEAD checks (302→200 + content-length): `tiny.en` 77704715 · `large-v3-turbo-q5_0` 574041195 · `medium-q8_0` 823369779 · `small.en-tdrz` (akashmjn) 487614184.\n- End-to-end download of new id `tiny-q5_1` via `WhisperModelStore` — 32152673 bytes, then cleaned up (throwaway harness, not committed).\n\n**Branch** `feature/full-model-catalog` (4 commits) pushed; **PR #12** → main: https://github.com/hsyvy/zavi-mac/pull/12\n\nOne spec note: the round-trip example id `medium.en-q8_0` isn't in the authoritative 30-id list (Medium has `medium-q8_0` multilingual only), so I tested real ids instead. Runtime click-thr"
+}

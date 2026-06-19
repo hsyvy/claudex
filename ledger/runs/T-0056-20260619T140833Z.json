@@ -1,0 +1,63 @@
+{
+  "task": "T-0056",
+  "ts": "2026-06-19T14:08:33Z",
+  "pre_sha": "86abcc2c1da3c94d75a7856558be35e95df949b6",
+  "session_id": "a9704003-f410-477c-8287-1da3619e60db",
+  "is_error": false,
+  "num_turns": 19,
+  "duration_ms": 200647,
+  "total_cost_usd": 0.8428989999999998,
+  "usage": {
+    "input_tokens": 6790,
+    "cache_creation_input_tokens": 30924,
+    "cache_read_input_tokens": 588162,
+    "output_tokens": 8141,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 30924,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1027,
+        "cache_read_input_tokens": 45949,
+        "cache_creation_input_tokens": 605,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 605
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 1998,
+      "outputTokens": 21,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.0021030000000000003,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    },
+    "claude-opus-4-8": {
+      "inputTokens": 6790,
+      "outputTokens": 8141,
+      "cacheReadInputTokens": 588162,
+      "cacheCreationInputTokens": 30924,
+      "webSearchRequests": 0,
+      "costUSD": 0.8407959999999999,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "Done. The first release artifact is built, signed, notarized, stapled, and validated.\n\n## Release artifact report (for the CEO's GitHub release)\n\n**DMG**\n- Absolute path: `/Users/h/Projects/zavi-mac/Zavi-0.1.0.dmg`\n- Size: **2,082,153 bytes (~2.0 MB)** — lean build, no bundled models (users download via the in-app 30-model catalog on first run)\n\n**Built from**\n- HEAD: **`e669e75d9f64c272ca85f186ff9d6f0c6158ef75`** (✅ matches required `e669e75`, `origin/main`)\n- Verified present: `Sources/CObjCException/` (CObjCException.m + include/CObjCException.h) and the **30-model** catalog in `Sources/ZaviWhisper/WhisperModel.swift`\n- Built `release` config (the literal `make-app.sh` with no arg would have produced a `com.zavi.app.debug` / \"Zavi (Debug)\" bundle — wrong for a shipping DMG — so I built/packaged `release` per the \"Build + sign the **release app**\" intent)\n\n**Notarization**\n- Submission id: **`3b47dc3b-f363-43fe-b48e-463a0d7d7f65`**\n- Status: **Accepted**\n\n**`stapler validate \"Zavi-0.1.0.dmg\"`**\n```\nProcessing: /Users/h/Projects/zavi-mac/Zavi-0.1.0.dmg\nThe validate action worked!\n```\n\n**`spctl` (DMG)**\n```\nZavi-0.1.0.dmg: accepted\nsource=Notarized Developer ID\norigin=Developer ID Application: Himanshu Kumar (AR8U26HF34)\n```\n\n**App codesign (from mounted DMG)** — `spctl -a -vvv` → `accepted / source=Notarized Developer ID`\n```\nIdentifier=com.zavi.app\nflags=0x10000(runtime)          ← hardened runtime\nAuthority=Developer ID Application: Himanshu Kumar (AR8U26HF34)\nAuthority=Developer ID Certification Authority\nAuthority=Apple Root CA\nTeamIdentifier=AR8U26HF34\nTimestamp=19 Jun 2026 at 7:36:31 PM\n```\n(The inner `.app` shows \"no ticket stapled\" by design — the notarization ticket is stapled to the **DMG**; Gatekeeper still returns `accepted / Notarized Developer ID` for the app.)\n\n**Confirmations**\n- ✅ No git commits, no push, no tag, no GitHub release created\n- ✅ `CHANGELOG.agent.md` untouched (hook-owned); working tree only has untracked `Zavi-0.1.0.dmg`, `CHANGELOG.a"
+}

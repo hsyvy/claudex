@@ -1,0 +1,16 @@
+{
+  "id": "U-0001",
+  "source": "obsidian",
+  "title": "Add downloadable whisper.cpp models to zavi-mac",
+  "status": "done",
+  "children": [
+    "T-0051",
+    "T-0053",
+    "T-0054",
+    "T-0055",
+    "T-0056"
+  ],
+  "inbox": "inbox/20260619T052856Z-obsidian-zavi-mac-let-s-add-all-the-models-available-in-ou-6080.md",
+  "created": "2026-06-19T05:30:16Z",
+  "updated": "2026-06-19T15:16:48Z"
+}

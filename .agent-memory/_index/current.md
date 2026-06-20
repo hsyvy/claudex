@@ -1,6 +1,6 @@
 ---
-last_verified: 2026-06-18
-source_commit: 27371b8cdc3f56055c4bacf8184f327969679a6f
+last_verified: 2026-06-20
+source_commit: 1ccbe07f830725e80090ecc73d43ecae57bbc885
 tracks: []
 owner: ceo
 ---
@@ -23,6 +23,7 @@ Prior thread — the project-local memory layer (`.agent-memory/`) — is **ship
 - **claudex core wiring + tests:** `/user-task` mints a `U-NNNN` on claim and links each `T-NNNN`; `/sweep` runs `claudex validate` + recomputes U-rollups; `/inbox` routes `answer <Q-NNNN>` through `claudex question answer` (`f207a16`). Committed regression suite `test/claudex-core.sh` — 59 sandboxed cases, no live-ledger dependency (`6a7d780`). Also committed a standalone pre-existing `/user-task` edit (Read embedded screenshots into the directive, `44be8fa`).
 - **Ledger corruption fixed:** `claudex validate` found one invalid `events.jsonl` line (an unexpanded `$SID` leaked into JSON, breaking jq consumers) and it was repaired — see `maintenance/recurring-failures.md`.
 - Memory layer: rollout COMPLETE 2026-06-17 (all 6 projects + claudex; T-0042–T-0045 done). Read path (`27371b8`); Phase 3 engine (`a5b300a`); `memory-keeper` judge (`af93569`).
+- **`memory-sync` block-schema parser fix (2026-06-20):** the reconciler now parses the `metadata:`-nested + block-list `tracks:` frontmatter agents actually write — it had been silently false-cleaning 5 of 6 projects ("0 stale" despite moved code). Now surfaces real drift (zavi-mac 7 stale, reflect-arrow-out 5) with zero spurious warnings; added `templates/agent-memory-kit/tests/memory-sync-frontmatter.sh`. Fixed upstream in AgentMemory (`0b6a59f`, T-0063) + re-vendored (`VENDORED.md` re-pinned `e9af39f`→`0b6a59f`) — copies in sync. Detail in `maintenance/recurring-failures.md`.
 
 ## Known blockers
 - None for claudex core or the memory layer. Standing: zavi-mac has several `review`-status tasks awaiting close-out; see `ledger/INDEX.md`.

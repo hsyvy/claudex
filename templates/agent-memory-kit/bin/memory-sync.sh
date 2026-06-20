@@ -27,6 +27,20 @@
 # next `---`. Never grep the whole file, or an in-body schema example (e.g. a
 # fenced ```yaml block documenting the frontmatter) would be read as a real field.
 #
+# TWO on-disk frontmatter shapes are accepted, because agents commonly write the
+# second (it mirrors the global memory `metadata:` envelope):
+#
+#   flat (kit-canonical)         block / metadata-nested (agent-written)
+#     source_commit: <sha>         metadata:
+#     tracks: ["src/**"]             source_commit: <sha>
+#                                    tracks:
+#                                      - src/**
+#
+# So keys are matched INDENT-TOLERANTLY (fm_value) and `tracks:` accepts an inline
+# JSON array OR a YAML block list (parse_tracks). Without this, a block-nested
+# source_commit/tracks reads as empty and the file is silently skipped — a false
+# "0 stale" for an entire project (the bug this contract exists to prevent).
+#
 # Pure bash + git + standard Unix (sed/awk/grep/find/date/stat). No jq.
 set -euo pipefail
 
@@ -71,15 +85,70 @@ frontmatter() {
   ' "$1"
 }
 
-# Print the value of a scalar key from frontmatter text on stdin.
+# Print the value of a scalar key from frontmatter text on stdin. Indent-tolerant:
+# matches the key at column 0 (flat schema) OR indented under a `metadata:`
+# envelope (block schema). Without the leading-whitespace tolerance a nested
+# source_commit/last_verified reads as empty and the file is silently skipped.
 fm_value() {  # fm_value <key>   (frontmatter on stdin)
-  sed -n "s/^$1:[[:space:]]*\(.*\)$/\1/p" | head -n1
+  sed -n "s/^[[:space:]]*$1:[[:space:]]*\(.*\)$/\1/p" | head -n1
 }
 
-# Extract globs from a `tracks:` value (JSON-array of quoted strings) — one per
-# line. `tracks: []` yields nothing.
-parse_tracks() {  # parse_tracks <raw-tracks-value>
-  printf '%s' "$1" | grep -oE '"[^"]*"' | sed 's/^"//; s/"$//'
+# Emit one tracks glob per line, reading the FULL frontmatter on stdin. Handles
+# both shapes (see the parsing contract above):
+#   inline array   tracks: ["src/**", "bin/"]      (`[]` or absent -> nothing)
+#   block list     tracks:\n  - src/**\n  - bin/    (often nested under metadata:)
+# The block list is the YAML list items (`<indent>- glob`, quoted or bare) on the
+# lines after `tracks:`, up to the first non-list line (a sibling key / block end).
+parse_tracks() {  # frontmatter on stdin
+  awk '
+    !found && /^[[:space:]]*tracks:[[:space:]]*/ {
+      found=1
+      rest=$0; sub(/^[[:space:]]*tracks:[[:space:]]*/, "", rest)
+      if (rest ~ /[^[:space:]]/) {                  # inline value on the tracks: line
+        while (match(rest, /"[^"]*"/)) {            # pull JSON-array quoted strings
+          print substr(rest, RSTART+1, RLENGTH-2)
+          rest=substr(rest, RSTART+RLENGTH)
+        }
+        exit                                        # inline form: no block list follows
+      }
+      next                                          # empty value -> a block list follows
+    }
+    found {
+      if (/^[[:space:]]*-[[:space:]]*/) {            # a YAML block-list item
+        item=$0
+        sub(/^[[:space:]]*-[[:space:]]*/, "", item) # strip the "  - " marker
+        sub(/[[:space:]]+#.*$/, "", item)           # strip a trailing " # comment" (YAML): an
+                                                    # un-stripped comment becomes part of the glob,
+                                                    # matches nothing, and SILENTLY hides staleness
+        sub(/[[:space:]]+$/, "", item)              # strip trailing whitespace
+        sub(/^"/, "", item); sub(/"$/, "", item)    # strip optional surrounding quotes
+        if (item ~ /[^[:space:]]/) print item
+        next
+      }
+      exit                                          # non-list line -> end of tracks
+    }
+  '
+}
+
+# Print "yes" iff `tracks:` resolves to the empty opt-out `[]` — written either
+# inline (`tracks: []`) or as a block scalar (`tracks:\n    []`, which the block /
+# metadata-nested schema uses). Frontmatter on stdin. Used to tell a legitimate
+# "tracks nothing" file apart from a genuinely malformed tracks: (so the former is
+# skipped silently and only the latter warns).
+tracks_is_optout() {  # frontmatter on stdin
+  awk '
+    !f && /^[[:space:]]*tracks:[[:space:]]*/ {
+      f=1; v=$0; sub(/^[[:space:]]*tracks:[[:space:]]*/, "", v); gsub(/[[:space:]]/, "", v)
+      if (v != "") { if (v == "[]") print "yes"; exit }   # inline value present
+      next                                                # empty inline -> inspect block
+    }
+    f {
+      v=$0; gsub(/[[:space:]]/, "", v)
+      if (v == "") next                                   # skip blank lines
+      if (v == "[]") print "yes"                          # block-scalar [] opt-out
+      exit                                                # first content line decides
+    }
+  '
 }
 
 # ---- portable time helpers -------------------------------------------------
@@ -134,21 +203,20 @@ check_staleness() {
     [ -n "$fm" ] || continue                       # raw note (no frontmatter) — skip
     rel="${file#$REPO/}"
     sc="$(printf '%s\n' "$fm" | fm_value source_commit)"
-    tracks_raw="$(printf '%s\n' "$fm" | fm_value tracks)"
-    # Collect this file's globs into an array.
+    # Collect this file's tracks globs (inline array OR block list) into an array.
     local globs=() g
-    while IFS= read -r g; do [ -n "$g" ] && globs+=("$g"); done < <(parse_tracks "$tracks_raw")
+    while IFS= read -r g; do [ -n "$g" ] && globs+=("$g"); done < <(printf '%s\n' "$fm" | parse_tracks)
     if [ "${#globs[@]}" -eq 0 ]; then
-      # No inline globs. `tracks: []` is an intentional opt-out (index/templates) —
-      # skip silently. But a `tracks:` line whose inline value is NOT `[]` parsed to
-      # nothing (e.g. a block-style YAML list `tracks:\n  - glob`, which this kit
-      # does not support): warn rather than silently treat it as tracking nothing.
-      local tr_trim
-      tr_trim="$(printf '%s' "$tracks_raw" | tr -d '[:space:]')"
-      if printf '%s\n' "$fm" | grep -q '^[[:space:]]*tracks:' \
-         && [ "$tr_trim" != "[]" ] \
+      # No globs. An empty `tracks: []` — inline OR block-scalar (`tracks:\n  []`) —
+      # or an absent tracks: is an intentional opt-out (index files / fresh
+      # templates): skip silently. But a `tracks:` that is present and not `[]`, yet
+      # still parsed to no globs, is a real authoring bug (a malformed list): warn
+      # rather than silently treat it as tracking nothing — but only when a
+      # source_commit exists to anchor against.
+      if printf '%s\n' "$fm" | grep -qE '^[[:space:]]*tracks:' \
+         && [ -z "$(printf '%s\n' "$fm" | tracks_is_optout)" ] \
          && [ -n "$sc" ] && [ "$sc" != "none" ]; then
-        WARN+=("$rel: source_commit set but tracks: parsed to no globs (use inline [\"glob/**\"], not a block list) — treated as tracking nothing")
+        WARN+=("$rel: tracks: present but parsed to no globs — check the frontmatter (treated as tracking nothing)")
       fi
       continue
     fi

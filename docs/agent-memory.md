@@ -43,6 +43,23 @@ owner: cto | human | <role>
 
 `tracks:` is the key addition — it makes staleness **mechanical and precise**: a file is "possibly stale" iff commits touched its `tracks:` globs since `source_commit`.
 
+The flat form above is canonical (what `memory-init.sh` scaffolds), but agents in practice often write a **`metadata:`-nested block variant** (it mirrors the global memory `metadata:` envelope), with `tracks:` as a YAML block list:
+
+```yaml
+---
+name: ""
+metadata:
+  last_verified: 2026-06-15
+  source_commit: <sha>
+  tracks:
+    - src/**
+    - scripts/
+  owner: agent
+---
+```
+
+`memory-sync.sh` parses **both** shapes — keys are matched indent-tolerantly and `tracks:` accepts an inline JSON array or a block list (`[]` opt-out works in either form). This matters because a parser that only read the flat form silently skipped every block-nested file, reporting a false "0 stale" for a whole project. See the parsing contract at the top of `memory-sync.sh`.
+
 ### 2.3 Journal = hook output (not model-written)
 
 The existing §8 project hooks fan out one extra JSONL append to `.agent-memory/journal/YYYY-MM.jsonl`:

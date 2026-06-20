@@ -1,0 +1,63 @@
+{
+  "task": "T-0061",
+  "ts": "2026-06-20T07:09:12Z",
+  "pre_sha": "0b0cc51dd826a3e1237d16b26f5ee81bb45d6ac8",
+  "session_id": "95f7f75f-eeed-4a46-83ff-8cc532207ac8",
+  "is_error": false,
+  "num_turns": 38,
+  "duration_ms": 515732,
+  "total_cost_usd": 5.710370000000002,
+  "usage": {
+    "input_tokens": 12563,
+    "cache_creation_input_tokens": 173596,
+    "cache_read_input_tokens": 6318439,
+    "output_tokens": 24207,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 173596,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 954,
+        "cache_read_input_tokens": 188643,
+        "cache_creation_input_tokens": 583,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 583
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-opus-4-8": {
+      "inputTokens": 12563,
+      "outputTokens": 24207,
+      "cacheReadInputTokens": 6318439,
+      "cacheCreationInputTokens": 173596,
+      "webSearchRequests": 0,
+      "costUSD": 5.563169500000002,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    },
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 3,
+      "outputTokens": 648,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 115166,
+      "webSearchRequests": 0,
+      "costUSD": 0.1472005,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    }
+  },
+  "result": "All five code-review findings are fixed, verified, and committed to `master`. Working tree is clean.\n\n## What I fixed\n\n**BLOCKER 1 — display font not applied (pervasive).** Every heading used the Tailwind v4 bug `font-[var(--font-display)]`, which compiles to `font-weight: var(--font-display)`, not `font-family` — so all H1/H2 and the 01/02/03 numerals silently rendered in body Geist. Replaced all 9 occurrences (Hero, Problem, Shift, Agents, Memory, ThreeProblems ×2, Vision, FinalCTA) with the `font-display` utility generated from my `@theme` `--font-display` token. Verified three ways:\n- Compiled `.next` CSS now emits `.font-display{font-family:var(--font-display)}` and **zero** `font-weight:var(--font-display)` rules.\n- Runtime `getComputedStyle` on H1 and H2 returns `\"Bricolage Grotesque\"` — identical to the Wordmark/Nav reference.\n- Fresh screenshots show headings unmistakably in Bricolage Grotesque.\n\n**BLOCKER 2 — red lint.** Counter.tsx hit `react-hooks/set-state-in-effect` (`setValue(to)` called synchronously in the effect; `next build` doesn't lint in Next 16, so it shipped silently). Reworked it to render the final value in JSX (`reduce ? to : value`) so the effect only schedules async rAF/IO updates. `npm run lint` and `npx eslint .` now exit 0.\n\n**Minors:**\n- Removed the 5 unused scaffold SVGs (`next/vercel/window/file/globe.svg`); confirmed no references.\n- Mobile menu: sheet is now `inert` + `aria-hidden` when closed (plus `aria-controls` on the toggle). Verified at 390px — all 5 links report `focusable=0` when closed.\n- Removed the dead JSDoc for a non-existent prop in DemoButton.\n\n## Verification (fresh)\n- `cd web && npm run build` → **exit 0** · `npm run lint` → **exit 0**\n- No horizontal overflow at **1440 / 768 / 390** · no console errors\n- Re-captured `web/.design/` desktop-1440, mobile-390, tablet-768, hero-viewport\n- Recorded the Tailwind v4 `font-family` gotcha (and the Next-16-doesn't-lint trap) as a defect class in `.agent-memory/maintenance/"
+}

@@ -1,0 +1,63 @@
+{
+  "task": "T-0062",
+  "ts": "2026-06-20T07:29:05Z",
+  "pre_sha": "18489057ec5c5110af7223576687b25fc287115b",
+  "session_id": "fee2293a-d122-401b-add8-c9ac81686fe4",
+  "is_error": false,
+  "num_turns": 38,
+  "duration_ms": 577744,
+  "total_cost_usd": 3.420078749999999,
+  "usage": {
+    "input_tokens": 11335,
+    "cache_creation_input_tokens": 97958,
+    "cache_read_input_tokens": 2522145,
+    "output_tokens": 41916,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 97958,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1139,
+        "cache_read_input_tokens": 113018,
+        "cache_creation_input_tokens": 570,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 570
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 705,
+      "outputTokens": 325,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 58017,
+      "webSearchRequests": 0,
+      "costUSD": 0.07485125,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    },
+    "claude-opus-4-8": {
+      "inputTokens": 11335,
+      "outputTokens": 41916,
+      "cacheReadInputTokens": 2522145,
+      "cacheCreationInputTokens": 97958,
+      "webSearchRequests": 0,
+      "costUSD": 3.345227499999999,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "Done. The fix is delivered, building, instrumented, and PR'd.\n\n## What landed on `fix-capture-restart` (PR #20 → `main`)\n\n**The fix delivered + building + instrumented** — *not* a claim the bug is fixed (real-mic on-device verification is the separate CEO+user gate).\n\n### (a) On-device breadcrumbs → the proven `/tmp/zavi-perms.log` channel\nos_log doesn't surface on-device, so every audio lifecycle transition now appends a per-session-tagged line (`audio[sN] …`, id minted from a monotonic counter at `start()`) to the same file the app already writes hotkey/inject lines to: start entered → `engine.start()` returned → tap installed + resolved HW format (sr/ch) → every config change (state, `isRunning`, branch taken) → stop reason + duration + teardown results → deinit → `frames=N bytes=B` summary. The realtime audio thread emits exactly **one** guarded \"first frame emitted\" append; everything else logs off that thread.\n\n### (b) Capture-lifecycle fix (the endorsed simplest-first order)\n1. **Explicit `LifecycleState`** (`idle/starting/running/stopping/stopped/closed`). `handleConfigChange` acts **only** while `running` — killing the shipped bug: a teardown-time `AVAudioEngineConfigurationChange` posted *after* `isRunning` flipped false used to fall through and reinstall a tap on a stopping engine, wedging the shared input for session 2+. The format-equality guard is **kept on top** of the state check (it still breaks the restart loop), not deleted.\n2. **Deterministic teardown** — always `removeTap` + `engine.stop()`, in order, regardless of `isRunning`, in both `stop()` and `deinit`.\n3. **Noisy, capped start() watchdog** (`CaptureWatchdog`, pure/unit-tested seam; 1500 ms window, 2 retries) that logs loudly on every fire.\n4. **Closed the `process(buffer:)` data race** with a dedicated `frameLock` ordered *after* `lifecycleLock` — the tap callback takes only `frameLock`, so it can't deadlock a `removeTap`; heavy convert stays outside the lock.\n\n### Verification & scope\n- `"
+}

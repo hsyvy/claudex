@@ -1,0 +1,63 @@
+{
+  "task": "T-0063",
+  "ts": "2026-06-20T07:48:24Z",
+  "pre_sha": "46aa7f1ba2b7d13a2ba88769f170b377c1ba4481",
+  "session_id": "ee0144be-d9f8-464d-8267-0cf882de10c3",
+  "is_error": false,
+  "num_turns": 41,
+  "duration_ms": 347119,
+  "total_cost_usd": 2.4113709999999995,
+  "usage": {
+    "input_tokens": 7352,
+    "cache_creation_input_tokens": 63445,
+    "cache_read_input_tokens": 2423566,
+    "output_tokens": 18924,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 63445,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 739,
+        "cache_read_input_tokens": 78477,
+        "cache_creation_input_tokens": 603,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 603
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 588,
+      "outputTokens": 483,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 41820,
+      "webSearchRequests": 0,
+      "costUSD": 0.055278,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    },
+    "claude-opus-4-8[1m]": {
+      "inputTokens": 7352,
+      "outputTokens": 18924,
+      "cacheReadInputTokens": 2423566,
+      "cacheCreationInputTokens": 63445,
+      "webSearchRequests": 0,
+      "costUSD": 2.3560929999999995,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "Done. The goal is met. Summary of what landed:\n\n**Parser fix** (`469309f`)\n- Copied the proven fixed `bin/memory-sync.sh` byte-for-byte from the claudex vendored kit. It now reads **both** the flat kit-canonical schema and the `metadata:`-nested block-list envelope agents commonly write:\n  - `fm_value` is indent-tolerant (reads keys nested under `metadata:`)\n  - `parse_tracks` handles an inline JSON array **and** a YAML block list\n  - new `tracks_is_optout` recognizes the empty `[]` opt-out written inline or as a block scalar\n- Rewrote **case 5d** to prove a block list is *parsed* and flagged stale (no false \"no globs\" warning), kept the `tracks: []` silent assertion, and added the two new cases: **5e** (metadata-nested + block list → stale) and **5f** (block-scalar `[]` opt-out → silent).\n- `tests/test-memory-sync.sh`: **15 passed, 0 failed.**\n\n**Docs + memory** (`d570fa0`)\n- Documented the nested block-list variant in `README.md`, `project-agent-memory-design.md`, and `.agent-memory/codebase/conventions.md`.\n- Recorded the **silent-false-clean** defect class in a new `.agent-memory/maintenance/recurring-failures.md`, wired into the `MEMORY.md` boot index.\n- Amended ADR-0001 with the schema extension, and bumped `last_verified`/`source_commit` on every curated file touched. Dogfooding the fix: running `memory-sync` on this repo now reports **0 stale** (it had been hiding the metadata-nested ADR-0001 and others).\n\n**Verification**\n- All three suites green: `test-memory-sync` (15/0), `test-journal-append` (3/0), `test-settings-merge` (12/0).\n- Both commits on `main`, visible in `git log`.\n\nThe only working-tree change left is `CHANGELOG.agent.md` — the post-commit hook appending the entry for `d570fa0` (it always lags one commit and is hook-owned; I left it untouched per the never-edit rule)."
+}

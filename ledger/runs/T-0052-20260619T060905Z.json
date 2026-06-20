@@ -1,0 +1,63 @@
+{
+  "task": "T-0052",
+  "ts": "2026-06-19T06:09:05Z",
+  "pre_sha": "4c4f621131abd1a7c433cf159f985f2f579e3700",
+  "session_id": "cf14908b-55a8-403b-a8bc-6626b8098ab4",
+  "is_error": false,
+  "num_turns": 62,
+  "duration_ms": 493979,
+  "total_cost_usd": 3.661969999999999,
+  "usage": {
+    "input_tokens": 7785,
+    "cache_creation_input_tokens": 85705,
+    "cache_read_input_tokens": 4109204,
+    "output_tokens": 28396,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 85705,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 946,
+        "cache_read_input_tokens": 100856,
+        "cache_creation_input_tokens": 479,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 479
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 1408,
+      "outputTokens": 17,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.001493,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    },
+    "claude-opus-4-8": {
+      "inputTokens": 7785,
+      "outputTokens": 28396,
+      "cacheReadInputTokens": 4109204,
+      "cacheCreationInputTokens": 85705,
+      "webSearchRequests": 0,
+      "costUSD": 3.660476999999999,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "Done. The orphaned curated-memory migration is recovered, refreshed, and up for review.\n\n## What I did\n\n1. **Branched off current `main`** (`8b48a0b`) → `claude/agent-memory`.\n2. **Re-established kit infra** via `install-kit.sh .` — journal hook, `CLAUDE.md` \"Project memory\" read-path block, `autoMemoryDirectory` → `.agent-memory`, gitignore lines.\n3. **Recovered the rich curation** from the orphaned commit: `git checkout d139632 -- .agent-memory/` (MEMORY.md, `_index/*`, `codebase/*`, `maintenance/recurring-failures.md`, `decisions/*`) over the fresh placeholders.\n4. **Refreshed for accuracy** (the curation was pinned to old base `2f09bfd`):\n   - Re-pinned every curated file's `source_commit` → `8b48a0b` and `last_verified` → 2026-06-19.\n   - `_index/current.md`: rewrote to show the offline/ASR stack (PRs #1/#5/#10) is **now merged into `main`**, while the LLM post-processing stack (#2/#3/#4/#6) **remains pending** on feature branches.\n   - `repo-map.md` + ADR 0001: corrected to **8 SwiftPM products** (added the merged dev-only `zavi-bench` target), **6 test targets**, `scripts/bench/` + `Resources/bench/`.\n   - Spot-checked the defect classes against live code — whisper-prereq (`v1.8.6`), ggml-collision, macOS-26 crash, model-quality ceiling all still hold; re-verified the `GoogleService-Info.plist` secret audit.\n   - Also fixed a real bug install-kit introduced: **deduped the doubled** changelog/session-log hook entries in `settings.json`.\n5. **Self-check:** `memory-sync` → **0 stale, 0 broken routing** (1 uncurated = this curation's own journal events). Diff is **memory-only** (`.agent-memory/`, `.claude/`, `CLAUDE.md`, `.gitignore`) — no Swift/`Package.swift`/secrets.\n6. **Committed** (`3be026c`), pushed `claude/agent-memory`, opened the PR. `main` untouched; PR not merged.\n\n## PR\n**https://github.com/hsyvy/zavi-mac/pull/13** — `claude/agent-memory` → `main`, OPEN.\n\nOne note: the untracked legacy `memory/` dir and the hook-owned `CHANGELOG.agent.md` were intent"
+}

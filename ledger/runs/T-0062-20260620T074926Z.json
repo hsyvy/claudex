@@ -1,0 +1,63 @@
+{
+  "task": "T-0062",
+  "ts": "2026-06-20T07:49:26Z",
+  "pre_sha": "d5d94853c93cd1c33e198e7072248b699602f0d1",
+  "session_id": "fee2293a-d122-401b-add8-c9ac81686fe4",
+  "is_error": false,
+  "num_turns": 27,
+  "duration_ms": 345324,
+  "total_cost_usd": 3.7418185000000004,
+  "usage": {
+    "input_tokens": 3031,
+    "cache_creation_input_tokens": 132174,
+    "cache_read_input_tokens": 3604041,
+    "output_tokens": 19986,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 132174,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 131,
+        "output_tokens": 978,
+        "cache_read_input_tokens": 147347,
+        "cache_creation_input_tokens": 457,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 457
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-opus-4-8": {
+      "inputTokens": 3031,
+      "outputTokens": 19986,
+      "cacheReadInputTokens": 3604041,
+      "cacheCreationInputTokens": 132174,
+      "webSearchRequests": 0,
+      "costUSD": 3.6385655000000003,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    },
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 3,
+      "outputTokens": 440,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 80840,
+      "webSearchRequests": 0,
+      "costUSD": 0.103253,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    }
+  },
+  "result": "Resume #1 target met. The branch tip is now **`5d2789c`** (was `d5d9485`) — two new pushed commits, both verifiable:\n\n## (1) `process(buffer:)` clip + race fix — commit `b8b4026`\n- The harmful `if state != .running { frameLock.unlock(); return }` at the old `:464` is **gone** (`grep \"state != .running\"` → no match). The entry guard no longer reads lifecycle `state` either — its only realtime check is a `frameLock`-guarded `converter != nil` snapshot.\n- Framing was carved into a pure, lifecycle-free **`FrameAccumulator`**: `push(pcm) -> [AudioFrame]` always emits the complete frames it forms, **no `state` gate**. So a buffer converted while `stop()` flips state mid-callback is still delivered (yielding to a finished `AsyncStream` continuation is a safe no-op) — the end-of-speech word is no longer clipped.\n- The realtime path now reads **no `state`** at all (it's written under `lifecycleLock`; reading it under `frameLock` was the cross-lock race) — the one breadcrumb keys off a `frameLock`-guarded `realtimeSessionId`. Data race closed.\n- New `FrameAccumulatorTests` pins it, including `testBufferConvertedWhileStoppingIsStillDelivered` (tail buffer arrives as frame #2, not dropped).\n\n## (2) repo-map updated — commit `5d2789c`\n- `grep CaptureWatchdog .agent-memory/codebase/repo-map.md` → **3 hits**. The ZaviAudio entry now documents `CaptureWatchdog.swift`, `FrameAccumulator.swift`, the explicit `LifecycleState`, deterministic teardown, and the **`lifecycleLock` → `frameLock` ordering invariant** (realtime callback takes only `frameLock`, reads no lifecycle state). `source_commit` bumped `b9a7668` → `b8b4026`.\n\n## Gates\n- `swift build` ✓ · `swift test` ✓ — **87 tests, 1 skipped, 0 failures** (was 83; +5 `FrameAccumulator`).\n- `git log d5d9485..fix-capture-restart` → `b8b4026`, `5d2789c`; pushed fast-forward to **PR #20** (no force-push), branch in sync with remote.\n- `scripts/make-app.sh debug` rebuilt → **`/Users/h/Projects/zavi-mac/.build/debug/Zavi.app`** (bundle id `"
+}

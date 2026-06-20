@@ -1,0 +1,12 @@
+{
+  "id": "Q-0001",
+  "task": "T-0060",
+  "project": "zavi-mac",
+  "session_id": "6db54ae2-0d0d-42f2-93f2-880a7d56894e",
+  "text": "git push origin main is denied by the permission layer (even with sandbox disabled). Grant git push / gh release permission so I can push main (f84298a) and publish the GitHub release, or run the two commands in .claude/state/QUESTIONS.md yourself.",
+  "blocking": true,
+  "status": "open",
+  "answer": null,
+  "created": "2026-06-20T05:53:28Z",
+  "answered": null
+}

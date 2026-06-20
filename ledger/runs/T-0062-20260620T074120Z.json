@@ -1,0 +1,63 @@
+{
+  "task": "T-0062",
+  "ts": "2026-06-20T07:41:20Z",
+  "pre_sha": "d5d94853c93cd1c33e198e7072248b699602f0d1",
+  "session_id": "fee2293a-d122-401b-add8-c9ac81686fe4",
+  "is_error": false,
+  "num_turns": 4,
+  "duration_ms": 52532,
+  "total_cost_usd": 1.3176509999999997,
+  "usage": {
+    "input_tokens": 1264,
+    "cache_creation_input_tokens": 100819,
+    "cache_read_input_tokens": 358676,
+    "output_tokens": 1751,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 100819,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 685,
+        "cache_read_input_tokens": 115466,
+        "cache_creation_input_tokens": 983,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 983
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-opus-4-8": {
+      "inputTokens": 1264,
+      "outputTokens": 1751,
+      "cacheReadInputTokens": 358676,
+      "cacheCreationInputTokens": 100819,
+      "webSearchRequests": 0,
+      "costUSD": 1.2376229999999997,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    },
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 3,
+      "outputTokens": 728,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 61108,
+      "webSearchRequests": 0,
+      "costUSD": 0.080028,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    }
+  },
+  "result": "All goal conditions are verified as satisfied (the work was completed earlier this session; this pass re-confirmed each one holds):\n\n| Goal condition | Status |\n|---|---|\n| Branch `fix-capture-restart` off `main`, **pushed** | ✓ `origin/fix-capture-restart`, in sync |\n| (a) Audio lifecycle breadcrumbs → **`/tmp/zavi-perms.log`** file channel | ✓ wired via `appendPermsTrace`/`trace(_:)` in `AudioCapture.swift` (per-session `audio[sN] …` lines; one guarded first-frame append from the audio thread, all else off-thread) |\n| (b) Capture-lifecycle fix for 2nd…Nth session + relaunches | ✓ explicit `LifecycleState`, config-change handler gated to `running`, deterministic teardown (`removeTap`+`stop` in `stop()` and `deinit`), `frameLock`→`lifecycleLock` race fix, noisy `CaptureWatchdog` |\n| `fetch-whisper` → `swift build` && `swift test` GREEN | ✓ build clean; **83 tests, 1 skipped, 0 failures** (incl. 4 new `CaptureWatchdogTests`) |\n| PR opened against `main`, URL recorded | ✓ **#20 OPEN → main** — https://github.com/hsyvy/zavi-mac/pull/20 |\n| `scripts/make-app.sh debug` artifact path | ✓ **`/Users/h/Projects/zavi-mac/.build/debug/Zavi.app`** (bundle id `com.zavi.app.debug`, safe alongside the release) |\n\nDelivery framing held to scope: **the fix is delivered, building, and instrumented** — real-mic on-device validation that the 2nd…Nth session now captures frames remains the separate CEO+user gate and is not claimed here. The debug app + `/tmp/zavi-perms.log` are the side-by-side artifact for that gate."
+}

@@ -1,0 +1,63 @@
+{
+  "task": "T-0063",
+  "ts": "2026-06-20T10:57:37Z",
+  "pre_sha": "d570fa020f34d7bd0f3b2003113cd0c8e19ab98f",
+  "session_id": "ee0144be-d9f8-464d-8267-0cf882de10c3",
+  "is_error": false,
+  "num_turns": 24,
+  "duration_ms": 229691,
+  "total_cost_usd": 2.3517107499999996,
+  "usage": {
+    "input_tokens": 4646,
+    "cache_creation_input_tokens": 87779,
+    "cache_read_input_tokens": 2102773,
+    "output_tokens": 12989,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 87779,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 766,
+        "cache_read_input_tokens": 102710,
+        "cache_creation_input_tokens": 699,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 699
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-opus-4-8": {
+      "inputTokens": 4646,
+      "outputTokens": 12989,
+      "cacheReadInputTokens": 2102773,
+      "cacheCreationInputTokens": 87779,
+      "webSearchRequests": 0,
+      "costUSD": 2.2771314999999994,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    },
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 3,
+      "outputTokens": 314,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 58405,
+      "webSearchRequests": 0,
+      "costUSD": 0.07457925,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    }
+  },
+  "result": "Both blockers fixed and the goal is met. Summary:\n\n**Parser blocker (silent false-negative) — fixed in commit A (`3ca2b9a`)**\n- Restored byte parity with the claudex vendored copy (`diff` → IDENTICAL). The only change vs. the prior file is the one line in `parse_tracks`' block-item branch: `sub(/[[:space:]]+#.*$/, \"\", item)` — strips a trailing YAML `# comment` before the whitespace strip, so `- bin/** # note` parses to the glob `bin/**` rather than the non-matching `\"bin/** # note\"`.\n- I empirically confirmed the regression the test guards: a buggy variant (line removed) reports `clean (no drift)` on a stale comment-bearing file, while the fixed version flags it stale.\n- Added test **5g** mirroring this: a file pinned pre-move with `- bin/** # binaries` must flag STALE and emit no \"parsed to no globs\" warning.\n- Suites: `test-memory-sync` **16/0**, `test-journal-append` **3/0**, `test-settings-merge` **12/0**.\n\n**Memory staleness — fixed in commit B (`0b6a59f`, `.agent-memory/` only)**\n- `_index/current.md`: added a Recent-changes entry for the dual-schema + comment parser fix, reworded the now-stale \"grow recurring-failures.md on demand\" line, and set `last_curated: 2026-06-20`.\n- Re-pinned `source_commit` (+ `last_verified: 2026-06-20`) to commit A's full 40-char hash on every file sync flagged: `conventions.md`, `repo-map.md` (both track `bin/**`), `adr-0001`, and `recurring-failures.md`. Recorded the trailing-comment instance as a second case of the silent-false-clean defect class.\n\n**Final state**\n- `bash bin/memory-sync.sh .` → **clean (no drift)**: 0 stale, 0 broken routing, 0 uncurated.\n- Both commits on `main`, visible in `git log`.\n\nThe lone uncommitted `CHANGELOG.agent.md` is the post-commit hook's pending append (hook-owned; commit B was correctly scoped to `.agent-memory/` only)."
+}

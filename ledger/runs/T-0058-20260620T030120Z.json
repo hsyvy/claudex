@@ -1,0 +1,63 @@
+{
+  "task": "T-0058",
+  "ts": "2026-06-20T03:01:20Z",
+  "pre_sha": "86ba01a8b79e05382885b77cf53a384010509325",
+  "session_id": "3d6f6c6c-1d04-4c92-a632-1b2e5c25286a",
+  "is_error": false,
+  "num_turns": 90,
+  "duration_ms": 1088552,
+  "total_cost_usd": 6.9525915000000005,
+  "usage": {
+    "input_tokens": 8888,
+    "cache_creation_input_tokens": 125775,
+    "cache_read_input_tokens": 7251980,
+    "output_tokens": 60608,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 125775,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1054,
+        "cache_read_input_tokens": 142777,
+        "cache_creation_input_tokens": 500,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 500
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 780,
+      "outputTokens": 652,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 74568,
+      "webSearchRequests": 0,
+      "costUSD": 0.09724999999999999,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    },
+    "claude-opus-4-8": {
+      "inputTokens": 8890,
+      "outputTokens": 60756,
+      "cacheReadInputTokens": 7267703,
+      "cacheCreationInputTokens": 165814,
+      "webSearchRequests": 0,
+      "costUSD": 6.855341500000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "Done. T1 (the in-app Sparkle updater) is complete and the PR is open.\n\n## Summary\n\n**PR #16** (`sparkle-auto-update` → `main`): https://github.com/hsyvy/zavi-mac/pull/16\n\nWhat landed, in 5 logical commits:\n- **Sparkle 2.9.3** — the project's first external SPM dep, pinned in `Package.resolved`, linked **only** into `zavi-app`.\n- **Real updater** replacing the no-op `Integrations.swift` stub: `SPUStandardUpdaterController` owned by `AppDelegate`, a `ZaviUpdaterDelegate.feedURLString(for:)` honoring the `ZAVI_SPARKLE_FEED_URL` override, and a pure `sparkleFeedURLOverride(from:)` resolver with unit tests. Kept it a plain `ObservableObject` (not `@Observable`, no actors) to stay clear of crash-class #3. **`SessionController` untouched.**\n- **\"Check for Updates…\"** in both menus (SwiftUI `.commands` + menu-bar dropdown).\n- **Info.plist `SU*` keys** — `SUPublicEDKey` committed, `SUAllowsAutomaticUpdates=false` (prompt before install), daily checks; `SUFeedURL` empty (stamped at package time).\n- **`make-app.sh`** — embeds `Sparkle.framework` (symlinks preserved), adds the `@executable_path/../Frameworks` rpath, signs **inside-out without `--deep`**, stamps the feed URL (release fails loud if unset).\n\n**EdDSA key:** private key in the login keychain (never committed); public key in the PR + Info.plist; backup exported to `~/zavi-sparkle-private-key-BACKUP.pem` with PR instructions to move it to your password manager.\n\n**Verified:** `fetch-whisper.sh` → `swift build` + `swift test --parallel` green (7 targets); release `Zavi.app` embeds + correctly signs Sparkle (`codesign --verify --deep --strict` pass, all components `TeamIdentifier=AR8U26HF34`).\n\n**macOS-26 gate:** launched the release app → it loaded the **embedded** framework (`lsof`-confirmed), **rendered DashboardView** (`bootstrap-initial` in `/tmp/zavi-perms.log`, the crash trigger), soaked 209s, quit cleanly — **zero crash reports, no executor signature.** Honest caveat in the PR: I couldn't drive a *fresh* synthet"
+}

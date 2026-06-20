@@ -1,0 +1,13 @@
+{
+  "id": "U-0002",
+  "source": "obsidian",
+  "title": "Add autoupdate feature which download the app and install",
+  "status": "done",
+  "children": [
+    "T-0058",
+    "T-0059"
+  ],
+  "inbox": "inbox/20260619T172611Z-obsidian-zavi-mac-add-autoupdate-feature-which-download-th-7761.md",
+  "created": "2026-06-19T17:26:58Z",
+  "updated": "2026-06-20T04:37:36Z"
+}

@@ -1,0 +1,63 @@
+{
+  "task": "T-0059",
+  "ts": "2026-06-20T04:36:06Z",
+  "pre_sha": "73ea5a745c7b15739ff4804cee2f61889d39649c",
+  "session_id": "e24befce-858d-488b-bea4-8e4f4ce2467c",
+  "is_error": false,
+  "num_turns": 6,
+  "duration_ms": 69719,
+  "total_cost_usd": 3.0894235,
+  "usage": {
+    "input_tokens": 5507,
+    "cache_creation_input_tokens": 222923,
+    "cache_read_input_tokens": 1177956,
+    "output_tokens": 3199,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 222923,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 393,
+        "cache_read_input_tokens": 238171,
+        "cache_creation_input_tokens": 382,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 382
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-opus-4-8": {
+      "inputTokens": 5507,
+      "outputTokens": 3199,
+      "cacheReadInputTokens": 1177956,
+      "cacheCreationInputTokens": 222923,
+      "webSearchRequests": 0,
+      "costUSD": 2.9257180000000003,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    },
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 3,
+      "outputTokens": 318,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 129690,
+      "webSearchRequests": 0,
+      "costUSD": 0.1637055,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    }
+  },
+  "result": "Done. The narrow memory-staleness is fixed and pushed to PR #17 (commit `0177e9c`).\n\n`.agent-memory/codebase/repo-map.md`'s release-pipeline bullet now:\n- **(a)** notes the clean-tree gate **also rejects untracked build inputs** — \"tracked-clean is not enough… `git ls-files --others --exclude-standard -- Sources Resources Package.swift Package.resolved` must be empty… since an un-`add`ed Source/Resource would be built into the artifacts but never committed.\"\n- **(b)** shows the correct commit form `git commit -m MSG -- \"$PLIST\"` (message before `--`) with the gotcha called out (the broken `git commit -- \"$PLIST\" -m MSG` form treats `-m`+message as pathspecs and fails → trap rolls back the bump → successful release records no commit).\n- Frontmatter `source_commit` bumped to `4f67611`.\n\nDoc-only edit (no build/test/code change); `verify-ed-signature.sh` and everything else untouched. Working tree clean apart from the hook-owned `CHANGELOG.agent.md` and `memory/`."
+}

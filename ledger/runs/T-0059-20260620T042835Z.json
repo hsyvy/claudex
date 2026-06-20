@@ -1,0 +1,63 @@
+{
+  "task": "T-0059",
+  "ts": "2026-06-20T04:28:35Z",
+  "pre_sha": "249ee7456fcb78d38836f3ee760bcf0dc983e423",
+  "session_id": "e24befce-858d-488b-bea4-8e4f4ce2467c",
+  "is_error": false,
+  "num_turns": 22,
+  "duration_ms": 257121,
+  "total_cost_usd": 4.978823999999999,
+  "usage": {
+    "input_tokens": 5441,
+    "cache_creation_input_tokens": 212766,
+    "cache_read_input_tokens": 4557202,
+    "output_tokens": 15013,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 212766,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 885,
+        "cache_read_input_tokens": 227842,
+        "cache_creation_input_tokens": 554,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 554
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-opus-4-8": {
+      "inputTokens": 5441,
+      "outputTokens": 15013,
+      "cacheReadInputTokens": 4557202,
+      "cacheCreationInputTokens": 212766,
+      "webSearchRequests": 0,
+      "costUSD": 4.8087909999999985,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    },
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 3,
+      "outputTokens": 259,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 134988,
+      "webSearchRequests": 0,
+      "costUSD": 0.170033,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    }
+  },
+  "result": "All three cycle-3 fixes are in with new commits pushed to PR #17 (`249ee74..73ea5a7`), and tests are green.\n\n## 1. BLOCKER — `release.sh` malformed final commit → fixed (`4f67611`)\n`git commit -- \"$PLIST\" -m MSG` placed `-m`+message **after** the `--` pathspec separator, so git parsed them as pathspecs and the commit failed; under `set -e` the script aborted before `trap - EXIT`, leaving the armed trap to revert the bump — a *successful, notarized* release would have recorded **no commit**. Now `git commit -m MSG -- \"$PLIST\"`.\n**Proven** (isolated scratch repo): malformed form → `error: pathspec '-m' did not match`, exit 1, HEAD unchanged; corrected form → exit 0, only `Resources/Info.plist` committed.\n\n## 2. P2 — clean-tree gate missed untracked build inputs → fixed (`4f67611`)\nAdded rejection of `git ls-files --others --exclude-standard -- Sources Resources Package.swift Package.resolved`.\n**Proven**: untracked `Sources/_p2_untracked.swift` → rejected with the listed path, exit 1, no mutation; control confirmed gitignored `*.dmg` and hook-owned `CHANGELOG.agent.md`/`memory/` leave the predicate **empty** (no false-trip).\n\n## 3. Memory gate → fixed (`73ea5a7`)\n`recurring-failures.md` §8 (shell `set -e` fail-open via `cmd && pass`) and §9 (release non-atomicity: validate up front, mutate uncommitted under a revert trap, commit last) appended; `source_commit`/`last_verified` bumped.\n\n## Minor\nTMP_PLIST tempfile leak closed — the EXIT trap now `rm -f \"${TMP_PLIST:-}\"` (pre-initialized, safe under `set -u`).\n\n## Closeout\n- `swift test --parallel` → green (79 tests, exit 0).\n- Everything else preserved: e2e fail-closed + `ZAVI_E2E_CORRUPT` self-test, all preconditions, make-dmg/make-appcast minors, ADR/repo-map commit-last docs; `verify-ed-signature.sh` untouched.\n- Evidence posted as a [PR #17 comment](https://github.com/hsyvy/zavi-mac/pull/17#issuecomment-4756449261); working tree clean (only hook-owned `CHANGELOG.agent.md` + `memory/` untracked)."
+}

@@ -1,0 +1,63 @@
+{
+  "task": "T-0058",
+  "ts": "2026-06-20T03:28:11Z",
+  "pre_sha": "a49d67a4e4dba397a8550172a8ebba9bee380c3e",
+  "session_id": "3d6f6c6c-1d04-4c92-a632-1b2e5c25286a",
+  "is_error": false,
+  "num_turns": 45,
+  "duration_ms": 675878,
+  "total_cost_usd": 7.771561500000002,
+  "usage": {
+    "input_tokens": 2155,
+    "cache_creation_input_tokens": 307928,
+    "cache_read_input_tokens": 7167882,
+    "output_tokens": 38442,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 307928,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1029,
+        "cache_read_input_tokens": 195593,
+        "cache_creation_input_tokens": 521,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 521
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-opus-4-8": {
+      "inputTokens": 2155,
+      "outputTokens": 38442,
+      "cacheReadInputTokens": 7167882,
+      "cacheCreationInputTokens": 307928,
+      "webSearchRequests": 0,
+      "costUSD": 7.635046000000002,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    },
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 3,
+      "outputTokens": 1084,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 104874,
+      "webSearchRequests": 0,
+      "costUSD": 0.1365155,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    }
+  },
+  "result": "Correction pass complete. All review blockers cleared on PR #16 (HEAD `4e13569`, synced to remote; no new PR, no force-push).\n\n## What changed (4 commits)\n\n**FIX 1 — graceful no-op + distribution-scoped guard** [codex P1+P2]\n- `SparkleUpdater.isUpdaterConfigured` (https env override **or** non-empty bundle `SUFeedURL`). `start()` only calls `startUpdater()` when configured, else logs \"Sparkle disabled: no feed configured\" and no-ops; `checkForUpdates()` is guarded too.\n- \"Check for Updates…\" `.disabled(!isUpdaterConfigured)` in **both** menus.\n- `make-app.sh` fail-loud now scoped to `ZAVI_NOTARIZE=true` — plain `make-app.sh release` with no feed **succeeds** (empty `SUFeedURL`, updater no-ops), unbreaking CI's release smoke build.\n\n**FIX 2 — https hardening** [security M5] — `make-app.sh` validates `https://` + no-whitespace and quotes the PlistBuddy value; `sparkleFeedURLOverride` rejects non-https/whitespace overrides (+ new http→nil / https→passthrough tests).\n\n**FIX 3 — dep pin** [code-review M2] — `.upToNextMinor(from: \"2.9.3\")`; `Package.resolved` stays at 2.9.3.\n\n**FIX 4 — memory** — ADR 0003 + `repo-map.md` corrected to the new behavior; `recurring-failures.md` §7 appended (WhisperModelStore self-throttling) with `Sources/ZaviWhisper/**` added to `tracks`; `last_verified`/`source_commit` bumped.\n\n## Verification (all green)\n- `fetch-whisper.sh` → `swift build` → `swift test --parallel` → **EXIT 0** (5 Sparkle cases).\n- `make-app.sh release` no-feed/no-notarize → **succeeds**, empty `SUFeedURL`.\n- `ZAVI_NOTARIZE=true` + no feed → **fails loud (exit 1)**; valid https → stamps cleanly; `http://` and whitespace → **fail loud**.\n- **macOS-26 gate (no-feed build):** embedded `Sparkle.framework` loaded (`lsof`), DashboardView rendered, soaked, clean Cmd-Q quit, **zero crash reports**, no executor signature.\n- **No-op proven behaviorally:** after clearing Sparkle defaults, the no-feed build wrote **no** Sparkle startup state vs. a configured build that does.\n\nOne ho"
+}

@@ -1,0 +1,63 @@
+{
+  "task": "T-0059",
+  "ts": "2026-06-20T04:06:33Z",
+  "pre_sha": "a04f7c8fc71b7a7aa0ea2d8b385e162faff40026",
+  "session_id": "e24befce-858d-488b-bea4-8e4f4ce2467c",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 29473,
+  "total_cost_usd": 1.4740565,
+  "usage": {
+    "input_tokens": 691,
+    "cache_creation_input_tokens": 125802,
+    "cache_read_input_tokens": 156082,
+    "output_tokens": 1181,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 125802,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 689,
+        "output_tokens": 672,
+        "cache_read_input_tokens": 140452,
+        "cache_creation_input_tokens": 980,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 980
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-opus-4-8": {
+      "inputTokens": 691,
+      "outputTokens": 1181,
+      "cacheReadInputTokens": 156082,
+      "cacheCreationInputTokens": 125802,
+      "webSearchRequests": 0,
+      "costUSD": 1.3690410000000002,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    },
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 3,
+      "outputTokens": 482,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 82082,
+      "webSearchRequests": 0,
+      "costUSD": 0.1050155,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    }
+  },
+  "result": "All goal conditions hold — this was completed in the prior session and nothing has regressed:\n\n| Condition | Status |\n|---|---|\n| PR open, stacked on #16, targeting `main` | ✅ PR #17 `sparkle-release-pipeline` → `main` |\n| `scripts/make-dmg.sh` (reusable notarized DMG) | ✅ |\n| `scripts/make-appcast.sh` (ditto-zip + `generate_appcast` → signed `appcast.xml`) | ✅ |\n| `scripts/release.sh` (atomic bump + full pipeline → `dist/`, prints upload, no upload) | ✅ |\n| Monotonic `CFBundleVersion` scheme | ✅ (release.sh `+1` increment; documented) |\n| Strongest feasible localhost e2e proof, honest depth | ✅ `e2e-update-proof.sh` (6 links pass; GUI install hop documented as out of headless scope) |\n| `docs/RELEASING.md` | ✅ |\n| `swift test --parallel` green | ✅ 79 tests, exit 0 |\n| Each script emits its artifact; appcast well-formed + `sparkle:edSignature` verifies against committed key | ✅ verified |\n| `.agent-memory/` updated | ✅ repo-map, current.md, ADR 0003 addendum, `source_commit` bumped |\n| `git log` + PR show it | ✅ 4 commits (606744d, bb698dd, bfba51f, a04f7c8) |\n| Host URL is release-time param, not hardcoded | ✅ `ZAVI_FEED_BASE` only (the lone `https://` matches are validation/example) |\n\nWorking tree is clean apart from the hook-owned `CHANGELOG.agent.md` and the `memory/` auto-memory dir (both pre-existing, not mine to commit). The delivery receipt at `.claude/state/result.json` records `review_ready`.\n\nNothing further to do — the goal is met."
+}

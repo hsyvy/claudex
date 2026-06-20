@@ -1,0 +1,63 @@
+{
+  "task": "T-0059",
+  "ts": "2026-06-20T04:16:30Z",
+  "pre_sha": "a04f7c8fc71b7a7aa0ea2d8b385e162faff40026",
+  "session_id": "e24befce-858d-488b-bea4-8e4f4ce2467c",
+  "is_error": false,
+  "num_turns": 34,
+  "duration_ms": 472134,
+  "total_cost_usd": 5.729589500000002,
+  "usage": {
+    "input_tokens": 10519,
+    "cache_creation_input_tokens": 185583,
+    "cache_read_input_tokens": 5760613,
+    "output_tokens": 31631,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 185583,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 936,
+        "cache_read_input_tokens": 200510,
+        "cache_creation_input_tokens": 703,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 703
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-opus-4-8": {
+      "inputTokens": 10519,
+      "outputTokens": 31631,
+      "cacheReadInputTokens": 5760613,
+      "cacheCreationInputTokens": 185583,
+      "webSearchRequests": 0,
+      "costUSD": 5.579506500000002,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    },
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 3,
+      "outputTokens": 352,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 118656,
+      "webSearchRequests": 0,
+      "costUSD": 0.150083,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    }
+  },
+  "result": "Both review blockers are fixed with new commits pushed to PR #17 (`a04f7c8..249ee74`).\n\n## BLOCKER 1 — `e2e-update-proof.sh` was failing open → fixed (`d2894b6`)\nUnder `set -e`, `cmd && pass` does **not** abort when `cmd` fails, so a failed check — including the ed25519 signature verify — fell through to the success banner + exit 0. Every check now has an explicit failure path; the HTTPS-readiness loop fails if the server never binds. Added a `ZAVI_E2E_CORRUPT={zip,sig}` self-test hook and **proved fail-closed**:\n- Happy path → **exit 0**, banner shown.\n- `CORRUPT=sig` and `CORRUPT=zip` → **exit 1**, `✗ ed25519 signature does NOT verify`, **success-banner count = 0** in both logs.\n\n## BLOCKER 2 — `release.sh` non-atomic → fixed (`4806ee4`)\nNow validates **all** preconditions (`ZAVI_FEED_BASE` https, `ZAVI_SIGN_IDENTITY`, complete notary creds with partial-trio rejection, integer `CFBundleVersion`) **and asserts a clean tree before any mutation**; sets an EXIT trap that reverts the plist; bumps **uncommitted**; builds → `dist/`; commits **only the plist path last**, then disables the trap. Proven:\n- All 7 precondition gates fail with no mutation (HEAD `a04f7c8`, plist `0.1.0/1`).\n- Real mid-pipeline failure (bogus notary profile → notarytool errors after bump+build+sign) → trap reverted plist to `0.1.0/1`, HEAD unchanged, **no stray commit, no dist/**.\n\n## Minors\n- `make-appcast.sh`: enclosure-URL check → `grep -F`, **FATAL** on mismatch.\n- `make-dmg.sh`: documents preferring the notary keychain profile (password out of argv).\n- e2e stale step-3 comment corrected.\n\n## Closeout\n- `swift test --parallel` → green (79 tests, exit 0).\n- `.agent-memory/` (ADR 0003 + repo-map) updated to the commit-last flow; `source_commit` bumped; `verify-ed-signature.sh` untouched.\n- Evidence posted as a [PR #17 comment](https://github.com/hsyvy/zavi-mac/pull/17#issuecomment-4756408845); `git log origin/main..HEAD` confirms the three new commits beyond `a04f7c8`. Working tree clean (only"
+}

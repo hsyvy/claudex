@@ -1,0 +1,63 @@
+{
+  "task": "T-0059",
+  "ts": "2026-06-20T03:57:42Z",
+  "pre_sha": "4e135699ddaf4d367eb8edc8a1e15fcf4e8af719",
+  "session_id": "e24befce-858d-488b-bea4-8e4f4ce2467c",
+  "is_error": false,
+  "num_turns": 69,
+  "duration_ms": 1026974,
+  "total_cost_usd": 5.630885,
+  "usage": {
+    "input_tokens": 20680,
+    "cache_creation_input_tokens": 123256,
+    "cache_read_input_tokens": 5767117,
+    "output_tokens": 52283,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 123256,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 955,
+        "cache_read_input_tokens": 138286,
+        "cache_creation_input_tokens": 600,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 600
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 769,
+      "outputTokens": 802,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 79610,
+      "webSearchRequests": 0,
+      "costUSD": 0.10429150000000001,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    },
+    "claude-opus-4-8": {
+      "inputTokens": 20680,
+      "outputTokens": 52283,
+      "cacheReadInputTokens": 5767117,
+      "cacheCreationInputTokens": 123256,
+      "webSearchRequests": 0,
+      "costUSD": 5.526593500000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "Done. T2 — the Sparkle release/distribution pipeline — is complete and shipped as **PR #17** (`sparkle-release-pipeline` → `main`, stacked on #16).\n\n## What landed\n\n**Scripts** (`scripts/`):\n- **`make-dmg.sh`** — reusable notarized/stapled human-download DMG (`hdiutil` UDZO + `/Applications` symlink → sign → `notarytool --wait` → `stapler staple` → `stapler validate` + `spctl -t open`).\n- **`make-appcast.sh`** — `ditto -c -k --keepParent` the signed app → Sparkle `generate_appcast --download-url-prefix` → EdDSA-signed `appcast.xml` (XML never hand-edited), with full verification.\n- **`release.sh <ver>`** — atomic monotonic `CFBundleVersion` bump + commit → build → notarize → DMG → appcast → `dist/`. Owns the authoritative `ZAVI_FEED_BASE` \"feed required to ship\" gate; does **not** upload (prints exact steps).\n- **`verify-ed-signature.sh`** — OpenSSL-3.x ed25519 verify against the committed `SUPublicEDKey` (discovered `sign_update --verify` hangs headlessly on a keychain-ACL prompt; verifying against the committed key is non-interactive *and* stronger).\n- **`e2e-update-proof.sh`** — the localhost HTTPS proof.\n\n**Docs/memory:** `docs/RELEASING.md` (runbook + v0.1.0 manual-install caveat + key-backup reminder); repo-map, current.md, and ADR 0003 addendum updated, `source_commit` bumped.\n\n## Verification (all observed)\n- `swift test --parallel` → green (79 tests, exit 0).\n- Each script runs and emits its artifact; `release.sh` gates (no arg / bad semver / missing or non-https `ZAVI_FEED_BASE` / no notary creds) all fail loud with **no commit**.\n- **E2E proof passed all 6 links** over HTTPS-localhost: fetch → parse → detect (build 2 > 1) → download (200) → EdDSA-verify (sig OK against committed key; keychain pubkey == committed `SUPublicEDKey`).\n\n## Honest depth limit\nThe GUI **install + relaunch** hop is not driven headlessly (needs a logged-in session + a user click; `SUAllowsAutomaticUpdates=false` prompts) — that's the maintainer's confirmation on the first productio"
+}

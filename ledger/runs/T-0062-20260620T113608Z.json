@@ -1,0 +1,63 @@
+{
+  "task": "T-0062",
+  "ts": "2026-06-20T11:36:08Z",
+  "pre_sha": "5d2789cd2832497cf608c71c30f9ad2ed4aa598a",
+  "session_id": "fee2293a-d122-401b-add8-c9ac81686fe4",
+  "is_error": false,
+  "num_turns": 7,
+  "duration_ms": 61198,
+  "total_cost_usd": 1.9806852500000003,
+  "usage": {
+    "input_tokens": 1409,
+    "cache_creation_input_tokens": 140825,
+    "cache_read_input_tokens": 782082,
+    "output_tokens": 2559,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 140825,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 668,
+        "cache_read_input_tokens": 155884,
+        "cache_creation_input_tokens": 571,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 571
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-opus-4-8": {
+      "inputTokens": 1409,
+      "outputTokens": 2559,
+      "cacheReadInputTokens": 782082,
+      "cacheCreationInputTokens": 140825,
+      "webSearchRequests": 0,
+      "costUSD": 1.8703110000000003,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    },
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 3,
+      "outputTokens": 316,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 87033,
+      "webSearchRequests": 0,
+      "costUSD": 0.11037425000000001,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    }
+  },
+  "result": "Resume #2 target met. The signed release app is built off merged `main` and verified.\n\n## Signed release `Zavi.app` — ready for swap-in\n\n**Absolute path:**\n```\n/Users/h/Projects/zavi-mac/.build/release/Zavi.app\n```\n\n### Verification (all completion conditions ✓)\n| Check | Result |\n|---|---|\n| Built off clean `origin/main` | `HEAD == origin/main == 02f1537` (hard-reset, contains fix `5d2789c`) |\n| Build command | `scripts/make-app.sh release` (whisper fetched, `ZAVI_SIGN_IDENTITY` sourced from `scripts/local.env`) |\n| Bundle id | `Identifier=com.zavi.app` |\n| Signing authority | `Authority=Developer ID Application: Himanshu Kumar (AR8U26HF34)` → Developer ID CA → Apple Root CA · `TeamIdentifier=AR8U26HF34` |\n| Hardened runtime | `flags=0x10000(runtime)` |\n| Strict verify | `codesign --verify --strict` → *valid on disk · satisfies its Designated Requirement* |\n| Freshness | mtime `17:05:32` vs now `17:05:44` (just built) |\n\nHeld to scope — **not** notarized, **no** version bump, **no** DMG, **no** GitHub release, **nothing pushed**; the working tree is clean `origin/main`. (Un-notarized is expected/fine for a local manual swap-in — `spctl` would reject for \"not notarized,\" which is not a failure here.)\n\nThe CEO can swap it in with the command `make-app.sh` printed:\n```\nrm -rf /Applications/Zavi.app && cp -R '/Users/h/Projects/zavi-mac/.build/release/Zavi.app' /Applications/ && open /Applications/Zavi.app\n```\nThe user re-grants Microphone/Accessibility if TCC prompts after the swap."
+}

@@ -503,3 +503,9 @@
 {"ts":"2026-06-20T10:57:37Z","event":"dispatch_finished","task":"T-0063","project":"AgentMemory","outcome":"review_ready","status":"review","session":"ee0144be-d9f8-464d-8267-0cf882de10c3","cost_usd":2.3517107499999996}
 {"ts":"2026-06-20T10:57:37Z","event":"run_usage","task":"T-0063","project":"AgentMemory","session":"ee0144be-d9f8-464d-8267-0cf882de10c3","model":"claude-haiku-4-5-20251001+claude-opus-4-8","tokens_in":2195198,"tokens_out":12989,"cost_usd":2.3517107499999996}
 {"ts":"2026-06-20T11:06:48Z","event":"status_changed","task":"T-0063","project":"AgentMemory","from":"review","to":"done","reason":"dual-schema frontmatter parser fix landed in AgentMemory (3ca2b9a+0b6a59f) + re-vendored; gates verifier VERIFIED / code-reviewer PASS / memory-keeper FRESH"}
+{"ts":"2026-06-20T11:35:02Z","event":"dispatch_resumed","task":"T-0062","project":"zavi-mac","session":"fee2293a-d122-401b-add8-c9ac81686fe4","permission_mode":"bypassPermissions","model":"claude-opus-4-8"}
+{"ts":"2026-06-20T11:36:08Z","event":"dispatch_finished","task":"T-0062","project":"zavi-mac","outcome":"review_ready","status":"review","session":"fee2293a-d122-401b-add8-c9ac81686fe4","cost_usd":1.9806852500000003}
+{"ts":"2026-06-20T11:36:08Z","event":"run_usage","task":"T-0062","project":"zavi-mac","session":"fee2293a-d122-401b-add8-c9ac81686fe4","model":"claude-haiku-4-5-20251001+claude-opus-4-8","tokens_in":924316,"tokens_out":2559,"cost_usd":1.9806852500000003}
+{"ts":"2026-06-20T12:09:10Z","event":"task_created","task":"T-0064","project":"zostly-ecommerce-growth-os"}
+{"ts":"2026-06-20T12:10:39Z","event":"dispatch_started","task":"T-0064","project":"zostly-ecommerce-growth-os","agent":"default","permission_mode":"bypassPermissions"}
+{"ts":"2026-06-20T12:36:01Z","event":"usertask_status","task":"U-0004","project":"-","to":"done"}

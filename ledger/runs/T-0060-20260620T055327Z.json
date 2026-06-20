@@ -1,0 +1,63 @@
+{
+  "task": "T-0060",
+  "ts": "2026-06-20T05:53:27Z",
+  "pre_sha": "8dfe547bcee4454305272be1a7342161227d3921",
+  "session_id": "6db54ae2-0d0d-42f2-93f2-880a7d56894e",
+  "is_error": false,
+  "num_turns": 56,
+  "duration_ms": 675497,
+  "total_cost_usd": 4.099539000000001,
+  "usage": {
+    "input_tokens": 7912,
+    "cache_creation_input_tokens": 98126,
+    "cache_read_input_tokens": 4284554,
+    "output_tokens": 37339,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 98126,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1068,
+        "cache_read_input_tokens": 113219,
+        "cache_creation_input_tokens": 537,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 537
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 2842,
+      "outputTokens": 25,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.002967,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    },
+    "claude-opus-4-8": {
+      "inputTokens": 7912,
+      "outputTokens": 37339,
+      "cacheReadInputTokens": 4284554,
+      "cacheCreationInputTokens": 98126,
+      "webSearchRequests": 0,
+      "costUSD": 4.096572000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "I've completed all the work that the environment permits. Here's where things stand.\n\n## Done & verified\n\n**Steps 1, 1b — script changes (committed `dafc1a9`, `61f6cf3`):**\n- `make-app.sh`: `ZAVI_ALLOW_NO_FEED=1` opt-out skips the notarize-requires-feed guard, stamps an empty `SUFeedURL`, prints a dormant-build line. Default stays fail-loud.\n- `make-app.sh` + `make-dmg.sh`: ASC API-key notarization branch (`--key/--key-id/--issuer`), **preferred** over profile/Apple-ID, which remain as fallbacks.\n- `release.sh`: dormant mode skips the `ZAVI_FEED_BASE` gate + appcast/zip-enclosure, accepts the ASC-key trio as valid creds, prints the \"DORMANT RELEASE\" banner.\n- `scripts/local.env` (gitignored — confirmed): added the ASC key path + key-id + issuer.\n- **Bug found & fixed**: `make-dmg.sh` verified the DMG with `spctl -t open`, which false-rejects an un-quarantined producer-side DMG as \"Insufficient Context\" — it aborted the first run *after* both notarizations succeeded. The atomic trap reverted cleanly (no stray commit). Switched to `-t install`.\n\n**Step 2 — release cut (committed `b9a7668` `release: v0.2.0 (build 2)`):**\n- Plist bumped to `0.2.0` / `CFBundleVersion 2`. App + DMG both notarized **Accepted** and stapled via the ASC key.\n- `dist/Zavi-0.2.0.dmg`: `stapler validate` ✅, `spctl -a -vvv -t install` → **accepted, source=Notarized Developer ID** ✅.\n\n**Step 5 — docs + memory (committed `f84298a`):** `RELEASING.md` dormant-mode + ASC-key sections; ADR 0003 addendum; repo-map; recurring-failures #10 (the spctl gotcha). Frontmatter bumped. `CHANGELOG.agent.md` untouched.\n\n**Step 6 — tests:** `swift test --parallel` → **exit 0** (all 7 targets green).\n\n## Blocked — needs your input\n\n**Steps 3 & 4 (push + GitHub publish)** are blocked: `git push origin main` is **denied by the permission layer on every attempt, including with the sandbox disabled** — a standing block I can't override. The GitHub release depends on `main` being on the remote first, so both outward step"
+}

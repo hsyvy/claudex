@@ -1,0 +1,53 @@
+{
+  "task": "T-0060",
+  "ts": "2026-06-20T05:58:30Z",
+  "pre_sha": "f84298ab4c7fb0b1b2a613faae3c01ca1b16a758",
+  "session_id": "6db54ae2-0d0d-42f2-93f2-880a7d56894e",
+  "is_error": false,
+  "num_turns": 7,
+  "duration_ms": 69315,
+  "total_cost_usd": 1.7193524999999998,
+  "usage": {
+    "input_tokens": 13616,
+    "cache_creation_input_tokens": 117517,
+    "cache_read_input_tokens": 761655,
+    "output_tokens": 3811,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 117517,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 592,
+        "cache_read_input_tokens": 132792,
+        "cache_creation_input_tokens": 355,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 355
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-opus-4-8": {
+      "inputTokens": 13616,
+      "outputTokens": 3811,
+      "cacheReadInputTokens": 761655,
+      "cacheCreationInputTokens": 117517,
+      "webSearchRequests": 0,
+      "costUSD": 1.7193524999999998,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "Done — converted to branch-PR with no main push, no tag, no release.\n\n## Status review\n\n**PR opened:** https://github.com/hsyvy/zavi-mac/pull/18 — `release-v0.2.0 → main`, OPEN\n\nWhat landed where:\n- **Branch `release-v0.2.0`** pushed to origin at `f84298a`, carrying all 4 release commits (`dafc1a9` opt-out + ASC-key, `61f6cf3` spctl fix, `b9a7668` version bump 0.2.0/build 2, `f84298a` docs+memory).\n- **Local `main`** reset to `origin/main` (`8dfe547`) — no longer diverged, never pushed.\n- **`dist/Zavi-0.2.0.dmg`** still present (2.9 MB, untracked/gitignored) — already notarized (Accepted) + stapled, `stapler validate` + `spctl -a -t install` both pass. Not in the PR.\n\nNo rebuild/re-notarize was done. No tag, no GitHub release, no main push.\n\n**Next (your hands):**\n1. Merge PR #18.\n2. *Then* create the GitHub release + attach the DMG (the separate post-merge step):\n   ```\n   gh release create v0.2.0 dist/Zavi-0.2.0.dmg -R hsyvy/zavi-mac \\\n     --title \"Zavi v0.2.0\" \\\n     --notes \"<bundled Sparkle, auto-update INACTIVE this build, manual install — open DMG, drag to /Applications>\"\n   ```\n\nThe earlier denials were the kit guard on direct main pushes, now confirmed and worked around. The blocker in `.claude/state/QUESTIONS.md` is checked off, and the receipt is `review_ready`."
+}

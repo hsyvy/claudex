@@ -452,3 +452,20 @@
 {"ts":"2026-06-20T04:36:06Z","event":"run_usage","task":"T-0059","project":"zavi-mac","session":"e24befce-858d-488b-bea4-8e4f4ce2467c","model":"claude-haiku-4-5-20251001+claude-opus-4-8","tokens_in":1406386,"tokens_out":3199,"cost_usd":3.0894235}
 {"ts":"2026-06-20T04:37:35Z","event":"status_changed","task":"T-0059","project":"zavi-mac","from":"review","to":"done","reason":"all gates resolved+re-verified by execution: verifier VERIFIED, security PASS, memory FRESH, code-reviewer+codex blockers fixed across 4 cycles"}
 {"ts":"2026-06-20T04:37:36Z","event":"usertask_status","task":"U-0002","project":"-","to":"done"}
+{"ts":"2026-06-20T05:37:54Z","event":"task_created","task":"T-0060","project":"zavi-mac"}
+{"ts":"2026-06-20T05:42:10Z","event":"dispatch_started","task":"T-0060","project":"zavi-mac","agent":"default","permission_mode":"bypassPermissions","model":"claude-opus-4-8"}
+{"ts":"2026-06-20T05:53:27Z","event":"dispatch_finished","task":"T-0060","project":"zavi-mac","outcome":"blocked_needs_input","status":"blocked-needs-input","session":"6db54ae2-0d0d-42f2-93f2-880a7d56894e"}
+{"ts":"2026-06-20T05:53:28Z","event":"question_opened","task":"T-0060","project":"zavi-mac","question":"Q-0001"}
+{"ts":"2026-06-20T05:53:28Z","event":"run_usage","task":"T-0060","project":"zavi-mac","session":"6db54ae2-0d0d-42f2-93f2-880a7d56894e","model":"claude-haiku-4-5-20251001+claude-opus-4-8","tokens_in":4390592,"tokens_out":37339,"cost_usd":4.099539000000001}
+{"ts":"2026-06-20T05:57:19Z","event":"dispatch_resumed","task":"T-0060","project":"zavi-mac","session":"6db54ae2-0d0d-42f2-93f2-880a7d56894e","permission_mode":"bypassPermissions","model":"claude-opus-4-8"}
+{"ts":"2026-06-20T05:58:30Z","event":"dispatch_finished","task":"T-0060","project":"zavi-mac","outcome":"review_ready","status":"review","session":"6db54ae2-0d0d-42f2-93f2-880a7d56894e","cost_usd":1.7193524999999998}
+{"ts":"2026-06-20T05:58:30Z","event":"run_usage","task":"T-0060","project":"zavi-mac","session":"6db54ae2-0d0d-42f2-93f2-880a7d56894e","model":"claude-opus-4-8","tokens_in":892788,"tokens_out":3811,"cost_usd":1.7193524999999998}
+{"ts":"2026-06-20T05:59:25Z","event":"codex_review_started","project":"zavi-mac","task":"T-0060","range":"origin/main..origin/release-v0.2.0","effort":"high"}
+{"ts":"2026-06-20T06:02:00Z","event":"codex_review_done","project":"zavi-mac","task":"T-0060","range":"origin/main..origin/release-v0.2.0","range_src":"explicit","effort":"high","verdict":"FAIL","blockers":1,"minors":0,"rc":0,"run":"codex-review-T-0060-20260620T060200Z-61373.md"}
+{"ts":"2026-06-20T06:06:30Z","event":"dispatch_resumed","task":"T-0060","project":"zavi-mac","session":"6db54ae2-0d0d-42f2-93f2-880a7d56894e","permission_mode":"bypassPermissions","model":"claude-opus-4-8"}
+{"ts":"2026-06-20T06:13:44Z","event":"dispatch_finished","task":"T-0060","project":"zavi-mac","outcome":"review_ready","status":"review","session":"6db54ae2-0d0d-42f2-93f2-880a7d56894e","cost_usd":5.142425500000001}
+{"ts":"2026-06-20T06:13:44Z","event":"run_usage","task":"T-0060","project":"zavi-mac","session":"6db54ae2-0d0d-42f2-93f2-880a7d56894e","model":"claude-opus-4-8","tokens_in":5625356,"tokens_out":26325,"cost_usd":5.142425500000001}
+{"ts":"2026-06-20T06:22:21Z","event":"dispatch_resumed","task":"T-0060","project":"zavi-mac","session":"6db54ae2-0d0d-42f2-93f2-880a7d56894e","permission_mode":"bypassPermissions","model":"claude-opus-4-8"}
+{"ts":"2026-06-20T06:24:05Z","event":"dispatch_finished","task":"T-0060","project":"zavi-mac","outcome":"review_ready","status":"review","session":"6db54ae2-0d0d-42f2-93f2-880a7d56894e","cost_usd":3.0083489999999995}
+{"ts":"2026-06-20T06:24:05Z","event":"run_usage","task":"T-0060","project":"zavi-mac","session":"6db54ae2-0d0d-42f2-93f2-880a7d56894e","model":"claude-opus-4-8","tokens_in":2314062,"tokens_out":5290,"cost_usd":3.0083489999999995}
+{"ts":"2026-06-20T06:25:53Z","event":"status_changed","task":"T-0060","project":"zavi-mac","from":"review","to":"done","reason":"v0.2.0 dormant release LIVE on GitHub; all gates green (codex P1 fixed+verified, memory FRESH); hardening on PR #19 verified+open for user merge"}

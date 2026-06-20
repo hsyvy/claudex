@@ -1,0 +1,53 @@
+{
+  "task": "T-0060",
+  "ts": "2026-06-20T06:24:05Z",
+  "pre_sha": "cdc41d1fa88ea0cb9c3f82f4f1abca987271ab97",
+  "session_id": "6db54ae2-0d0d-42f2-93f2-880a7d56894e",
+  "is_error": false,
+  "num_turns": 12,
+  "duration_ms": 101876,
+  "total_cost_usd": 3.0083489999999995,
+  "usage": {
+    "input_tokens": 1367,
+    "cache_creation_input_tokens": 180307,
+    "cache_read_input_tokens": 2132388,
+    "output_tokens": 5290,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 180307,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 721,
+        "cache_read_input_tokens": 195322,
+        "cache_creation_input_tokens": 615,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 615
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-opus-4-8": {
+      "inputTokens": 1367,
+      "outputTokens": 5290,
+      "cacheReadInputTokens": 2132388,
+      "cacheCreationInputTokens": 180307,
+      "webSearchRequests": 0,
+      "costUSD": 3.0083489999999995,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "Done — doc-only fix to `.agent-memory/_index/current.md`, committed and pushed to PR #19.\n\n## What changed (single file, commit `2058a9f`)\n\n1. **Status (~line 22):** `8dfe547 (Merge PR #17)` → `1848905 (Merge PR #18)`; now states the **full** Sparkle work is merged — PR #16 (in-app updater), #17 (release pipeline), #18 (v0.2.0 dormant prep), #19 (hardening). Dropped \"v0.1.0 is current\" — v0.2.0 is current, v0.1.0 is the prior tag.\n2. **In flight block:** removed the false \"awaiting merge / no tag-release created yet\" v0.2.0 bullet; replaced with the **SHIPPED 2026-06-20** line — PR #18 merged, GitHub release v0.2.0 published with the notarized+stapled DMG, dormant (`SUFeedURL` empty → auto-update INACTIVE), how to activate later, plus pointers to ADR 0003 and recurring-failures #10.\n3. **PR #19 not framed as in-flight:** added PR #18 and #19 to the \"Merged to `main`\" list; the dormant-feed hardening reads as part of the merged Sparkle work.\n4. **Frontmatter:** `last_verified: 2026-06-20`, `source_commit: cdc41d1` (release-v0.2.0 tip at edit time).\n\n## Verification\n- Residual-staleness grep (`8dfe547` / \"PR open\" / \"awaiting merge\" / \"no tag/release\" / \"v0.1.0 is current\") → **none**.\n- Only `current.md` is in the diff (21 insertions / 19 deletions); **no other file touched**.\n- Tracked tree **clean** after commit (the two `??` entries are hook-owned `CHANGELOG.agent.md` + `memory/`, untracked — not mine).\n- Pushed `cdc41d1..2058a9f` (fast-forward, no force); branch synced with origin; **PR #19 OPEN, 5 commits**.\n\nNo code, no rebuild, no tag/release, no main push."
+}

@@ -1,0 +1,53 @@
+{
+  "task": "T-0060",
+  "ts": "2026-06-20T06:13:44Z",
+  "pre_sha": "8dfe547bcee4454305272be1a7342161227d3921",
+  "session_id": "6db54ae2-0d0d-42f2-93f2-880a7d56894e",
+  "is_error": false,
+  "num_turns": 34,
+  "duration_ms": 432363,
+  "total_cost_usd": 5.142425500000001,
+  "usage": {
+    "input_tokens": 14259,
+    "cache_creation_input_tokens": 169206,
+    "cache_read_input_tokens": 5441891,
+    "output_tokens": 26325,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 169206,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1079,
+        "cache_read_input_tokens": 184616,
+        "cache_creation_input_tokens": 220,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 220
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-opus-4-8": {
+      "inputTokens": 14259,
+      "outputTokens": 26325,
+      "cacheReadInputTokens": 5441891,
+      "cacheCreationInputTokens": 169206,
+      "webSearchRequests": 0,
+      "costUSD": 5.142425500000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "All five fixes are done, verified, and on `release-v0.2.0` → **PR #19** (OPEN, 4 commits, base `main`). I did not push main, tag, or create a GitHub release. The v0.2.0 DMG was untouched.\n\n## What changed (one commit each)\n\n| Fix | Commit | Result |\n|---|---|---|\n| **1 [P1]** dormant force-empties `SUFeedURL` | `ef55183` | `make-app.sh` forces `FEED_URL=\"\"` under the opt-out (ignoring ambient `ZAVI_SPARKLE_FEED_URL`); `release.sh` also blanks it for the subprocess |\n| **2** memory `current.md` → ground truth | `1011ab2` | origin/main @ PR #17, both Sparkle phases merged, v0.2.0 dormant, stale \"PR open\" bullets removed, PRs #16/#17 added |\n| **3+4** redact ASC ids + gitignore `*.p8` | `8112502` | ADR 0003 ids → placeholders; `**/*.p8` + `**/private_keys/` added |\n| **5** restore `Info.plist` comments | `cdc41d1` | rationale comments back; all values identical; `plutil -lint` OK |\n\n## Verification (evidence)\n- **FIX 1 proof:** `ZAVI_ALLOW_NO_FEED=1 ZAVI_SPARKLE_FEED_URL=https://example.com/appcast.xml ./scripts/make-app.sh release` → built app's `SUFeedURL=[]` (empty, not example.com).\n- `plutil -lint Resources/Info.plist` → **OK**; PlistBuddy reads every key (0.2.0 / build 2 / empty `SUFeedURL` / `SUPublicEDKey` intact).\n- `swift test --parallel` → **exit 0** (green).\n- `git grep` for the real key-id/issuer in HEAD's tracked tree → **NONE**; `scripts/local.env` confirmed gitignored.\n- `dist/Zavi-0.2.0.dmg` byte-for-byte **unchanged** (`sha256 e8143c52…`).\n\n## Two things to flag\n\n1. **You merged PR #18 while I was working.** `origin/main` advanced `8dfe547 → 18489057` (it now contains the original 4 release commits). Pushing my fix commits to `release-v0.2.0` did **not** reopen the merged PR, so I opened a fresh **PR #19** for them — that's the only way to land them in `main` under the kit guard. They are robustness/hygiene only and don't alter the already-built v0.2.0 DMG, so the GitHub-release publish for v0.2.0 can proceed independently whenever you're ready.\n\n2. *"
+}

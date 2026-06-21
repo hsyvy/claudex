@@ -1,0 +1,63 @@
+{
+  "task": "T-0066",
+  "ts": "2026-06-21T07:19:37Z",
+  "pre_sha": "02f1537ed7e0ca7d1bd8791818e39944b3837a99",
+  "session_id": "b167a249-84c5-4fbf-81c8-0bf1954423f2",
+  "is_error": false,
+  "num_turns": 9,
+  "duration_ms": 69621,
+  "total_cost_usd": 1.3225995000000002,
+  "usage": {
+    "input_tokens": 12466,
+    "cache_creation_input_tokens": 75855,
+    "cache_read_input_tokens": 700413,
+    "output_tokens": 3386,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 75855,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 635,
+        "cache_read_input_tokens": 90930,
+        "cache_creation_input_tokens": 555,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 555
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-opus-4-8": {
+      "inputTokens": 12466,
+      "outputTokens": 3386,
+      "cacheReadInputTokens": 700413,
+      "cacheCreationInputTokens": 75855,
+      "webSearchRequests": 0,
+      "costUSD": 1.2557365000000003,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    },
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 3,
+      "outputTokens": 304,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 52272,
+      "webSearchRequests": 0,
+      "costUSD": 0.06686299999999999,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    }
+  },
+  "result": "Done. The memory-keeper STALE gap is fixed.\n\n## Summary\n\nUpdated `.agent-memory/codebase/repo-map.md`'s build/package section (commit `fc3167a`, pushed to `harden-make-app` → updates PR #21):\n\n- **Compile-before-package contract** — documents that `make-app.sh` now runs `swift build -c $CONFIG` itself before assembling the bundle on the default path, so `make-app.sh release` can never wrap a stale `.build/release` (the T-0062 incident).\n- **`ZAVI_BIN` exception** — the compile is skipped only when `ZAVI_BIN` is explicitly set (multi-arch/universal path; binary trusted, not clobbered; missing-binary guard still fail-louds).\n- **Verify-by-CONTENT note** — a packaged binary is current only if `strings -a <app>/Contents/MacOS/zavi-app | grep -c FrameAccumulator` > 0, **not** sha/codesign (which prove identity/provenance, not currency).\n- **Provenance-literal discriminator** — `AudioCapture.start()` emits the release-greppable `audio[s] capture-lifecycle fix active; session=…` as a second discriminator (small-string `audio[s…]` tags don't survive `-O`).\n- **Forward-pointer** to `maintenance/recurring-failures.md` #12 (and #11).\n- Frontmatter bumped: `last_verified: 2026-06-21`, `source_commit: harden-make-app`.\n\n**Completion gate verified:** `git grep -c 'compiles before packaging' origin/harden-make-app -- .agent-memory/codebase/repo-map.md` → **1** (> 0).\n\nThe change is docs-only (no source/test impact). The repo-map contract now reflects the landed make-app.sh hardening, resolving the staleness memory-keeper flagged."
+}

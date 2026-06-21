@@ -15,4 +15,3 @@
 | T-0035 | zavi-mac | failed | Fix macOS-26 DashboardView executor crash: split SessionController observed-state from controller |
 | T-0040 | zavi-mac | failed | "Ship stable offline dictation (no LLM post-processing) for macOS 26: main + audio fix" |
 | T-0050 | reflect-arrow-out | open | Onboarding clears celebrate too: 🎉 header + continuous confetti + celebratory subtitle on the (calm) onboarding win card; hearts/badge stay campaign-only |
-| T-0064 | zostly-ecommerce-growth-os | dispatched | Rebuild landing page from imported Claude Design (Zostly Landing) — Request Early Access → Calendly |

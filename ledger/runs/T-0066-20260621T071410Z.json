@@ -1,0 +1,63 @@
+{
+  "task": "T-0066",
+  "ts": "2026-06-21T07:14:10Z",
+  "pre_sha": "0187d08875bf4531fbe60e96dd8cc4e453a70dcd",
+  "session_id": "b167a249-84c5-4fbf-81c8-0bf1954423f2",
+  "is_error": false,
+  "num_turns": 26,
+  "duration_ms": 264510,
+  "total_cost_usd": 1.58985525,
+  "usage": {
+    "input_tokens": 18355,
+    "cache_creation_input_tokens": 55191,
+    "cache_read_input_tokens": 1145197,
+    "output_tokens": 13017,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 55191,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 131,
+        "output_tokens": 796,
+        "cache_read_input_tokens": 58521,
+        "cache_creation_input_tokens": 12300,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 12300
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 708,
+      "outputTokens": 356,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 36527,
+      "webSearchRequests": 0,
+      "costUSD": 0.048146749999999995,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    },
+    "claude-opus-4-8": {
+      "inputTokens": 18355,
+      "outputTokens": 13017,
+      "cacheReadInputTokens": 1145197,
+      "cacheCreationInputTokens": 55191,
+      "webSearchRequests": 0,
+      "costUSD": 1.5417085000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "Done. All goal conditions are met.\n\n## Summary\n\n**PR:** https://github.com/hsyvy/zavi-mac/pull/21 — base `main`, title \"harden(release): make-app.sh compiles before packaging + provenance marker\"\n\n**Branch `harden-make-app`** (off `origin/main`, based at the formerly-orphan `0187d08` so the provenance marker rides along):\n\n1. **`make-app.sh` compiles before packaging** (`scripts/make-app.sh:42-62`). On the default path it now runs `swift build -c \"$CONFIG\"` itself before packaging — a `make-app.sh release` can never wrap a stale `.build/release`. The `ZAVI_BIN` override (universal-binary path) is preserved untouched: when set explicitly, the caller's multi-arch binary is trusted and auto-build is skipped. Missing-binary guard, signing, `set -euo pipefail`, and all bundle steps unchanged.\n\n2. **Provenance marker preserved** — commit `0187d08` is the base of the branch (no longer a local-only divergence).\n\n3. **`recurring-failures.md` #12** added documenting the stale-package trap + build-then-verify-by-content recipe; `last_verified`/`source_commit` bumped.\n\n**Self-test (proves the hardening, recorded in PR body):** with the hardened script and no manual rebuild between steps —\n- baseline release: `FrameAccumulator` = 1\n- add temp marker `ZAVI_STALECHECK_DISCRIMINATOR_7Q3X` → run `make-app.sh release`: script auto-recompiled, packaged binary shows **marker = 1**, `FrameAccumulator` = 1, `watchdog` = 16\n- remove temp marker → run again: **marker = 0**, `FrameAccumulator` = 1\n- `ZAVI_BIN` set → logged \"trusting caller-provided binary, skipping auto-build\" (no recompile)\n\n**Green:** `swift build` ✅, `swift test` ✅ (87 executed, 1 skipped, 0 failures).\n\n**Local `main` reconciled:** reset hard to `origin/main` (`02f1537`); `git log --oneline origin/main..main` is **empty** — the orphan `0187d08` no longer diverges (its content lives on the PR branch).\n\nNo notarization, version bump, or release was performed."
+}

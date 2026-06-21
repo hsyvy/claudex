@@ -1,0 +1,63 @@
+{
+  "task": "T-0062",
+  "ts": "2026-06-21T03:17:37Z",
+  "pre_sha": "02f1537ed7e0ca7d1bd8791818e39944b3837a99",
+  "session_id": "fee2293a-d122-401b-add8-c9ac81686fe4",
+  "is_error": false,
+  "num_turns": 21,
+  "duration_ms": 551257,
+  "total_cost_usd": 4.7086275,
+  "usage": {
+    "input_tokens": 1697,
+    "cache_creation_input_tokens": 187789,
+    "cache_read_input_tokens": 3711094,
+    "output_tokens": 33282,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 187789,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1250,
+        "cache_read_input_tokens": 202561,
+        "cache_creation_input_tokens": 858,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 858
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-opus-4-8": {
+      "inputTokens": 1697,
+      "outputTokens": 33282,
+      "cacheReadInputTokens": 3711094,
+      "cacheCreationInputTokens": 187789,
+      "webSearchRequests": 0,
+      "costUSD": 4.573972,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    },
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 3,
+      "outputTokens": 616,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 105258,
+      "webSearchRequests": 0,
+      "costUSD": 0.1346555,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    }
+  },
+  "result": "Resume #3 target met — a signed `com.zavi.app` release `.app` whose **binary content** verifiably contains the fix.\n\n## Signed release `Zavi.app` — contains the fix (content-verified)\n\n**Absolute path:**\n```\n/Users/h/Projects/zavi-mac/.build/release/Zavi.app\n```\n\n### Root cause of the stale `c59a2bba` ship\n`scripts/make-app.sh` **never compiles** — lines 42–45 just check that `.build/<config>/zavi-app` exists and package whatever's there. The prior release packaged an old pre-fix `.build/release` binary. Fixed by **nuking + forcing a clean compile** before packaging.\n\n### What I did\n1. `git reset --hard origin/main` → `02f1537`; confirmed fix in source (`audio[s`×4, `FrameAccumulator.swift` + `CaptureWatchdog.swift` present).\n2. `rm -rf .build/release .build/*/release` (+ any stale `release/Zavi.app`).\n3. `swift build -c release` (fresh 8.3s compile, relinked `zavi-app`).\n4. `scripts/make-app.sh release` with `ZAVI_SIGN_IDENTITY` from `local.env`.\n\n### OUTPUT-binary self-verification (`…/Contents/MacOS/zavi-app`)\n| `strings -a … | grep -Fc` | count | required |\n|---|---|---|\n| `audio[s` | **1** | > 0 ✓ |\n| `watchdog` | **15** | > 0 ✓ |\n| `FrameAccumulator` | **1** | > 0 ✓ |\n\n- `codesign`: `Identifier=com.zavi.app`, `flags=0x10000(runtime)` (hardened), `Authority=Developer ID Application: Himanshu Kumar (AR8U26HF34)`, `--verify --strict` **PASS**.\n- binary **sha256** `87d4faafa1142115d6ad3a8d212a46ec622de5b218637075516fd7893d549cc5`; mtime fresh.\n\n### One thing you need to know (honest flag)\nThe `audio[s` per-session tag is a **7-byte Swift small string** — under release `-O` the optimizer inlines it as a split immediate, so an optimized binary has **zero** contiguous `audio[s` bytes (proven via forward/reversed/hex search; debug showed 1 only by accident of `-Onone`). The true discriminators `watchdog`/`FrameAccumulator` were already present (and were 0 in the stale `c59a2bba`), so the fix *was* compiled in — but `strings | grep 'audio[s'` would have stayed 0 foreve"
+}

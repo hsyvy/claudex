@@ -1,0 +1,63 @@
+{
+  "task": "T-0067",
+  "ts": "2026-06-21T08:21:26Z",
+  "pre_sha": "8cda8f29eb92725d0456e6321dbd8b090212ef32",
+  "session_id": "101fba0b-49a8-4ace-8654-bfe107c5c128",
+  "is_error": false,
+  "num_turns": 12,
+  "duration_ms": 83304,
+  "total_cost_usd": 2.2618525000000007,
+  "usage": {
+    "input_tokens": 1536,
+    "cache_creation_input_tokens": 131021,
+    "cache_read_input_tokens": 1449814,
+    "output_tokens": 4247,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 131021,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 131,
+        "output_tokens": 425,
+        "cache_read_input_tokens": 146252,
+        "cache_creation_input_tokens": 399,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 399
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-opus-4-8": {
+      "inputTokens": 1536,
+      "outputTokens": 4247,
+      "cacheReadInputTokens": 1449814,
+      "cacheCreationInputTokens": 131021,
+      "webSearchRequests": 0,
+      "costUSD": 2.1489720000000005,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    },
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 3,
+      "outputTokens": 300,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 89102,
+      "webSearchRequests": 0,
+      "costUSD": 0.11288050000000001,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    }
+  },
+  "result": "Done. The remaining memory-keeper fix is landed and pushed.\n\n**What changed** (`.agent-memory/codebase/architecture.md`):\n- The \"Conversion event\" bullet (line ~89) now states the union is `nav | hero | final-cta` — the stale `design-partner` value is gone, with a brief note that it was removed in the single \"Book a Demo\" unification (4 live `DemoButton` instances).\n- Frontmatter bumped: `last_verified: 2026-06-21`, `source_commit: 8cda8f2` (in range `884010f..8cda8f2`).\n\n**Verification** (both goal conditions pass):\n- `git grep -n design-partner web/single-book-a-demo-cta -- .agent-memory/codebase/architecture.md` → returns nothing (exit 1). The explanatory note was reworded to avoid reintroducing the literal token.\n- `git log --oneline 8cda8f2..web/single-book-a-demo-cta` → shows new commit `e1fd087`.\n- Pushed: `origin/web/single-book-a-demo-cta` tip is now `e1fd087`, updating PR #1.\n\nThe auto-managed `CHANGELOG.agent.md` tail was folded into the same commit (it's hook-written; left to ride)."
+}

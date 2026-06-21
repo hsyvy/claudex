@@ -1,0 +1,63 @@
+{
+  "task": "T-0067",
+  "ts": "2026-06-21T08:13:47Z",
+  "pre_sha": "884010f59bf2962545caa340076591da18911074",
+  "session_id": "101fba0b-49a8-4ace-8654-bfe107c5c128",
+  "is_error": false,
+  "num_turns": 99,
+  "duration_ms": 642976,
+  "total_cost_usd": 5.901888250000001,
+  "usage": {
+    "input_tokens": 19786,
+    "cache_creation_input_tokens": 120492,
+    "cache_read_input_tokens": 7195585,
+    "output_tokens": 35870,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 120492,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 783,
+        "cache_read_input_tokens": 135655,
+        "cache_creation_input_tokens": 472,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 472
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 717,
+      "outputTokens": 501,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 80219,
+      "webSearchRequests": 0,
+      "costUSD": 0.10349575,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    },
+    "claude-opus-4-8[1m]": {
+      "inputTokens": 19786,
+      "outputTokens": 35870,
+      "cacheReadInputTokens": 7195585,
+      "cacheCreationInputTokens": 120492,
+      "webSearchRequests": 0,
+      "costUSD": 5.7983925,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "Done. Both changes shipped on branch `web/single-book-a-demo-cta` with PR [#1](https://github.com/hsyvy/zostly-ecommerce-growth-os/pull/1) open against `main`.\n\n## What landed\n\n**Part A — Single \"Book a Demo\" CTA** (commit `11127a0`)\n- `DemoButton` default label → `Book a Demo`; nav (desktop + mobile), hero, and final all read `Book a Demo`.\n- Removed the hero `See How It Operates →` anchor (container rebalanced to one left-aligned CTA) and the final `Join the Design Partner Program` ghostDark button (rebalanced to one centered CTA).\n- Dropped the unused `design-partner` from the `CtaLocation` union; updated the `site.ts`/`DemoButton` comments that named the old strings.\n- Result: exactly **4** `DemoButton` instances, all wired to `DEMO_URL`.\n\n**Part B — Zero em-dashes under `web/src`** (commit `7416414`)\n- Reworded prose/SEO copy with natural punctuation; numbered eyebrows now use a uniform ` · ` (e.g. `04 · Agents at work`); titles use a colon (`Zostly: …`); code comments use plain hyphens. Hyphens, `--css-vars`, and `→` arrows untouched. No en-dashes existed.\n\n**Memory + screenshots** (commit `8cda8f2`)\n- Updated `conventions.md` CTA rule (4 instances, `Book a Demo`, `design-partner` removed) + a new copy-style note; logged it in `_index/current.md`; bumped `last_verified`/`source_commit`; refreshed all three `web/.design/` screenshots.\n\n## Verification\n- `npm run lint` → exit 0, `npm run build` → exit 0 (ran lint separately, per Next 16 gotcha).\n- `grep -rn $'—' web/src` → empty; old CTA strings → empty.\n- `/browse` QA @ 1440 / 768 / 390: single balanced `Book a Demo` in nav/hero/final, no visible em-dashes, `scrollWidth <= innerWidth` (no overflow), no console errors.\n\nThe `CHANGELOG.agent.md` tail remains uncommitted as expected (hook-managed)."
+}

@@ -1,0 +1,63 @@
+{
+  "task": "T-0067",
+  "ts": "2026-06-21T08:18:36Z",
+  "pre_sha": "8cda8f29eb92725d0456e6321dbd8b090212ef32",
+  "session_id": "101fba0b-49a8-4ace-8654-bfe107c5c128",
+  "is_error": false,
+  "num_turns": 3,
+  "duration_ms": 36651,
+  "total_cost_usd": 1.50774825,
+  "usage": {
+    "input_tokens": 1390,
+    "cache_creation_input_tokens": 122106,
+    "cache_read_input_tokens": 287833,
+    "output_tokens": 1209,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 122106,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 528,
+        "output_tokens": 438,
+        "cache_read_input_tokens": 136499,
+        "cache_creation_input_tokens": 1237,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1237
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-opus-4-8": {
+      "inputTokens": 1390,
+      "outputTokens": 1209,
+      "cacheReadInputTokens": 287833,
+      "cacheCreationInputTokens": 122106,
+      "webSearchRequests": 0,
+      "costUSD": 1.4021515,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    },
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 3,
+      "outputTokens": 407,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 82847,
+      "webSearchRequests": 0,
+      "costUSD": 0.10559675,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    }
+  },
+  "result": "The goal is already fully met — all conditions verified just now:\n\n- **Branch + PR**: `web/single-book-a-demo-cta` pushed; PR [#1](https://github.com/hsyvy/zostly-ecommerce-growth-os/pull/1) OPEN against `main`.\n- **Single \"Book a Demo\" CTA**: exactly 4 `DemoButton` instances — nav desktop (`Nav.tsx:34`), nav mobile (`Nav.tsx:87`), hero (`Hero.tsx:40`), final (`FinalCTA.tsx:27`) — all wired to `DEMO_URL`.\n- **Secondary CTAs removed**: grep for \"Join the Design Partner Program\" / \"See How It Operates\" / \"Request Early Access\" returns nothing (exit 1).\n- **Zero em-dashes**: `grep -rn $'—' web/src` returns nothing (exit 1), including `layout.tsx` metadata and the numbered eyebrows (now ` · `).\n- **Lint + build**: both exit 0.\n- **Commits**: `11127a0` (CTA), `7416414` (em-dashes), `8cda8f2` (memory + screenshots).\n\nNothing changed since the prior session's work, so re-running only re-confirmed green. No further action needed."
+}

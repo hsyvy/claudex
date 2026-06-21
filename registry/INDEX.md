@@ -8,4 +8,4 @@
 | zavi-mac | gh:hsyvy/zavi-mac | Native Swift macOS dictation app (PTT voice→text; cloud gRPC + on-device whisper.cpp) | active | registry/zavi-mac.md |
 | dadiAI | gh:hsyvy/dadiAI | In-browser multilingual AI voice companion for elderly Indian parents (LiveKit Agents + Next.js); call→summarize→remember | active | registry/dadiAI.md |
 | AgentMemory | gh:hsyvy/AgentMemory | Project-local agent-memory spec (.agent-memory/): curated MD + JSONL journal; intended default memory substrate for claudex + all managed projects | spec | registry/AgentMemory.md |
-| zostly-ecommerce-growth-os | no-remote | AI Commerce Operating System for Shopify brands: agents (Merchandising/Inventory/Retention/Growth) that identify + execute growth across traffic, conversion, revenue | active | registry/zostly-ecommerce-growth-os.md |
+| zostly-ecommerce-growth-os | gh:hsyvy/zostly-ecommerce-growth-os | AI Commerce Operating System for Shopify brands: agents (Merchandising/Inventory/Retention/Growth) that identify + execute growth across traffic, conversion, revenue | active | registry/zostly-ecommerce-growth-os.md |

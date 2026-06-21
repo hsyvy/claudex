@@ -529,3 +529,17 @@
 {"ts":"2026-06-21T07:19:37Z","event":"dispatch_finished","task":"T-0066","project":"zavi-mac","outcome":"review_ready","status":"review","session":"b167a249-84c5-4fbf-81c8-0bf1954423f2","cost_usd":1.3225995000000002}
 {"ts":"2026-06-21T07:19:37Z","event":"run_usage","task":"T-0066","project":"zavi-mac","session":"b167a249-84c5-4fbf-81c8-0bf1954423f2","model":"claude-haiku-4-5-20251001+claude-opus-4-8","tokens_in":788734,"tokens_out":3386,"cost_usd":1.3225995000000002}
 {"ts":"2026-06-21T07:26:11Z","event":"usertask_status","task":"U-0004","project":"-","to":"done"}
+{"ts":"2026-06-21T07:53:54Z","event":"usertask_created","task":"U-0005","project":"-"}
+{"ts":"2026-06-21T08:00:23Z","event":"task_created","task":"T-0067","project":"zostly-ecommerce-growth-os"}
+{"ts":"2026-06-21T08:00:23Z","event":"usertask_status","task":"U-0005","project":"-","to":"in_progress"}
+{"ts":"2026-06-21T08:03:02Z","event":"dispatch_started","task":"T-0067","project":"zostly-ecommerce-growth-os","agent":"default","permission_mode":"bypassPermissions"}
+{"ts":"2026-06-21T08:13:47Z","event":"dispatch_finished","task":"T-0067","project":"zostly-ecommerce-growth-os","outcome":"review_ready","status":"review","session":"101fba0b-49a8-4ace-8654-bfe107c5c128","cost_usd":5.901888250000001}
+{"ts":"2026-06-21T08:13:47Z","event":"run_usage","task":"T-0067","project":"zostly-ecommerce-growth-os","session":"101fba0b-49a8-4ace-8654-bfe107c5c128","model":"claude-haiku-4-5-20251001+claude-opus-4-8[1m]","tokens_in":7335863,"tokens_out":35870,"cost_usd":5.901888250000001}
+{"ts":"2026-06-21T08:17:58Z","event":"dispatch_resumed","task":"T-0067","project":"zostly-ecommerce-growth-os","session":"101fba0b-49a8-4ace-8654-bfe107c5c128","permission_mode":"bypassPermissions"}
+{"ts":"2026-06-21T08:18:36Z","event":"dispatch_finished","task":"T-0067","project":"zostly-ecommerce-growth-os","outcome":"no_receipt","status":"review","session":"101fba0b-49a8-4ace-8654-bfe107c5c128","cost_usd":1.50774825}
+{"ts":"2026-06-21T08:18:36Z","event":"run_usage","task":"T-0067","project":"zostly-ecommerce-growth-os","session":"101fba0b-49a8-4ace-8654-bfe107c5c128","model":"claude-haiku-4-5-20251001+claude-opus-4-8","tokens_in":411329,"tokens_out":1209,"cost_usd":1.50774825}
+{"ts":"2026-06-21T08:20:01Z","event":"dispatch_resumed","task":"T-0067","project":"zostly-ecommerce-growth-os","session":"101fba0b-49a8-4ace-8654-bfe107c5c128","permission_mode":"bypassPermissions"}
+{"ts":"2026-06-21T08:21:26Z","event":"dispatch_finished","task":"T-0067","project":"zostly-ecommerce-growth-os","outcome":"review_ready","status":"review","session":"101fba0b-49a8-4ace-8654-bfe107c5c128","cost_usd":2.2618525000000007}
+{"ts":"2026-06-21T08:21:26Z","event":"run_usage","task":"T-0067","project":"zostly-ecommerce-growth-os","session":"101fba0b-49a8-4ace-8654-bfe107c5c128","model":"claude-haiku-4-5-20251001+claude-opus-4-8","tokens_in":1582371,"tokens_out":4247,"cost_usd":2.2618525000000007}
+{"ts":"2026-06-21T08:25:57Z","event":"status_changed","task":"T-0067","project":"zostly-ecommerce-growth-os","from":"review","to":"done","reason":"all gates pass (verifier VERIFIED, code-reviewer PASS, memory-keeper FRESH); delivered as PR #1 awaiting user merge"}
+{"ts":"2026-06-21T08:29:27Z","event":"usertask_status","task":"U-0005","project":"-","to":"done"}

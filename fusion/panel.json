@@ -1,0 +1,45 @@
+{
+  "_comment": "Fusion panel roster. bin/fusion.sh executes enabled kind:script legs concurrently; the /fusion skill spawns kind:agent legs via the Agent tool. Add a model family = add a leg (+ a *-consult.sh for a kind:script leg). 1-8 legs.",
+  "legs": [
+    {
+      "id": "codex",
+      "family": "openai",
+      "model": "gpt-5.5",
+      "kind": "script",
+      "cmd": "bin/codex-consult.sh {project} {mode} -",
+      "grounding": "project",
+      "enabled": true,
+      "note": "Read-only Codex panelist via bin/codex-consult.sh. {project}=- runs a clean room; a managed-project name runs grounded in its repo. Reasoning effort from CODEX_EFFORT (default high)."
+    },
+    {
+      "id": "claude",
+      "family": "anthropic",
+      "kind": "agent",
+      "agent_plan": "Plan",
+      "agent_research": "Explore",
+      "grounding": "project",
+      "enabled": true,
+      "note": "Spawned by the /fusion skill via the Agent tool (richer: full CEO + skill context). fusion.sh does NOT run this leg. Use Plan for design/decision questions, Explore for survey/research."
+    },
+    {
+      "id": "claude_headless",
+      "family": "anthropic",
+      "model": "claude -p",
+      "kind": "script",
+      "cmd": "DEFERRED",
+      "grounding": "none",
+      "enabled": false,
+      "note": "Deferred per the Phase-2 panel: a context-poor `claude -p --permission-mode plan` fallback for headless/cron fusion (legs + judge only, no synthesis). Enable + supply an auth-scrubbed cmd (clone bin/review.sh's env-scrub block) when cron demand appears."
+    },
+    {
+      "id": "gemini",
+      "family": "google",
+      "model": "gemini-3-pro",
+      "kind": "script",
+      "cmd": "bin/gemini-consult.sh {project} {mode} -",
+      "grounding": "project",
+      "enabled": false,
+      "note": "Placeholder for a third family. Needs bin/gemini-consult.sh (mirror codex-consult.sh: read-only, single final message, ledger run-file). Flip enabled=true once built."
+    }
+  ]
+}

@@ -556,3 +556,9 @@
 {"ts":"2026-06-21T11:37:45Z","event":"dispatch_finished","task":"T-0069","project":"zostly-ecommerce-growth-os","outcome":"review_ready","status":"review","session":"77b08bd3-c1b5-405b-bf79-5577ac5af0b4","cost_usd":0.7772955000000001}
 {"ts":"2026-06-21T11:37:45Z","event":"run_usage","task":"T-0069","project":"zostly-ecommerce-growth-os","session":"77b08bd3-c1b5-405b-bf79-5577ac5af0b4","model":"claude-haiku-4-5-20251001+claude-opus-4-8[1m]","tokens_in":664629,"tokens_out":6373,"cost_usd":0.7772955000000001}
 {"ts":"2026-06-21T11:39:43Z","event":"status_changed","task":"T-0069","project":"zostly-ecommerce-growth-os","from":"review","to":"done","reason":"PR #2 now MERGEABLE/CLEAN; conflict union-resolved + pushed (59bdd4a); verified on ground truth"}
+{"ts":"2026-06-21T12:34:30Z","event":"codex_consult_started","project":"-","mode":"raw","effort":"high"}
+{"ts":"2026-06-21T12:34:51Z","event":"codex_consult_done","project":"-","mode":"raw","effort":"high","status":"ok","rc":0,"run":"codex-consult-strategy-20260621T123451Z-1990.md"}
+{"ts":"2026-06-21T12:47:41Z","event":"fusion_started","project":"-","mode":"raw","legs":1}
+{"ts":"2026-06-21T12:47:41Z","event":"codex_consult_started","project":"-","mode":"raw","effort":"low"}
+{"ts":"2026-06-21T12:47:48Z","event":"codex_consult_done","project":"-","mode":"raw","effort":"low","status":"ok","rc":0,"run":"codex-consult-strategy-20260621T124748Z-4289.md"}
+{"ts":"2026-06-21T12:47:48Z","event":"fusion_done","project":"-","mode":"raw","legs":1,"ok":1,"statuses":"codex:ok","run":"fusion-strategy-20260621T124748Z-4252.md"}

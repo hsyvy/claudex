@@ -1,5 +1,5 @@
 ---
-last_verified: 2026-06-20
+last_verified: 2026-06-21
 source_commit: 1ccbe07f830725e80090ecc73d43ecae57bbc885
 tracks: []
 owner: ceo
@@ -15,8 +15,10 @@ Prior thread — the project-local memory layer (`.agent-memory/`) — is **ship
 ## Active priorities
 - **claudex core — COMPLETE (built, wired, tested, committed).** Live now: the next dispatch emits + resolves a delivery receipt; the next `/user-task` builds a `U-NNNN` graph; `/sweep` lints via `claudex validate` + rolls up U-status; `/inbox` routes `Q-NNNN` answers through `claudex question answer`. No open work items. **Key fact:** task→UserTask back-ref is `usertask:` frontmatter — NOT `parent:`, which the officer layer (DESIGN §6) owns for task→task hierarchy.
 - Open chips: `memory-sync` phantom-uncurated refinement (pending). Grow-on-demand: claudex's own `codebase/*` curation; the dadiAI stray-`</content>` sweep.
+- **Fusion Phase 2 (pending):** `bin/fusion.sh` locked envelope + data-driven `fusion/panel.json` roster (add more families) + one combined `ledger/runs/fusion-*.md` / `fusion_*` events; then rewrite CTO §2/§6 to reference the primitive. Phase 1 (`/fusion` + `fusion-judge`) is live today via the Agent tool + `codex-consult.sh`.
 
 ## Recent changes
+- **Fusion primitive — Phase 1 built (2026-06-21):** new `/fusion` skill (`.claude/skills/fusion/SKILL.md`) + `fusion-judge` agent (`.claude/agents/fusion-judge.md`) = multi-model deliberation (panel → judge → synthesis). CEO is the outer model + gate; panel = a fresh `Plan`/`Explore` Claude subagent ‖ `codex-consult.sh` (gpt-5.5) run concurrently; `fusion-judge` does the structured compare (`deliberate`|`review` modes); CEO synthesizes **winner-per-decision**; one-way doors add a `codex-consult challenge` cross-pass + ground-truth check. **Zero changes** to `codex-consult.sh`/`codex-review.sh` — it orchestrates the existing modes. The named generalization of the CTO planning panel (§2) + review gate (§6).
 - **claudex core M0–M2 (`31e953c`):** `bin/claudex` CLI + `claudex-resolve.sh` (pure two-tier resolution), `claudex-event.sh`/`claudex-events.sh` (typed events + vocab source of truth), `claudex-set-status.sh` (validated transitions + index regen), `claudex-validate.sh` (fail-loud ledger lint). `dispatch.sh` pre-cleans + reads the delivery receipt, classifies via `claudex-resolve` (envelope = liveness, receipt = intent), regenerates `INDEX.md` in the status-write path (kills task↔INDEX drift). Strict superset of the old classifier.
 - **claudex core M3:** receipt **emission** via system-prompt injection in `dispatch.sh` (every run, no fleet rollout needed — `.claude/state/` is already gitignored) + first-class **Questions** (`Q-NNNN`: `bin/claudex-question.sh` open/answer/list, stored in `ledger/questions/`); dispatch mints a `Q-NNNN` per receipt question, `answer` resumes the bound session. Staleness refined: pre-run delete + per-project lock guarantee freshness, so receipt `session_id` is now an *optional* cross-check (a `claude -p` worker can't reliably self-report it). 59-case suite green.
 - **claudex core M4:** UserTask graph (`U-NNNN`) — `bin/claudex-usertask.sh` (new/link/status/set/show/list), records in `ledger/usertasks/U-NNNN.json`; task→U back-ref via **`usertask:`** frontmatter (collision with the officer `parent:` key caught by validating the real ledger). Rollup = derive, blocked wins (all done→done; any blocked→needs_input; any failed→failed; else in_progress). `claudex validate` checks both link directions.

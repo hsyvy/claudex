@@ -1,0 +1,63 @@
+{
+  "task": "T-0068",
+  "ts": "2026-06-21T11:09:49Z",
+  "pre_sha": "e62a58221f42d0bf2fa2df298a2d9c711ea27c3b",
+  "session_id": "0ed15670-12c5-44e4-903c-5aa51eaba3b2",
+  "is_error": false,
+  "num_turns": 13,
+  "duration_ms": 102509,
+  "total_cost_usd": 1.49503525,
+  "usage": {
+    "input_tokens": 1367,
+    "cache_creation_input_tokens": 79520,
+    "cache_read_input_tokens": 1024632,
+    "output_tokens": 4571,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 79520,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 539,
+        "cache_read_input_tokens": 94704,
+        "cache_creation_input_tokens": 446,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 446
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-opus-4-8": {
+      "inputTokens": 1367,
+      "outputTokens": 4571,
+      "cacheReadInputTokens": 1024632,
+      "cacheCreationInputTokens": 79520,
+      "webSearchRequests": 0,
+      "costUSD": 1.428626,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    },
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 3,
+      "outputTokens": 264,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 52069,
+      "webSearchRequests": 0,
+      "costUSD": 0.06640925,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    }
+  },
+  "result": "Both fixes landed on `web/brand-logo` (PR #2), verified against the pushed branch.\n\n## What changed\n\n**Commit `de6b6f9`** — the two deletions:\n- `git rm web/src/app/favicon.ico` — the leftover Next scaffold icon is gone, so `app/icon.svg` is now the site's **sole** favicon and the brand mark is the favicon. Build confirms only `/icon.svg` remains as an icon route.\n- `git rm web/src/components/Wordmark.tsx` — orphaned (confirmed zero imports first; the only `Wordmark` references were the file itself and one comment in `Logo.tsx`). Its display-type treatment lives in `Logo`.\n\n**Commit `fd3f07e`** — `.agent-memory/codebase/repo-map.md`: Wordmark entry marked **REMOVED** (type treatment now in `Logo`), the `icon.svg` entry corrected to note it's the sole favicon, and `source_commit` bumped to `de6b6f9`.\n\n## Verification\n- `npm run lint` → exit 0; `npm run build` → exit 0.\n- `git cat-file -e web/brand-logo:web/src/app/favicon.ico` → **fails** (gone).\n- `git cat-file -e web/brand-logo:web/src/components/Wordmark.tsx` → **fails** (gone).\n- `icon.svg` still present; `git log --oneline e62a582..web/brand-logo` shows the two new commits.\n- Pushed to the same branch (`e62a582..fd3f07e`); no force-push, `main` untouched."
+}

@@ -1,0 +1,63 @@
+{
+  "task": "T-0068",
+  "ts": "2026-06-21T11:00:18Z",
+  "pre_sha": "e1fd087c4f6a68c8d09d87463972617df1dc8041",
+  "session_id": "0ed15670-12c5-44e4-903c-5aa51eaba3b2",
+  "is_error": false,
+  "num_turns": 56,
+  "duration_ms": 389836,
+  "total_cost_usd": 2.64437775,
+  "usage": {
+    "input_tokens": 7661,
+    "cache_creation_input_tokens": 71546,
+    "cache_read_input_tokens": 2632011,
+    "output_tokens": 20612,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 71546,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 837,
+        "cache_read_input_tokens": 86760,
+        "cache_creation_input_tokens": 421,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 421
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 716,
+      "outputTokens": 317,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 45605,
+      "webSearchRequests": 0,
+      "costUSD": 0.05930725,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    },
+    "claude-opus-4-8[1m]": {
+      "inputTokens": 7661,
+      "outputTokens": 20612,
+      "cacheReadInputTokens": 2632011,
+      "cacheCreationInputTokens": 71546,
+      "webSearchRequests": 0,
+      "costUSD": 2.5850705,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "Done. The Zostly brand logo is wired into `web/` on a new branch + PR.\n\n## What shipped (branch `web/brand-logo`, PR #2 → `main`)\n\n**Part 1 — Favicon** (`5f29c07`)\n- `web/src/app/icon.svg`: the exact CEO geometry (orbital ring r=86 stroke 6.5, rounded core rect, three agent dots), colors hardcoded `#12B886`, `fill=\"none\"` root. App Router auto-emits the `<link rel=icon type=\"image/svg+xml\">` — verified in the served HTML alongside the existing `favicon.ico`. No hand-added link in `layout.tsx`.\n\n**Part 2 — Logo lockup** (`2f04995`)\n- `ui/ZostlyMark.tsx`: same geometry as inline SVG with `currentColor` / `strokeWidth={6.5}`, `aria-hidden`, `size` + `className` props.\n- `Logo.tsx`: `<ZostlyMark className=\"text-accent\"/>` + the \"zostly\" wordmark, matching `Wordmark`'s type treatment (`font-display font-bold tracking-[-0.04em]`), with a `dark` prop for the footer.\n- `Nav.tsx` brand `Link` and `Footer.tsx` now render `<Logo/>` (link, `.focusable`, `#top` anchor preserved).\n\n**Verification**\n- `npm run lint` → exit 0; `npm run build` → exit 0 (`/icon.svg` route built).\n- `/browse`: logo renders in nav (1440 + 390) and footer (1440); the mark computes to `rgb(18, 184, 134)` through `currentColor`/`text-accent` — themeable, **not** hardcoded in the component; no console errors; no horizontal overflow at 1440 or 390. Screenshots committed to `web/.design/` (`logo-nav-1440.png`, `logo-nav-390.png`, `logo-footer-1440.png`).\n\n**Memory** (`e62a582`): `repo-map.md` lists `app/icon.svg` + `ZostlyMark`/`Logo`; `conventions.md` got the one-line logo note; both `last_verified`/`source_commit` bumped.\n\nNotes: asset-integration only (no copy/logic/token changes, no new deps). The branch is off `main`, so the nav CTA still reads main's \"Request early access\" — PR #1's separate hunk; expect a trivial auto-merge."
+}

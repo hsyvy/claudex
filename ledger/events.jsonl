@@ -543,3 +543,11 @@
 {"ts":"2026-06-21T08:21:26Z","event":"run_usage","task":"T-0067","project":"zostly-ecommerce-growth-os","session":"101fba0b-49a8-4ace-8654-bfe107c5c128","model":"claude-haiku-4-5-20251001+claude-opus-4-8","tokens_in":1582371,"tokens_out":4247,"cost_usd":2.2618525000000007}
 {"ts":"2026-06-21T08:25:57Z","event":"status_changed","task":"T-0067","project":"zostly-ecommerce-growth-os","from":"review","to":"done","reason":"all gates pass (verifier VERIFIED, code-reviewer PASS, memory-keeper FRESH); delivered as PR #1 awaiting user merge"}
 {"ts":"2026-06-21T08:29:27Z","event":"usertask_status","task":"U-0005","project":"-","to":"done"}
+{"ts":"2026-06-21T10:52:19Z","event":"task_created","task":"T-0068","project":"zostly-ecommerce-growth-os"}
+{"ts":"2026-06-21T10:53:46Z","event":"dispatch_started","task":"T-0068","project":"zostly-ecommerce-growth-os","agent":"default","permission_mode":"bypassPermissions"}
+{"ts":"2026-06-21T11:00:18Z","event":"dispatch_finished","task":"T-0068","project":"zostly-ecommerce-growth-os","outcome":"review_ready","status":"review","session":"0ed15670-12c5-44e4-903c-5aa51eaba3b2","cost_usd":2.64437775}
+{"ts":"2026-06-21T11:00:18Z","event":"run_usage","task":"T-0068","project":"zostly-ecommerce-growth-os","session":"0ed15670-12c5-44e4-903c-5aa51eaba3b2","model":"claude-haiku-4-5-20251001+claude-opus-4-8[1m]","tokens_in":2711218,"tokens_out":20612,"cost_usd":2.64437775}
+{"ts":"2026-06-21T11:08:04Z","event":"dispatch_resumed","task":"T-0068","project":"zostly-ecommerce-growth-os","session":"0ed15670-12c5-44e4-903c-5aa51eaba3b2","permission_mode":"bypassPermissions"}
+{"ts":"2026-06-21T11:09:49Z","event":"dispatch_finished","task":"T-0068","project":"zostly-ecommerce-growth-os","outcome":"review_ready","status":"review","session":"0ed15670-12c5-44e4-903c-5aa51eaba3b2","cost_usd":1.49503525}
+{"ts":"2026-06-21T11:09:49Z","event":"run_usage","task":"T-0068","project":"zostly-ecommerce-growth-os","session":"0ed15670-12c5-44e4-903c-5aa51eaba3b2","model":"claude-haiku-4-5-20251001+claude-opus-4-8","tokens_in":1105519,"tokens_out":4571,"cost_usd":1.49503525}
+{"ts":"2026-06-21T11:12:29Z","event":"status_changed","task":"T-0068","project":"zostly-ecommerce-growth-os","from":"review","to":"done","reason":"verifier VERIFIED, code-reviewer PASS (caveats fixed), memory-keeper FRESH; delivered as PR #2 awaiting user merge"}

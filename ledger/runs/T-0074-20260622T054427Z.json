@@ -1,0 +1,63 @@
+{
+  "task": "T-0074",
+  "ts": "2026-06-22T05:44:27Z",
+  "pre_sha": "2b13d5841079b35a43a7808d326f5953a1e8a30c",
+  "session_id": "9f2bd629-c3d1-4dec-a0e9-5b8c991c8866",
+  "is_error": false,
+  "num_turns": 39,
+  "duration_ms": 477347,
+  "total_cost_usd": 2.43275725,
+  "usage": {
+    "input_tokens": 8107,
+    "cache_creation_input_tokens": 60981,
+    "cache_read_input_tokens": 1820110,
+    "output_tokens": 33058,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 60981,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 957,
+        "cache_read_input_tokens": 74978,
+        "cache_creation_input_tokens": 1638,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1638
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 691,
+      "outputTokens": 330,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 34853,
+      "webSearchRequests": 0,
+      "costUSD": 0.04590725,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    },
+    "claude-opus-4-8[1m]": {
+      "inputTokens": 8107,
+      "outputTokens": 33058,
+      "cacheReadInputTokens": 1820110,
+      "cacheCreationInputTokens": 60981,
+      "webSearchRequests": 0,
+      "costUSD": 2.38685,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "Done. The M1 playground Runtime layer is committed on `main`.\n\n## What was built\n\nA new `Untangle.Runtime` assembly (`Untangle/Assets/Untangle/Runtime/`) — a pure **view over the existing engine**, referencing `Untangle.Engine` + `Unity.InputSystem`. The engine and tests were not touched.\n\n**MonoBehaviour roster:**\n- **`Bootstrap`** — the single code-driven entry point. Builds everything at runtime (board, views, camera, input, services). The only manual step is \"add an empty GameObject with Bootstrap, press Play.\" Layout lives in one tweakable constant block at the top: a row of 6, paired `(0,1)(2,3)(4,5)`, all `Correlated` — tap any arrow, it and its partner flip.\n- **`BoardController`** — owns the engine `Board`; `Tap(id)` → `board.Tap`, drives views/services from the returned `Move`.\n- **`BoardView`** — grid→world mapping, spawns `ArrowView`/`BondView`, `WorldToCell` hit-test, bounds for the camera.\n- **`ArrowView`** — §3.3 flip: 220 ms ease-out-back scale pop (1.0→1.15→1.0) + 180 ms rotation to the new ↑/↓ facing.\n- **`BondView`** — thin glowing LineRenderer thread between partners; 280 ms pulse/dissolve on flip.\n- **`CameraRig`** — orthographic camera framing the board.\n- **`InputRouter`** — New Input System runtime API (`Pointer.current`), no `.inputactions` asset.\n- **`Services/HapticsService`** — `Light` + `LightDouble` (two pulses ~80 ms apart on entangled flips); `Debug.Log` stub with an iOS `UIImpactFeedbackGenerator` seam under `UNITY_IOS`.\n- **`Services/AudioService`** — entangled flip = two-note perfect fifth, plain = single root; procedural sine tones, seam for per-world stems.\n- Plus `Easing` and `PlaceholderArt` (code-generated chevron sprite, isolated for M3).\n\nNo Inspector wiring, prefabs, art import, or `.inputactions` asset required.\n\n**Commits:** `7b4df8a` (runtime) and `be92bf7` (memory). `.agent-memory/` repo-map, architecture, and current-state files are updated with `source_commit` pointing at the runtime commit.\n\nThe remaining step is you"
+}

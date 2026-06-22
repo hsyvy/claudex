@@ -107,6 +107,54 @@ attachments) to a candidate list before applying exact rules — fine to tens of
 thousands of notes. Correctness is the status flag, never mtime or Obsidian's
 internal cache, so a `sent`/checked item is never re-imported.
 
+## Reference lane — durable vault docs, not tasks (`vault-sync.sh`)
+
+The task lane above turns a flagged note into a transient *directive*. The
+**reference lane** is the other half: human-authored *durable context* — product
+vision, plans, feature specs you write in Obsidian — published into a project's
+repo so any session (interactive **or headless**) can read it as a plain
+committed file. Flag a note and it lands in `<project>/docs/product/`:
+
+```markdown
+---
+claudex: reference
+project: reflect-arrow-dart
+---
+The bank-shot mechanic teaches by showing, then withdraws the preview…
+```
+
+| state | frontmatter |
+|---|---|
+| draft — ignored | `claudex: reference-draft` |
+| published & tracked | `claudex: reference` |
+
+**Copy, not link — on purpose.** The content must end up *committed* in the repo
+(so it travels with the code and syncs to a remote) and be readable by a headless
+worker that has no vault. A filesystem alias can't do that: git stores a symlink
+as a dangling pointer, a bind mount evaporates on reboot, a hardlink dies on
+Obsidian's atomic-rename-on-save. So `bin/vault-sync.sh` *materializes a real
+copy* — one-way, vault → repo — with a provenance header (source path + a hash of
+the source). It is **idempotent**: re-running is a no-op until the source note
+changes, so it commits only real edits.
+
+- **`project:` is required** (the route); a note without one is skipped, and a
+  note routed to a project absent from `paths.local.json` is skipped with a loud
+  line. The synced copy strips the source frontmatter and prepends the
+  provenance header. The vault note is **never mutated** — sync state lives in
+  the repo copy's hash, so the vault stays purely the user's.
+- **Embeds:** `![[shot.png]]` is copied into `docs/product/_assets/` and rewritten
+  to a repo-relative link (absolute paths dangle on clones — the inverse of what
+  the *task* lane needs, where the worker reads from the live vault).
+  `[[wikilinks]]` and note transclusions are left verbatim (deep resolution TBD).
+- **Auto-sync:** `poll-obsidian.sh` calls `vault-sync.sh --all` at the end of
+  every capture cycle, so flagged notes publish on the same cadence as task
+  intake. It **never commits into a repo a dispatch currently holds the lock on**
+  (skips, retries next cycle). Commit-only — no push (most projects are
+  `no-remote`; pushing stays a deliberate, separate act).
+- **Manual:** `/reference [project]` (or `bin/vault-sync.sh <project> [--dry-run]`)
+  publishes **now** instead of waiting for the cycle. No auto-delete: un-flagging
+  a note leaves its synced copy orphaned in the repo for deliberate removal.
+
 ### Scheduled capture → spawned sessions
 
 `bin/capture.sh` runs every `capture_interval_mins` (policies.md) via the launchd job `com.claudex.capture`, installed by `bin/install-capture.sh`. Log: `~/Library/Logs/claudex/capture.log`.

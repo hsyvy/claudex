@@ -1,0 +1,63 @@
+{
+  "task": "T-0076",
+  "ts": "2026-06-22T09:38:10Z",
+  "pre_sha": "f65a83bfe1c8a9b29c0e294c224b0de05c939725",
+  "session_id": "21be21f7-6e61-4c9b-b4d6-530a476db7e4",
+  "is_error": false,
+  "num_turns": 17,
+  "duration_ms": 189386,
+  "total_cost_usd": 2.9211240000000003,
+  "usage": {
+    "input_tokens": 1377,
+    "cache_creation_input_tokens": 136419,
+    "cache_read_input_tokens": 2337482,
+    "output_tokens": 10881,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 136419,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 715,
+        "cache_read_input_tokens": 151262,
+        "cache_creation_input_tokens": 787,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 787
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-opus-4-8": {
+      "inputTokens": 1377,
+      "outputTokens": 10881,
+      "cacheReadInputTokens": 2337482,
+      "cacheCreationInputTokens": 136419,
+      "webSearchRequests": 0,
+      "costUSD": 2.8118410000000003,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    },
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 3,
+      "outputTokens": 551,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 85220,
+      "webSearchRequests": 0,
+      "costUSD": 0.109283,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    }
+  },
+  "result": "Phase 1 is complete and fully verified. Summary of the finalization I picked up after the reaping:\n\n**Memory curation (the only remaining work) — done:**\n- `_index/current.md`: Status → Phases 0–1 built; Next → Phase 2 ingest. Set `last_curated: f65a83b` and `source_commit: f65a83b` (the Phase 1 code HEAD).\n- `architecture.md` / `repo-map.md` / `conventions.md`: now describe the real Phase 1 — `src/kb/` (note/store/git/lock/atomic/reindex), `kb_read`/`kb_write`, the single `commitKb` + `KB_STAGE_ALLOWLIST` commit path, the `.viki/lock` single-writer lock + atomic-write mutation flow, soft-delete to `.viki/trash/`, deterministic/idempotent `INDEX.md`, and the live `reindex`/`list`/`open`/`review` verbs.\n- `recurring-failures.md`: allowlist defect class now points at the shared `commitKb` in `src/kb/git.ts` (init imports it), with the \"paths can only narrow\" guard noted.\n- `source_commit`/`last_verified: 2026-06-22` bumped across all edited curated files plus `MEMORY.md`, `_index/map.md`, `_index/task-routing.md`; `MEMORY.md`'s own `last_curated` → f65a83b.\n\n**Verification (all post-commit at HEAD `ed94d8b`):**\n- `npm run build` → exit 0\n- `npm test` → 53/53 green\n- `memory-sync.sh .` → **clean (0 stale / 0 broken / 0 uncurated)**\n- `git log` shows the four Phase 1 commits; `CHANGELOG.agent.md` carries entries for all of them (the hook appended the `ed94d8b` entry post-commit — that single trailing modification is expected and hook-managed).\n\nI made no changes to `src/` or `test/` — the code was already done and green, exactly as instructed. Delivery receipt written to `.claude/state/result.json` (`review_ready`)."
+}

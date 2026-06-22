@@ -1,0 +1,63 @@
+{
+  "task": "T-0070",
+  "ts": "2026-06-21T17:32:38Z",
+  "pre_sha": "428c06cc30674c3abfd0e4fd914f94afba3e1472",
+  "session_id": "9d209965-c627-4a84-9bcc-bdcff61f962b",
+  "is_error": false,
+  "num_turns": 20,
+  "duration_ms": 210873,
+  "total_cost_usd": 2.8388584999999997,
+  "usage": {
+    "input_tokens": 1683,
+    "cache_creation_input_tokens": 121012,
+    "cache_read_input_tokens": 2468166,
+    "output_tokens": 11541,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 121012,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 583,
+        "cache_read_input_tokens": 136229,
+        "cache_creation_input_tokens": 413,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 413
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-opus-4-8": {
+      "inputTokens": 1683,
+      "outputTokens": 11541,
+      "cacheReadInputTokens": 2468166,
+      "cacheCreationInputTokens": 121012,
+      "webSearchRequests": 0,
+      "costUSD": 2.7411429999999997,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    },
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 3,
+      "outputTokens": 471,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 76286,
+      "webSearchRequests": 0,
+      "costUSD": 0.09771550000000001,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    }
+  },
+  "result": "r2 memory bookkeeping is complete and verified. Summary:\n\n## Root cause\n`memory-sync.sh`'s `last_curated_ts()` reads the curation marker **only from `_index/current.md`** (line 174), never from `MEMORY.md`. The r1 marker lived in `MEMORY.md`, so the uncurated flag stayed lit.\n\n## Fix (bookkeeping only — no code)\n- **Added `last_curated: 428c06c…`** to `_index/current.md` frontmatter, right after `last_verified:`.\n- **Bumped `source_commit` 234d4bc → 428c06c** across all 8 curated files: `MEMORY.md`, `_index/{current,map,task-routing}.md`, `codebase/{architecture,conventions,repo-map}.md`, `maintenance/recurring-failures.md`. Also updated `MEMORY.md`'s `last_curated` value to match.\n- No content/prose edits; the defect-class and codebase descriptions were already accurate.\n\n## Verification\n- `memory-sync.sh /Users/h/Projects/viki` → **\"clean (no drift)\"** — 0 stale, 0 broken, 0 uncurated.\n- Commit `ca2916e` (beyond `428c06c`) touches **only** `.agent-memory/` — confirmed no `src/` or `test/` changes (`git diff 428c06c..HEAD -- src test` empty).\n- CHANGELOG.agent.md gained the r2 line (hook-written).\n- All 8 files pin `source_commit` at `428c06c`; `current.md` carries the `last_curated:` line.\n\nThe only residual `234d4bc` reference is in the auto-written journal, which is correct and must not be hand-edited."
+}

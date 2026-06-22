@@ -1,0 +1,63 @@
+{
+  "task": "T-0070",
+  "ts": "2026-06-21T17:23:19Z",
+  "pre_sha": "f82bc0b7c0bea57589f3fd6c4c06da4570c1e8cf",
+  "session_id": "9d209965-c627-4a84-9bcc-bdcff61f962b",
+  "is_error": false,
+  "num_turns": 46,
+  "duration_ms": 526445,
+  "total_cost_usd": 4.1861095,
+  "usage": {
+    "input_tokens": 2251,
+    "cache_creation_input_tokens": 100334,
+    "cache_read_input_tokens": 4430428,
+    "output_tokens": 34949,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 100334,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1021,
+        "cache_read_input_tokens": 114942,
+        "cache_creation_input_tokens": 1022,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1022
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-opus-4-8": {
+      "inputTokens": 2251,
+      "outputTokens": 34949,
+      "cacheReadInputTokens": 4430428,
+      "cacheCreationInputTokens": 100334,
+      "webSearchRequests": 0,
+      "costUSD": 4.103534,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    },
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 3,
+      "outputTokens": 535,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 63918,
+      "webSearchRequests": 0,
+      "costUSD": 0.08257550000000001,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    }
+  },
+  "result": "The r1 security fixes are complete and proven on `main`. Summary:\n\n## BLOCKER 1 — init no longer commits pre-existing secrets (`src/init.ts`)\n- **Allowlist staging** — replaced blanket staging with `STAGE_ALLOWLIST` (`notes/ sources/ topics/ INDEX.md .gitignore .viki/manifest.json .viki/conflicts.md .viki/review-queue.md` + `.gitkeep`s). `.viki/lock` and `.viki/trash/` contents are never staged. `grep -rnE \"git add (-A|\\.|--all|addAll)\" src/` returns nothing.\n- **Robust `.gitignore`** — `ensureGitignore` now *merges* missing required rules into a pre-existing file (append-only, preserving the user's) and writes the full file when absent. Rule set expanded: `.env, .env.*, *.pem, *.key, id_rsa*, id_ed25519*, credentials.json, *.secret, .aws/, .ssh/, .viki/lock`.\n- **Test** — init over a dir already holding `.env` + `id_rsa` + `credentials.json` stages/commits none of them (verified via both `ls-files` and the HEAD tree); secrets stay on disk untouched.\n\n## BLOCKER 2 — pattern-based secret guard (`src/config.ts`)\n- `isSecretKey` rejects when the whole lowercased key **or** its final `_`-segment equals a denylisted name (`key/apikey/api_key/secret/token/password/passwd/auth/authorization/credential/credentials/bearer`). Equality, not substring — so `model_token_budget` is accepted while `openai_api_key`/`password`/`authorization`/`bearer_token` are caught. Recursion through tables/arrays preserved.\n- **Tests** — reject `openai_api_key`/`password`/`authorization` (top-level + nested table); accept the real default config including a `model_token_budget` key.\n\n## Minors\n- `.gitkeep` in `notes/ sources/ topics/ .viki/trash/` (staged via allowlist) so a fresh clone keeps the skeleton.\n- `~/.viki/config.toml` written mode `0600`, `~/.viki/` dir `0700`.\n\n## Memory\n- Bumped `source_commit` to the r1 code HEAD `234d4bc` across `MEMORY.md`, `_index/{map,task-routing,current}.md`, `codebase/{repo-map,architecture,conventions}.md`; added `last_curated` to `MEMORY.md`.\n- Updated ar"
+}

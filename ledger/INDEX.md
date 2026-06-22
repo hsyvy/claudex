@@ -15,3 +15,7 @@
 | T-0035 | zavi-mac | failed | Fix macOS-26 DashboardView executor crash: split SessionController observed-state from controller |
 | T-0040 | zavi-mac | failed | "Ship stable offline dictation (no LLM post-processing) for macOS 26: main + audio fix" |
 | T-0050 | reflect-arrow-out | open | Onboarding clears celebrate too: 🎉 header + continuous confetti + celebratory subtitle on the (calm) onboarding win card; hearts/badge stay campaign-only |
+| T-0075 | reflect-arrow-dart | review | M1 playground: pull-back aim + live preview + fire + bounce/ghost (code-driven scene, PlayMode-tested) |
+| T-0077 | untangle | review | "M2 level-001 end-to-end: JSON loader + win-detection + UITK LockView/WisdomCard + ParticleSystem lock-dissolve" |
+| T-0078 | pahar-marketing | review | Social audience-building content: strategy + 2-wk calendar + per-channel drafts |
+| T-0079 | viki | dispatched | viki Phase 2a — ingest pipeline + Agent SDK wiring: fetch_url, source capture, viki add loop (capture/distill/persist/teach, needs_review default) + carried P1 hardening |

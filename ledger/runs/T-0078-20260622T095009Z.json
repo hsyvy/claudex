@@ -1,0 +1,63 @@
+{
+  "task": "T-0078",
+  "ts": "2026-06-22T09:50:09Z",
+  "pre_sha": "3fa5965ca98c8b20493808c5997a8f30713b610d",
+  "session_id": "10577333-9c38-4b2e-9c40-5575bccd2b22",
+  "is_error": false,
+  "num_turns": 14,
+  "duration_ms": 68508,
+  "total_cost_usd": 0.8450975000000001,
+  "usage": {
+    "input_tokens": 1533,
+    "cache_creation_input_tokens": 44002,
+    "cache_read_input_tokens": 524674,
+    "output_tokens": 3839,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 44002,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 335,
+        "cache_read_input_tokens": 59132,
+        "cache_creation_input_tokens": 500,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 500
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-opus-4-8": {
+      "inputTokens": 1533,
+      "outputTokens": 3839,
+      "cacheReadInputTokens": 524674,
+      "cacheCreationInputTokens": 44002,
+      "webSearchRequests": 0,
+      "costUSD": 0.8059970000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    },
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 3,
+      "outputTokens": 294,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 30102,
+      "webSearchRequests": 0,
+      "costUSD": 0.0391005,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    }
+  },
+  "result": "Done. Memory-keeper fix landed in commit **`ae7e2fa`** (above `3fa5965`); content under `strategy/`, `social/`, `blog/` was not touched.\n\nAll three acceptance conditions verified:\n- `grep -RIl 'tracks: \\[content' .agent-memory` → empty (exit 1)\n- `grep -c last_curated .agent-memory/_index/current.md` → 1 (≥1)\n- new commit `ae7e2fa` sits above `3fa5965`\n\nChanges applied to the three files' frontmatter (now in the hook-normalized `metadata:` block):\n- `tracks:` → path globs `strategy/**`, `social/**`, `blog/**` in `current.md`, `task-routing.md`, and `artifacts/content-layout.md`\n- `source_commit:` → `3fa5965` in all three\n- `last_curated: 2026-06-22T09:41:38Z` added to `current.md`, plus its body line updated to cite all four wave commits."
+}

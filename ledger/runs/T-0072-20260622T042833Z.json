@@ -1,0 +1,63 @@
+{
+  "task": "T-0072",
+  "ts": "2026-06-22T04:28:33Z",
+  "pre_sha": "aa8ce9ed334d3a800d9766abf6a385f61fa0c829",
+  "session_id": "2353542a-495d-4207-8f2c-c206171b0b72",
+  "is_error": false,
+  "num_turns": 31,
+  "duration_ms": 329300,
+  "total_cost_usd": 4.615393750000003,
+  "usage": {
+    "input_tokens": 1962,
+    "cache_creation_input_tokens": 158907,
+    "cache_read_input_tokens": 4817224,
+    "output_tokens": 19944,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 158907,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 131,
+        "output_tokens": 993,
+        "cache_read_input_tokens": 174099,
+        "cache_creation_input_tokens": 438,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 438
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-opus-4-8": {
+      "inputTokens": 1962,
+      "outputTokens": 19944,
+      "cacheReadInputTokens": 4817224,
+      "cacheCreationInputTokens": 158907,
+      "webSearchRequests": 0,
+      "costUSD": 4.506092000000002,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    },
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 3,
+      "outputTokens": 383,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 85907,
+      "webSearchRequests": 0,
+      "costUSD": 0.10930175,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    }
+  },
+  "result": "All four review-gate fixes are landed and verified. Summary:\n\n## What I did\n\n**1. Memory (memory-keeper STALE fix)**\n- Created `.agent-memory/maintenance/recurring-failures.md` documenting the defect class **\"Reflection-direction / sign errors cascade through every downstream bounce\"** — root cause, the guards now in place (unit normal; `r = d−2(d·n)n` is sign-invariant in n; re-normalize the outbound dir), and the pre-flight rule: *on red four-winds `ReflectionTests`, suspect the reflect/normalize step FIRST.* Frontmatter `node_type: memory`, `last_verified: 2026-06-22`, `source_commit: 3e4294a`, tracks the Engine glob.\n- Bumped `_index/map.md` (+ \"grown on demand\" line for the new file), `_index/task-routing.md` (+ \"Debug a Failure\" read-list entry), and `MEMORY.md` to `source_commit: 3e4294a` / `last_verified: 2026-06-22` (were `none`).\n\n**2. Codex P2 (immutability leak)**\n- `Board.Surfaces`/`Targets` and `TrajectoryResult.Points` now return `Array.AsReadOnly(...)` (`ReadOnlyCollection<T>`) views that cannot be cast back to `Surface[]`/`Target[]`/`Vec2[]` and mutated. Added 2 tests asserting `x as T[]` is null.\n\n**3. Minor doc**\n- `TrajectorySolver` `HitType.None` branch now documents that an origin already outside bounds returns `OutOfBounds` by design. (MaxLength-vs-HitTarget precedence left untouched, as instructed.)\n\n**4. Cleanup**\n- Committed the previously-untracked `Engine.meta`, `EngineTests.meta`, and `CHANGELOG.agent.md`. Working tree is **fully clean** (`git status --porcelain` empty).\n\n## Verification\n- **EditMode batchmode: 59/59 green** (`passed==total==59`, `failed=0`), exit 0, 0 compile errors. Test count rose from 57→59 because I added the two requested immutability assertions; `passed==total` still holds with `total≥30`.\n- New commits after `aa8ce9e`: `bfd9782` (read-only views + metas), `b89bda9` (memory), `064e34d` (changelog).\n\nOne note on the changelog commit: the post-commit appender hook re-dirties the tracked `CHANGELOG.agent.md` after *a"
+}

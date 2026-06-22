@@ -1,0 +1,63 @@
+{
+  "task": "T-0072",
+  "ts": "2026-06-22T04:36:33Z",
+  "pre_sha": "064e34d4f99057db66fdb7c092e3de8a8aaf0867",
+  "session_id": "2353542a-495d-4207-8f2c-c206171b0b72",
+  "is_error": false,
+  "num_turns": 17,
+  "duration_ms": 166464,
+  "total_cost_usd": 3.5867225,
+  "usage": {
+    "input_tokens": 1560,
+    "cache_creation_input_tokens": 175610,
+    "cache_read_input_tokens": 2936989,
+    "output_tokens": 9237,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 175610,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 720,
+        "cache_read_input_tokens": 190618,
+        "cache_creation_input_tokens": 622,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 622
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-opus-4-8": {
+      "inputTokens": 1560,
+      "outputTokens": 9237,
+      "cacheReadInputTokens": 2936989,
+      "cacheCreationInputTokens": 175610,
+      "webSearchRequests": 0,
+      "costUSD": 3.4633195,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    },
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 3,
+      "outputTokens": 557,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 96492,
+      "webSearchRequests": 0,
+      "costUSD": 0.123403,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    }
+  },
+  "result": "The markdown-only FLUSH pass is complete. All gates verified:\n\n## What changed (markdown only — no code, no Unity)\n\n1. **`codebase/repo-map.md`** — \"57 tests, green\" → \"**59 tests, green**\"; `source_commit: 3e4294a` → **`bfd9782`** (`last_verified: 2026-06-22` kept).\n2. **`_index/current.md`** — \"57-test\" → \"**59-test**\", \"57/57\" → \"**59/59**\"; added Recent-Changes bullet (*\"Read-only collection views + 2 cast-back guard tests (`bfd9782`)… suite 57->59\"*); `source_commit` → **`bfd9782`** (last_verified/last_curated kept).\n3. **`codebase/architecture.md`** — added the one-line note that `Board.Surfaces`/`Targets` and `TrajectoryResult.Points` are `ReadOnlyCollection`-backed and can't be cast back to mutable arrays (protects the preview-prefix guarantee); `source_commit` → **`bfd9782`**.\n4. **`codebase/conventions.md`** — frontmatter `source_commit` → **`bfd9782`** only, no content change.\n\nLeft **as-is** as instructed: `maintenance/recurring-failures.md`, `_index/map.md`, `_index/task-routing.md`.\n\n## Verification\n- `current.md` + `repo-map.md` both state **59**; the only remaining \"57\" is the intentional \"57->59\" transition bullet.\n- All four files carry `source_commit: bfd9782`.\n- New commit after `064e34d`: **`89d8859`** (the flush) — and it's logged in the changelog.\n- **`git status` clean** (`[end-status]` empty).\n\nNote on the changelog: because the post-commit appender fires once per Bash call when the command contains a bare `git commit`, the substantive flush had to be followed by a final `git -C …`-only call (which the hook's grep deliberately doesn't match) to commit the appended entry and converge on a clean tree — same pattern as the prior resume. Receipt updated at `.claude/state/result.json` (`review_ready`)."
+}

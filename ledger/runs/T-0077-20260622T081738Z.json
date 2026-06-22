@@ -1,0 +1,63 @@
+{
+  "task": "T-0077",
+  "ts": "2026-06-22T08:17:38Z",
+  "pre_sha": "2e354093ca07375f8d0e7ef1632297dcc7871bc2",
+  "session_id": "62b72da8-f084-4373-b7bf-732bdddc52b7",
+  "is_error": false,
+  "num_turns": 56,
+  "duration_ms": 729938,
+  "total_cost_usd": 3.9983020000000007,
+  "usage": {
+    "input_tokens": 7795,
+    "cache_creation_input_tokens": 89986,
+    "cache_read_input_tokens": 3544994,
+    "output_tokens": 48706,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 89986,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [
+      {
+        "input_tokens": 131,
+        "output_tokens": 966,
+        "cache_read_input_tokens": 104873,
+        "cache_creation_input_tokens": 748,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 748
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 790,
+      "outputTokens": 860,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 51384,
+      "webSearchRequests": 0,
+      "costUSD": 0.06931999999999999,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000
+    },
+    "claude-opus-4-8[1m]": {
+      "inputTokens": 7795,
+      "outputTokens": 48706,
+      "cacheReadInputTokens": 3544994,
+      "cacheCreationInputTokens": 89986,
+      "webSearchRequests": 0,
+      "costUSD": 3.9289820000000004,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000
+    }
+  },
+  "result": "All constraints satisfied. M2 is complete.\n\n## Summary\n\nThe §6 cold-open level is now playable end-to-end on `main`, built code-driven over the untouched engine (8 feature commits + 1 memory commit).\n\n**What ships (level 001 → solve → win moment → replay):**\n\n1. **Level JSON + loader** — `Resources/Levels/level001.json` holds the cold-open (`2×1`, one correlated pair, `DD`→`UU`, `wisdomId: einstein-1935`). `Services/LevelLoader.cs` reads the `TextAsset` and builds the `Board` via the engine's `LevelData.FromJson().ToBoard()` — no Inspector ref. `Bootstrap` boots level-001 by default (`UsePlayground=false` toggles the M1 sandbox).\n2. **Win seam** — `BoardController` checks `Board.IsSolved` after each committed tap and fires `event Action Solved` **once** on the transition, freezing input until `Initialize` re-arms for replay.\n3. **LockView (UITK)** — top-15% HUD: a border-drawn padlock + the target pattern as up/down triangle indicators (font-independent). Dissolves with a ~280 ms fade+pop on win.\n4. **WisdomCardController (UITK)** — slides up from below (§3.3 ease-out-back ~240 ms) with the hardcoded Einstein card; tap to dismiss → replay.\n5. **Lock-dissolve VFX** — `LockDissolveFx` configures a built-in `ParticleSystem` entirely in C# (VFX Graph isn't installed) to shatter warm filament shards at the lock; documented the UITK-over-particle layering ordering.\n6. **Audio** — `AudioService.LockDissolve()` plays a procedural I-IV-V cadence in Sol's D-natural-minor (~1.5 s) over a Dm pad swell (~2 s).\n\nUITK plumbing (`UI/UiPanel.cs` + the one-line `Resources/UI/UntangleTheme.tss` default-theme import + builtin font) is the only \"asset\" — no committed `PanelSettings`, no prefabs, no art/audio import.\n\n**Verified:** HEAD advanced (`60b60cb` + memory commit); zero changes under `Engine/`/`EngineTests/`; no hand-authored `.meta`; `.git` is 1.4M (no Unity caches); `.agent-memory/` curated.\n\n**One manual step for you (the headless-untestable part):** open `Untangle/` in Unity"
+}

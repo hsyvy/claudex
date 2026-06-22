@@ -217,6 +217,7 @@ process_file() {
   val="$(claudex_fm "$f")"
   case "$val" in
     draft|sent) return ;;
+    reference|reference-draft) return ;;   # the REFERENCE lane (vault-sync.sh), not a task
     new)
       if [ -n "$(extract_boxes "$f" fanout)" ]; then import_boxes "$f" fanout
       else import_prose "$f"; fi ;;
@@ -239,4 +240,10 @@ while IFS= read -r f; do
 done < <(list_candidates)
 
 echo "poll-obsidian: imported=$IMPORTED dir=$DIR"
+
+# Reference lane: publish claudex:reference notes into project repos (idempotent —
+# a no-op when nothing changed). A thin call to the standalone engine, so the task
+# lane above is unaffected if it errors. This is what makes reference auto-sync on
+# the same capture cycle as task intake.
+[ -x "$ROOT/bin/vault-sync.sh" ] && "$ROOT/bin/vault-sync.sh" --all || true
 exit 0

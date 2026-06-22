@@ -12,7 +12,7 @@ Input: a project's local path; optionally a task id + its commit range (the just
 
 You check THREE kinds of staleness:
 
-**1. Mechanical drift** — run `templates/agent-memory-kit/bin/memory-sync.sh <project-path>`. It reports: stale curated files (a file's `tracks` glob saw commits since its `source_commit`), broken `_index` routing (a link to a missing file), and uncurated journal events. Broken routing is a real defect; stale flags are advisory (curation may still be accurate — your job is to judge which). Surface its findings.
+**1. Mechanical drift** — run `templates/agent-memory-kit/bin/memory-sync.sh <project-path>` (report mode is read-only; **never pass `--bump-to-head` — that mutates curated files, and you are a read-only judge**). It reports: stale curated files (a file's `tracks` glob saw commits since its `source_commit`), broken `_index` routing (a link to a missing file), uncurated journal events, and warnings (e.g. a `tracks` entry that matches no path — a bare label or wrong prefix that can never flag stale). Broken routing is a real defect; stale flags are advisory (curation may still be accurate — your job is to judge which). Surface its findings.
 
 **2. Semantic gaps** (your judgment — memory-sync cannot see these). If given a task/commit range, read the dispatch's diff (`git -C <path> diff <range>`, `git show`) and the task's `## Outcome`/`## Reviews`. Ask: did this change introduce a **durable fact** the curated memory should now carry but doesn't? Durable facts and their homes:
 - a new command that works, or one that fails and why → `codebase/conventions.md` / commands

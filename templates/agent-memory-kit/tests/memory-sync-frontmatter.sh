@@ -116,6 +116,22 @@ metadata:
 # block comment tracked
 EOF
 
+# bare-label tracks (block list) -> globs that match NO path -> vacuity WARNING.
+# The pahar-marketing bug: `tracks:` written as labels (`content`, `marketing`)
+# instead of pathspecs. They parse to globs, but match nothing, so staleness for
+# them is silently vacuous (false-clean) — memory-sync must warn loudly.
+cat > "$MEM/codebase/bare-labels.md" <<EOF
+---
+metadata:
+  source_commit: $C1
+  tracks:
+    - content
+    - marketing
+  owner: agent
+---
+# bare labels, not pathspecs
+EOF
+
 # land a commit touching ONLY src/ (after C1)
 printf 'v2\n' > "$TMP/src/foo.txt"
 git -C "$TMP" add -A
@@ -145,6 +161,10 @@ has   "$STALE" "block-comment-tracked.md" "block item w/ trailing # comment: par
 hasnt "$WARN"  "optout-inline.md"    "inline [] opt-out is NOT warned as malformed"
 hasnt "$WARN"  "optout-block.md"     "block-scalar [] opt-out is NOT warned as malformed"
 hasnt "$WARN"  "block-comment-tracked.md" "commented block item: no spurious malformed warning"
+has   "$WARN"  "bare-labels.md"     "bare-label tracks entry warned (matches no path in history)"
+has   "$WARN"  "matches no path"    "vacuity warning names the failure mode"
+hasnt "$WARN"  "flat-tracked.md"    "valid glob src/** is NOT vacuity-warned (real path)"
+hasnt "$STALE" "bare-labels.md"     "bare-label file is not (and cannot be) flagged stale"
 
 printf '\n%d passed, %d failed\n' "$pass" "$fail"
 [ "$fail" -eq 0 ] || { printf '\n--- full report ---\n%s\n' "$REPORT"; exit 1; }

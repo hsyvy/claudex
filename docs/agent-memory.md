@@ -75,10 +75,10 @@ The model **never** appends to the journal (sessions crash/compact/forget — cl
 
 Per-project analog of `/sweep`, runnable standalone in-repo **and** invoked by `/sweep` across all projects. It:
 
-1. For each curated file: `git log <source_commit>..HEAD -- <tracks globs>` — non-empty ⇒ flag **possibly stale**.
+1. For each curated file: `git log <source_commit>..HEAD -- <tracks globs>` — non-empty ⇒ flag **possibly stale**. `tracks` are git pathspecs (path globs, not bare labels); an entry matching no path in history is **warned** (it can never flag stale — a silent false-clean).
 2. Flags files referenced by `map.md`/`task-routing.md` that don't exist (broken routing).
-3. Reports journal entries since the last `episodes/` curation (**uncurated work**).
-4. Emits a markdown drift report; never edits curated files itself (model/human acts on it).
+3. Reports journal entries since the last `episodes/` curation (**uncurated work**); the `last_curated:` baseline is read ONLY from `_index/current.md`.
+4. Emits a markdown drift report; in report mode it **never edits** curated files (model/human acts on it). The one writer is `--bump-to-head [<file>...]`, which re-stamps `source_commit`→HEAD + `last_verified`→today across all tracked curated files (or the named ones) in one shot, so a curation round can't half-miss one and leave a residual stale flag.
 
 ### 2.5 Single-writer / concurrency
 

@@ -1,18 +1,23 @@
 #!/usr/bin/env bash
-# memory-sync.sh — the per-project staleness/drift reconciler.
+# memory-sync.sh — per-project memory staleness/drift reconciler (+ commit re-stamp).
 #
-#   memory-sync.sh <repo-path> [--quiet] [--write-report]
+#   memory-sync.sh <repo-path> [--quiet] [--write-report]    report drift (read-only)
+#   memory-sync.sh <repo-path> --bump-to-head [<file>...]    re-stamp to HEAD (writes)
 #
 # Curated memory rots silently: the contract "scripts/hooks write truth; the model
-# only curates" only holds if drift is *detectable*. This is the detector. It is
-# strictly READ-ONLY — it NEVER edits curated files, it only reports — so a run
-# leaves `git status` clean (the optional --write-report file is gitignored).
+# only curates" only holds if drift is *detectable*. This is the detector. In the
+# default (report) mode it is strictly READ-ONLY — it NEVER edits curated files, it
+# only reports — so a run leaves `git status` clean (the optional --write-report
+# file is gitignored). The one mutating mode is `--bump-to-head` (see below).
 #
 # It checks three kinds of drift and emits a Markdown report to stdout:
 #
-#   Stale          A curated file declares `source_commit` + `tracks:` globs, and
+#   Stale          A curated file declares `source_commit` + `tracks:` git
+#                  pathspecs (path globs like `src/**`, NOT bare labels), and
 #                  `git log <source_commit>..HEAD -- <globs>` is non-empty — i.e.
-#                  the code it summarizes moved since it was last verified.
+#                  the code it summarizes moved since it was last verified. A
+#                  tracks entry that matches no path in history is warned (a bare
+#                  label / wrong path can never flag stale — a silent false-clean).
 #   Broken routing _index/map.md or _index/task-routing.md points at a memory file
 #                  that does not exist on disk.
 #   Uncurated      The journal has events newer than the last curation (a
@@ -21,6 +26,16 @@
 #
 # Exit: 1 if any drift is found (so claudex /sweep can gate on it), 0 if clean,
 # 2 on usage/setup error. --quiet prints only the one-line summary.
+#
+# --bump-to-head re-stamps `source_commit: <HEAD>` AND `last_verified: <today UTC>`
+# (a coherent pair — re-stamping only one re-creates the half-state this prevents)
+# in the leading frontmatter of curated files, then exits WITHOUT a drift report.
+# With no <file> args it re-stamps every curated file that tracks ≥1 glob (the
+# staleness participants), so a round of curation can't half-miss one and leave a
+# residual STALE. With <file> args it re-stamps exactly those (each must resolve to
+# a file UNDER .agent-memory/). It edits ONLY the leading frontmatter block (never a
+# body example) and only files whose value actually changes; run it AFTER curating
+# the content those files describe (the stamp asserts "verified as of HEAD/now").
 #
 # Frontmatter parsing contract (shared with the templates / memory-init.sh): read
 # ONLY the leading frontmatter block — the lines between the first `---` and the
@@ -45,22 +60,34 @@
 set -euo pipefail
 
 usage() {
-  sed -n '2,8p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+  sed -n '2,5p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
   exit "${1:-0}"
 }
 
 # ---- arg parsing -----------------------------------------------------------
-REPO_RAW=""; QUIET=0; WRITE_REPORT=0
+# Positionals are collected into POS so the parse is order-independent: POS[0] is
+# the repo, and (only in --bump-to-head mode) POS[1..] are the curated files to
+# stamp. In report mode a second positional is the historical "too many arguments".
+REPO_RAW=""; QUIET=0; WRITE_REPORT=0; BUMP=0; POS=()
 for arg in "$@"; do
   case "$arg" in
     -h|--help)      usage 0 ;;
     --quiet)        QUIET=1 ;;
     --write-report) WRITE_REPORT=1 ;;
+    --bump-to-head) BUMP=1 ;;
     -*)             echo "memory-sync: unknown flag: $arg" >&2; usage 2 ;;
-    *)              [ -z "$REPO_RAW" ] && REPO_RAW="$arg" || { echo "memory-sync: too many arguments" >&2; usage 2; } ;;
+    *)              POS+=("$arg") ;;
   esac
 done
-[ -n "$REPO_RAW" ] || usage 2
+[ "${#POS[@]}" -ge 1 ] || usage 2
+REPO_RAW="${POS[0]}"
+# POS[1..] -> files to bump (bump mode only). Build the slice conditionally: a bare
+# "${POS[@]:1}" on a one-element array trips `set -u` under bash 3.2 (macOS).
+BUMP_FILES=()
+[ "${#POS[@]}" -gt 1 ] && BUMP_FILES=("${POS[@]:1}")
+if [ "$BUMP" -eq 0 ] && [ "${#BUMP_FILES[@]}" -gt 0 ]; then
+  echo "memory-sync: too many arguments (extra positionals need --bump-to-head)" >&2; usage 2
+fi
 [ -d "$REPO_RAW" ] || { echo "memory-sync: not a directory: $REPO_RAW" >&2; exit 2; }
 REPO="$(cd "$REPO_RAW" && pwd)"            # absolute, tolerates spaces
 MEM="$REPO/.agent-memory"
@@ -191,6 +218,107 @@ last_curated_ts() {
   return 1
 }
 
+# ---- bump mode (the ONLY writer) -------------------------------------------
+# Rewrite `source_commit:` (-> HEAD) and `last_verified:` (-> today) inside the
+# LEADING frontmatter block of one file, in place, preserving indentation (flat OR
+# metadata-nested) and any trailing CR. Only the value token changes — everything
+# else stays byte-identical, and the file is rewritten only if a value differs.
+# Returns: 0 changed, 1 unchanged, 2 on error.
+stamp_file() {  # stamp_file <file> <sha> <today>
+  local f="$1" sha="$2" today="$3" tmp
+  tmp="$(mktemp 2>/dev/null || mktemp -t memsync-bump)" || return 2
+  awk -v sc="$sha" -v lv="$today" '
+    BEGIN { infm=0 }
+    NR==1 {
+      l=$0; sub(/\r$/,"",l)
+      if (l=="---") { infm=1 }                      # frontmatter opens on line 1
+      print; next                                   # line 1 itself carries no value
+    }
+    infm {
+      l=$0; sub(/\r$/,"",l)
+      if (l=="---") { infm=0; print; next }          # frontmatter closes
+      cr=($0 ~ /\r$/)?"\r":""
+      if (l ~ /^[[:space:]]*source_commit:[[:space:]]*/) {
+        match(l,/^[[:space:]]*/); print substr(l,1,RLENGTH) "source_commit: " sc cr; next
+      }
+      if (l ~ /^[[:space:]]*last_verified:[[:space:]]*/) {
+        match(l,/^[[:space:]]*/); print substr(l,1,RLENGTH) "last_verified: " lv cr; next
+      }
+      print; next
+    }
+    { print }                                        # body (post-frontmatter) verbatim
+  ' "$f" > "$tmp" || { rm -f "$tmp"; return 2; }
+  if cmp -s "$f" "$tmp"; then rm -f "$tmp"; return 1; fi
+  cat "$tmp" > "$f"; rm -f "$tmp"; return 0           # cat> preserves perms/inode
+}
+
+# Re-stamp curated files to HEAD. With no <file> args, every curated file that
+# tracks >=1 glob (the staleness participants) — so a curation round can't half-miss
+# one and leave a residual STALE. Exits 2 on setup error; returns 0 otherwise.
+do_bump() {
+  [ "$IS_GIT" -eq 1 ] || { echo "memory-sync: --bump-to-head needs a git work tree: $REPO" >&2; exit 2; }
+  local head_sha today
+  head_sha="$(git -C "$REPO" rev-parse --verify HEAD 2>/dev/null || true)"
+  [ -n "$head_sha" ] || { echo "memory-sync: --bump-to-head: $REPO has no HEAD commit to stamp" >&2; exit 2; }
+  today="$(date -u +%Y-%m-%d)"
+
+  local targets=() f abs d rel
+  if [ "${#BUMP_FILES[@]}" -gt 0 ]; then
+    # Named files: resolve (absolute / repo-relative / .agent-memory-relative), then
+    # REFUSE anything outside .agent-memory/ — bump must never touch arbitrary repo
+    # files. The realpath of the parent dir is prefix-checked against $MEM.
+    local t
+    for t in "${BUMP_FILES[@]}"; do
+      case "$t" in
+        /*)              f="$t" ;;
+        .agent-memory/*) f="$REPO/$t" ;;
+        *)               if [ -e "$MEM/$t" ]; then f="$MEM/$t"; else f="$REPO/$t"; fi ;;
+      esac
+      d="$(cd "$(dirname "$f")" 2>/dev/null && pwd)" || { echo "memory-sync: no such file: $t" >&2; exit 2; }
+      abs="$d/$(basename "$f")"
+      case "$abs" in "$MEM"/*) ;; *) echo "memory-sync: refusing to bump outside .agent-memory/: $t" >&2; exit 2 ;; esac
+      # A symlinked final component would write THROUGH to its target (the parent dir
+      # is realpath'd above, but not the file itself). Curated files are never
+      # symlinks — refuse one rather than follow it out of tree.
+      [ -L "$abs" ] && { echo "memory-sync: refusing to bump a symlink: $t" >&2; exit 2; }
+      [ -f "$abs" ] || { echo "memory-sync: no such curated file: $t" >&2; exit 2; }
+      targets+=("$abs")
+    done
+  else
+    local fm ng g
+    while IFS= read -r f; do
+      fm="$(frontmatter "$f")"; [ -n "$fm" ] || continue
+      ng=0
+      while IFS= read -r g; do [ -n "$g" ] && ng=$((ng+1)); done < <(printf '%s\n' "$fm" | parse_tracks)
+      [ "$ng" -ge 1 ] && targets+=("$f")
+    done < <(find "$MEM" -type f -name '*.md' ! -path "$JDIR/*" ! -name 'sync-report.md' | sort)
+  fi
+
+  if [ "${#targets[@]}" -eq 0 ]; then
+    [ "$QUIET" -eq 1 ] || echo "memory-sync: --bump-to-head: no curated files to stamp"
+    return 0
+  fi
+
+  local nch=0 ntot=0 rc
+  for f in "${targets[@]}"; do
+    ntot=$((ntot+1)); rel="${f#$REPO/}"
+    # A target with no source_commit: field is the silent half-miss this mode kills
+    # (a file you meant to anchor but never did) — surface it instead of no-op'ing.
+    if ! printf '%s\n' "$(frontmatter "$f")" | grep -qE '^[[:space:]]*source_commit:'; then
+      [ "$QUIET" -eq 1 ] || echo "  warn (no source_commit: field): $rel" >&2
+    fi
+    if stamp_file "$f" "$head_sha" "$today"; then
+      nch=$((nch+1)); [ "$QUIET" -eq 1 ] || echo "  bumped:    $rel"
+    else
+      rc=$?
+      [ "$rc" -eq 2 ] && { echo "memory-sync: failed to rewrite $rel" >&2; exit 2; }
+      [ "$QUIET" -eq 1 ] || echo "  unchanged: $rel"
+    fi
+  done
+  echo "memory-sync: bumped $nch/$ntot curated file(s) to ${head_sha:0:12} (last_verified $today)"
+  return 0
+}
+
 # ---- 1. staleness ----------------------------------------------------------
 STALE=()        # human-readable lines for the report
 WARN=()         # non-fatal advisories (malformed / unverifiable curated files)
@@ -220,6 +348,23 @@ check_staleness() {
       fi
       continue
     fi
+    # Vacuous-glob guard. A tracks entry that matches NO path in the repo's history
+    # is almost always a bare label (e.g. `content`, `marketing`) or a wrong/typo'd
+    # path (the non-root-relative-prefix bug), not a pathspec — and it makes the
+    # staleness window below silently empty for that entry. Same git matching as the
+    # window, so this flags exactly the entries that can never report stale. Cheap
+    # ls-files first (current tracked files); fall back to log so a glob for a path
+    # that existed then was deleted is NOT mis-warned. Non-fatal (a WARN, not drift).
+    local gg
+    for gg in "${globs[@]}"; do
+      if [ -n "$(git -C "$REPO" ls-files -- "$gg" 2>/dev/null | head -n1)" ]; then
+        :                                          # matches a tracked file now
+      elif [ -n "$(git -C "$REPO" log -1 --format=%h -- "$gg" 2>/dev/null)" ]; then
+        :                                          # matched something historically
+      else
+        WARN+=("$rel: tracks entry \`$gg\` matches no path in repo history — tracks: must be git pathspecs (path globs like \`src/**\`), not bare labels; this entry can never flag stale")
+      fi
+    done
     if [ -z "$sc" ] || [ "$sc" = "none" ]; then
       WARN+=("$rel: has tracks: but no source_commit — cannot verify staleness")
       continue
@@ -318,6 +463,9 @@ check_uncurated() {
 }
 
 # ---- run -------------------------------------------------------------------
+# --bump-to-head is a distinct subcommand: it WRITES, then exits without a report.
+if [ "$BUMP" -eq 1 ]; then do_bump; exit $?; fi
+
 # These populate the report arrays as a side effect; their return status is
 # meaningless. The `|| true` also makes `set -e` ignored within each body (bash:
 # -e is suppressed for a function invoked in a `||`/`&&` list), so a benign

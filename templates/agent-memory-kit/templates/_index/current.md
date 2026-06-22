@@ -9,6 +9,10 @@ owner: agent
 
 > The fastest summary of what matters now. This is the eager index the memory
 > loader reads first — keep it short and current.
+>
+> **Curation marker:** `memory-sync` reads the `last_curated:` timestamp ONLY from
+> this file's frontmatter (never from `MEMORY.md`) — after a curation round, set it
+> here, e.g. add a `last_curated` key to the frontmatter above with today's date.
 
 ## Status
 

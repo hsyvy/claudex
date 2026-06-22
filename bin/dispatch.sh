@@ -47,6 +47,39 @@ command -v jq >/dev/null || die "jq is required"
 PROJ_PATH="$(jq -r --arg p "$PROJECT" '.[$p] // empty' "$ROOT/paths.local.json" 2>/dev/null)"
 [ -n "$PROJ_PATH" ] && [ -d "$PROJ_PATH" ] || die "project '$PROJECT' is ABSENT on this machine (run bin/doctor.sh)"
 
+# ── Resume target: resolve the FULL session UUID (T-0074 silent-0-turn fix) ──
+# `claude --resume` needs the full 36-char session UUID. The abbreviated 8-char
+# form that shows up in '## Log' lines and notifications ("resumed session 9f2bd629")
+# makes claude exit rc=1 / 0 turns / $0 with an EMPTY output file — a silent no-run
+# that looks exactly like a /goal 0-turn bail. The task file's `session:` frontmatter
+# is the authoritative full UUID (written from the run envelope at line ~171), so
+# resolve against THAT rather than trusting the passed arg, and fail LOUD here —
+# before the lock, events, or spawn — if we cannot produce a real UUID + transcript.
+if [ -n "$RESUME_SESSION" ]; then
+  UUID_RE='^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'
+  RESUME_SESSION="${RESUME_SESSION//[\"\\]/}"   # JSON-safe; also drops stray quotes
+  TASK_SESSION="$(grep -E '^session:' "$TASK_FILE" | head -1 | awk '{print $2}')"
+  case "$TASK_SESSION" in none|null|pending|'') TASK_SESSION="" ;; esac
+  RESOLVED=""
+  if [[ "$TASK_SESSION" =~ $UUID_RE ]]; then
+    # Task file holds the truth; accept the passed id only if it agrees with it.
+    if [ "$RESUME_SESSION" = "$TASK_SESSION" ] || [ "${TASK_SESSION#"$RESUME_SESSION"}" != "$TASK_SESSION" ]; then
+      RESOLVED="$TASK_SESSION"                   # exact match, or passed arg is a prefix -> expand
+    else
+      die "resume id '$RESUME_SESSION' conflicts with task $TASK 'session: $TASK_SESSION' (not equal, not a prefix) — refusing to resume the wrong session. Pass the matching id or fix the task's session: field."
+    fi
+  elif [[ "$RESUME_SESSION" =~ $UUID_RE ]]; then
+    RESOLVED="$RESUME_SESSION"                   # task file has no UUID on record; trust a full passed id
+    echo "dispatch.sh: NOTE — task $TASK has no 'session:' UUID on file; using the passed full id $RESUME_SESSION" >&2
+  fi
+  [[ "$RESOLVED" =~ $UUID_RE ]] || die "cannot resolve a full session UUID to resume (passed '$RESUME_SESSION', task session '${TASK_SESSION:-none}'). claude --resume needs the full 36-char UUID — the 8-char '## Log' form silently runs 0 turns. Pass the full id or fix the task's session: field."
+  # The session transcript must exist or --resume also silently 0-turns. Claude Code's
+  # project-dir name = the cwd with every non-alphanumeric char mapped to '-'.
+  TRANSCRIPT="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects/$(printf '%s' "$PROJ_PATH" | sed 's/[^a-zA-Z0-9]/-/g')/$RESOLVED.jsonl"
+  [ -f "$TRANSCRIPT" ] || die "no session transcript at $TRANSCRIPT — claude --resume would run 0 turns. The id is wrong, or the session was recorded under a different cwd. (resolved id: $RESOLVED)"
+  RESUME_SESSION="$RESOLVED"    # downstream RUNNER/event/status all use the full UUID now
+fi
+
 # Per-project permission mode from dossier frontmatter (user decision: supports bypassPermissions)
 PERM_MODE="$(grep -E '^permission_mode:' "$DOSSIER" | head -1 | awk '{print $2}')"
 PERM_MODE="${PERM_MODE:-acceptEdits}"
@@ -227,7 +260,7 @@ case "$ST" in
     "$ROOT/bin/notify.sh" "$TASK needs input" "${SUMMARY:-$PROJECT has a question}" ;;
   failed)
     case "$OUTCOME" in
-      no_run)    MSG="dispatch NEVER RAN — 0 turns (model=${MODEL_USED:-?}, cost=\$${COST:-0}, rc=$RC)${RESULT_MSG:+ — $RESULT_MSG}";;
+      no_run)    MSG="dispatch NEVER RAN — 0 turns (model=${MODEL_USED:-?}, cost=\$${COST:-0}, rc=$RC)${RESULT_MSG:+ — $RESULT_MSG}${RESUME_SESSION:+ — resume of session $RESUME_SESSION produced no turns; the transcript exists but claude --resume still bailed (corrupt/locked session or a CLI-version mismatch), not a generic /goal bail}";;
       run_error) MSG="run errored (rc=$RC)${RESULT_MSG:+ — $RESULT_MSG}";;
       *)         MSG="worker reported failure (outcome=$OUTCOME, retryable=$RETRYABLE)${SUMMARY:+ — $SUMMARY}";;
     esac

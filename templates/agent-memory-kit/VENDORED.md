@@ -1,8 +1,8 @@
 # Vendored AgentMemory kit (pinned)
 
 Source: git@github.com:hsyvy/AgentMemory.git
-Commit: 0b6a59fdb80c4132077d1c2ebb1e23ab6afbbc5c
-Vendored: 2026-06-20
+Commit: 96fd50a (memory-sync --bump-to-head + vacuous-glob warning; AgentMemory T-0084)
+Vendored: 2026-06-22
 
 Pinned copy of the AgentMemory reference kit, used by claudex's `install-kit.sh`
 (scaffold + journal hook + MEMORY.md boot index + CLAUDE.md read protocol),
@@ -10,18 +10,10 @@ Pinned copy of the AgentMemory reference kit, used by claudex's `install-kit.sh`
 bin/ hooks/ templates/ from the source repo and bump the commit above. Do NOT
 hand-edit — fix upstream in AgentMemory.
 
-> ⚠️ **AHEAD OF THE PIN (do not blindly re-vendor).** As of 2026-06-22 `bin/memory-sync.sh`
-> + a couple of `templates/` carry a claudex-authored ergonomics improvement that is
-> **not yet upstreamed** to AgentMemory `0b6a59f` (`--bump-to-head` re-stamper +
-> vacuous-glob warning + `tracks`/`last_curated` doc). Re-copying from upstream now
-> would CLOBBER it. Propagate to AgentMemory + re-pin FIRST (T-0063 pattern), then
-> the byte-identical invariant below holds again.
-
-`bin/memory-sync.sh` is byte-identical to the upstream copy at the pinned commit
-(verified 2026-06-20; **diverged 2026-06-22, see banner above**). `tests/` is
-claudex-local (a regression guard for the vendored copy) and is intentionally NOT
-part of the vendored surface — the canonical suite lives upstream in AgentMemory's
-`tests/`.
+`bin/memory-sync.sh` + `templates/` are byte-identical to the upstream copy at the
+pinned commit (verified 2026-06-22, `diff -q` clean). `tests/` is claudex-local (a
+regression guard for the vendored copy) and is intentionally NOT part of the
+vendored surface — the canonical suite lives upstream in AgentMemory's `tests/`.
 
 ## Frontmatter contract (for curated `.agent-memory/*.md`)
 
@@ -38,17 +30,18 @@ part of the vendored surface — the canonical suite lives upstream in AgentMemo
 
 ## Sync history
 
-- **2026-06-22 — claudex-side ergonomics fix (NOT yet upstreamed).** `memory-sync.sh`
-  gains `--bump-to-head [<file>...]` (re-stamps `source_commit`→HEAD + `last_verified`
-  →today across all tracked curated files in one shot — kills the half-miss residual
-  STALE) and a vacuous-glob WARNING (a `tracks` entry matching no path in history —
-  bare labels / wrong prefixes — can never flag stale, so it's surfaced loudly). Plus
-  `tracks`-are-pathspecs / `last_curated`-lives-in-current.md docs in the script header
-  + `templates/`. Drove three rounds of STALE/retry friction on pahar-marketing (tasks
-  T-0078/T-0080). Report mode stays strictly read-only (`--bump-to-head` is the only
-  writer). Verified: claudex `memory-sync-frontmatter.sh` + `memory-sync-bump.sh` green,
-  canonical AgentMemory `test-memory-sync.sh` 16/16, scratch-project before/after.
-  **Pending:** propagate to AgentMemory (+ its `tests/`) and re-pin (T-0063 pattern).
+- **2026-06-22 — re-pinned `0b6a59f` → `96fd50a` (ergonomics fix, no fork).**
+  `memory-sync.sh` gains `--bump-to-head [<file>...]` (re-stamps `source_commit`→HEAD
+  + `last_verified`→today across all tracked curated files in one shot — kills the
+  half-miss residual STALE) and a vacuous-glob WARNING (a `tracks` entry matching no
+  path in history — bare labels / wrong prefixes — can never flag stale, so it's
+  surfaced loudly). Plus `tracks`-are-pathspecs / `last_curated`-lives-in-current.md
+  docs in the script header + `templates/`. Drove three rounds of STALE/retry friction
+  on pahar-marketing (T-0078/T-0080). Report mode stays strictly read-only
+  (`--bump-to-head` is the only writer). Authored in claudex, upstreamed to AgentMemory
+  (commits `fce87a9`→`96fd50a`, claudex task T-0084, +18 canonical test cases → 34
+  green), then this copy re-pinned — byte-identical, no fork. Gates: verifier VERIFIED ·
+  code-reviewer PASS (claudex-side, byte-identical) · memory-keeper FRESH.
 - **2026-06-20 — re-pinned `e9af39f` → `0b6a59f`.** Carries the `memory-sync.sh`
   frontmatter-parser fix: it now reads the `metadata:`-nested block-list schema
   agents actually write (indent-tolerant keys + block-list `tracks:` + the `[]`

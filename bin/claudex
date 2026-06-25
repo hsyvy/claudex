@@ -1,0 +1,43 @@
+#!/bin/bash
+# claudex — thin subcommand dispatcher over the bin/ backbone.
+# A control LAYER, not a daemon: every verb is a one-shot invocation.
+# Spec: docs/claudex-core.md §10.
+set -uo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cmd="${1:-}"; [ $# -gt 0 ] && shift
+
+case "$cmd" in
+  dispatch)   exec "$ROOT/bin/dispatch.sh" "$@";;
+  resume)     # claudex resume <project> <task> <session> <msg>
+              [ $# -ge 4 ] || { echo "usage: claudex resume <project> <task> <session> <msg>" >&2; exit 2; }
+              exec "$ROOT/bin/dispatch.sh" "$1" "$2" --resume "$3" "$4";;
+  resolve)    exec "$ROOT/bin/claudex-resolve.sh" "$@";;
+  set-status) exec "$ROOT/bin/claudex-set-status.sh" "$@";;
+  event)      exec "$ROOT/bin/claudex-event.sh" "$@";;
+  render)     exec "$ROOT/bin/ledger-index.sh" "$@";;
+  validate)   exec "$ROOT/bin/claudex-validate.sh" "$@";;
+  question)   exec "$ROOT/bin/claudex-question.sh" "$@";;
+  usertask)   exec "$ROOT/bin/claudex-usertask.sh" "$@";;
+  task)       sub="${1:-}"; [ $# -gt 0 ] && shift
+              case "$sub" in
+                new) exec "$ROOT/bin/task-new.sh" "$@";;
+                *)   echo "usage: claudex task new <project> <title...>" >&2; exit 2;;
+              esac;;
+  ""|-h|--help|help)
+    cat <<'EOF'
+claudex — control layer for the claudex harness (no daemon)
+
+  claudex dispatch   <project> <task> [agent]
+  claudex resume     <project> <task> <session> <msg>
+  claudex set-status <task> <status> [reason]      # validated transition + event + index
+  claudex event      <type> <task> <project> [k=v|k:=json ...]
+  claudex render     [outfile]                     # regenerate ledger/INDEX.md
+  claudex validate                                 # fail-loud lint of ledger truth
+  claudex question   open|answer|list ...          # first-class Q-NNNN questions
+  claudex usertask   new|link|status|show|list ... # UserTask U-NNNN graph (parent of T-NNNN)
+  claudex task new   <project> <title...>
+  claudex resolve    --rc N --turns N --is-error BOOL --session ID --proj PATH --qdelta N
+EOF
+    ;;
+  *) echo "claudex: unknown command '$cmd' (try: claudex help)" >&2; exit 2;;
+esac

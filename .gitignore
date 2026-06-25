@@ -1,0 +1,17 @@
+paths.local.json
+.locks/
+.DS_Store
+dashboard/data.json
+icon-candidates/
+obsidian.local
+.gstack/
+/.agent-memory/journal/
+/.agent-memory/episodes/
+/.agent-memory/artifacts/runs/
+/.agent-memory/_index/sync-report.md
+
+# --- operating state: private, never shared (live copies stay untracked locally) ---
+/ledger/
+/registry/
+/inbox/
+/.agent-memory/

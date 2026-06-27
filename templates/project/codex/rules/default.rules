@@ -1,0 +1,23 @@
+prefix_rule(
+    pattern = ["git", "push", "origin", "main"],
+    decision = "forbidden",
+    justification = "Managed claudex projects must not push directly to main; use a branch and PR.",
+)
+
+prefix_rule(
+    pattern = ["git", "push", "origin", "master"],
+    decision = "forbidden",
+    justification = "Managed claudex projects must not push directly to master; use a branch and PR.",
+)
+
+prefix_rule(
+    pattern = ["git", "push", "--force"],
+    decision = "forbidden",
+    justification = "Managed claudex projects must not force-push.",
+)
+
+prefix_rule(
+    pattern = ["git", "push", "-f"],
+    decision = "forbidden",
+    justification = "Managed claudex projects must not force-push.",
+)

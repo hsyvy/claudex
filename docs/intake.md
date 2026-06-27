@@ -190,7 +190,9 @@ changes, so it commits only real edits.
 With `intake_mode: auto`, each new item spawns a dedicated claudex session (`/user-task`) that owns it end-to-end:
 
 - **`spawn_target: desktop`** — `bin/spawn-session.sh` fires `claude://code/new?q=...&folder=...` so the session opens in the Claude app with the `/user-task` prompt prefilled and rooted in claudex. Before opening, it syncs Claude's `dispatchTrustedCodeWorkspaces` entry with `bin/trust-claude-code-workspace.sh`, so the trust-workspace dialog should not appear. Then `bin/desktop-enter.sh` sends Return with the Swift AX helper app built by `bin/build-desktop-enter-helper.sh` and verifies that Claude logged `LocalSessions.start:`. Run `bin/setup-desktop-enter-helper.sh` once to build the helper and grant Accessibility. If macOS has not trusted the helper, the composer stays staged and you press Enter once. Set `CLAUDEX_DESKTOP_WITHOUT_FOLDER=1` to omit `folder=`.
-- **`spawn_target: terminal`** — `bin/spawn-session.sh` writes a `.command` and opens it with Terminal via LaunchServices. Zero-touch, starts immediately, works from any Space and from launchd. No extra permissions. Use this if you want fully hands-off spawning.
+- **`spawn_target: codex-desktop`** — `bin/spawn-session.sh` fires `codex://new?prompt=...&path=...` so the session opens in the Codex app with `$user-task <item>` prefilled and claudex selected as the workspace. It deliberately stops before submission; press Enter in Codex to start the session. No Accessibility helper is used.
+- **`spawn_target: codex-terminal`** — `bin/spawn-session.sh` writes a `.command` and opens Codex CLI with the shared `$user-task <item>` skill invocation. This starts immediately.
+- **`spawn_target: terminal`** — `bin/spawn-session.sh` writes a `.command` and opens Claude in Terminal via LaunchServices. Zero-touch, starts immediately, works from any Space and from launchd. No extra permissions. Use this if you want fully hands-off spawning.
 
 With `intake_mode: suggest`, you just get a notification and triage via `/inbox`.
 
@@ -213,6 +215,7 @@ When triage parks an item with open questions (you get a notification), answer t
 
 - First Reminders access triggers a macOS Automation permission prompt (System Settings → Privacy & Security → Automation). If the launchd run is denied silently, run `bin/poll-reminders.sh` once in a terminal and approve the prompt.
 - Desktop auto-Enter uses a repo-owned Swift AX helper, not CUA. Setup: `bin/setup-desktop-enter-helper.sh`. Set `CLAUDEX_DESKTOP_ENTER_FALLBACKS=1` only if you want to try `cliclick`, Swift script, and System Events after the helper fails.
+- `codex-desktop` is intentionally a staged composer, not a full auto-submit path. If Codex opens but no thread starts, press Enter in the Codex composer.
 - `folder=` deeplinks use Claude's `dispatchTrustedCodeWorkspaces`, which is separate from `localAgentModeTrustedFolders`. Desktop spawning syncs this automatically; if you still see "Trust workspace", run `bin/trust-claude-code-workspace.sh`.
 - Newline in `q=` does not submit the Code composer. I also checked Claude's scheduled-task path: it can internally start sessions, but the running app loads scheduled tasks into memory only on initialization and `runNow` is renderer IPC-gated, so it is not a live no-input substitute for Return.
 - Job status: `launchctl print gui/$(id -u)/com.claudex.capture | grep -E 'state|interval'`

@@ -7,15 +7,32 @@ TARGET="${1:?usage: install-kit.sh <project-path>}"
 TARGET="$(cd "$TARGET" && pwd)"
 TPL="$ROOT/templates/project"
 
-mkdir -p "$TARGET/.claude/hooks" "$TARGET/.claude/state"
-cp "$TPL"/hooks/*.sh "$TARGET/.claude/hooks/"
+mkdir -p "$TARGET/.agent-shared/hooks" "$TARGET/.claude/state" "$TARGET/.codex/rules" "$TARGET/.agents"
+cp "$TPL"/hooks/*.sh "$TARGET/.agent-shared/hooks/"
 # Journal hook from the vendored AgentMemory kit (writes .agent-memory/journal/*.jsonl).
-cp "$ROOT/templates/agent-memory-kit/hooks/journal-append.sh" "$TARGET/.claude/hooks/"
-chmod +x "$TARGET/.claude/hooks/"*.sh
+cp "$ROOT/templates/agent-memory-kit/hooks/journal-append.sh" "$TARGET/.agent-shared/hooks/"
+chmod +x "$TARGET/.agent-shared/hooks/"*.sh
+
+install_hook_link() { # $1 = link path, $2 = target relative to link dir
+  local link="$1" rel="$2"
+  if [ -L "$link" ]; then
+    return 0
+  elif [ ! -e "$link" ]; then
+    ln -s "$rel" "$link"
+  else
+    # Existing projects may already have real .claude/hooks directories. Keep
+    # them intact, but refresh the hook scripts so behavior stays current.
+    cp "$TARGET/.agent-shared/hooks/"*.sh "$link/" 2>/dev/null || true
+    echo "WARN: $link is not a symlink; refreshed scripts in place (new installs symlink to .agent-shared/hooks)" >&2
+  fi
+}
+install_hook_link "$TARGET/.claude/hooks" "../.agent-shared/hooks"
+install_hook_link "$TARGET/.codex/hooks" "../.agent-shared/hooks"
 touch "$TARGET/.claude/state/QUESTIONS.md"
+mkdir -p "$TARGET/.agent-state/claudex"
 
 # Machine-local files must never be committed in the managed project.
-for ig in ".claude/settings.local.json" ".claude/state/"; do
+for ig in ".claude/settings.local.json" ".claude/state/" ".agent-state/"; do
   grep -qxF "$ig" "$TARGET/.gitignore" 2>/dev/null || echo "$ig" >> "$TARGET/.gitignore"
 done
 
@@ -46,6 +63,23 @@ else
   echo "installed .claude/settings.json"
 fi
 
+if [ ! -f "$TARGET/.codex/config.toml" ]; then
+  cp "$TPL/codex/config.toml" "$TARGET/.codex/config.toml"
+  echo "installed .codex/config.toml"
+fi
+if [ ! -f "$TARGET/.codex/hooks.json" ]; then
+  cp "$TPL/codex/hooks.json" "$TARGET/.codex/hooks.json"
+  echo "installed .codex/hooks.json"
+fi
+if [ ! -f "$TARGET/.codex/rules/default.rules" ]; then
+  cp "$TPL/codex/rules/default.rules" "$TARGET/.codex/rules/default.rules"
+  echo "installed .codex/rules/default.rules"
+fi
+if [ -d "$TARGET/.claude/skills" ] && [ ! -e "$TARGET/.agents/skills" ]; then
+  ln -s ../.claude/skills "$TARGET/.agents/skills"
+  echo "linked .agents/skills -> .claude/skills"
+fi
+
 # Scaffold the project-local .agent-memory/ kit (minimal core + manifest), vendor-pinned.
 # memory-init also sets autoMemoryDirectory -> <target>/.agent-memory in the machine-local
 # settings.local.json (never committed) and gitignores journal/episodes/run artifacts. Idempotent.
@@ -61,6 +95,13 @@ if [ -f "$TARGET/CLAUDE.md" ] && grep -qF "$SNIPPET_MARK" "$TARGET/CLAUDE.md"; t
 else
   { [ -f "$TARGET/CLAUDE.md" ] && echo ""; cat "$TPL/CLAUDE.snippet.md"; } >> "$TARGET/CLAUDE.md"
   echo "appended claudex conventions to CLAUDE.md"
+fi
+
+if [ -f "$TARGET/AGENTS.md" ] && grep -qF "$SNIPPET_MARK" "$TARGET/AGENTS.md"; then
+  echo "AGENTS.md snippet already present"
+else
+  { [ -f "$TARGET/AGENTS.md" ] && echo ""; cat "$TPL/AGENTS.snippet.md"; } >> "$TARGET/AGENTS.md"
+  echo "appended claudex conventions to AGENTS.md"
 fi
 
 # Seed the changelog hash so the commit hook only logs commits made after install.

@@ -6,14 +6,14 @@
 # Wire as a hook (see kit README.md). Two event shapes, selected by $1:
 #
 #   journal-append.sh commit        PostToolUse(Bash) — log a commit that moved HEAD
-#   journal-append.sh session_end   SessionEnd        — log how the session ended
+#   journal-append.sh session_end   SessionEnd/Stop   — log how the session ended
 #
 # Reads the hook JSON payload on stdin. Pure bash + standard Unix; no jq.
 set -uo pipefail
 
 EVENT="${1:-}"
 INPUT="$(cat 2>/dev/null || true)"
-DIR="${CLAUDE_PROJECT_DIR:-$(pwd)}"
+DIR="${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
 MEM="$DIR/.agent-memory"
 JDIR="$MEM/journal"
 
@@ -32,6 +32,8 @@ json_escape() { printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g'; }
 session_id() {
   local s
   s="$(printf '%s' "$INPUT" | sed -n 's/.*"session_id"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n1)"
+  [ -n "$s" ] || s="$(printf '%s' "$INPUT" | sed -n 's/.*"thread_id"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n1)"
+  [ -n "$s" ] || s="$(printf '%s' "$INPUT" | sed -n 's/.*"conversation_id"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n1)"
   json_escape "${s:-none}"
 }
 

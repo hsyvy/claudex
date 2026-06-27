@@ -1,9 +1,9 @@
 #!/bin/bash
 # codex-review.sh <project> <task-id> [<git-range>]
-# Cross-model review: runs `codex review` (OpenAI gpt-5.5) read-only inside the
-# project repo over the diff a Claude dispatch landed, so a DIFFERENT model
-# reviews Claude-authored code before a task moves to done. Catches correlated
-# blind spots a Claude-reviewing-Claude pass shares by construction.
+# Review helper: runs `codex review` read-only inside the project repo over the
+# diff a dispatch landed. When Claude authored the dispatch this is cross-model;
+# when Codex authored it this is still a useful Codex-native review, but should
+# be paired with a Claude/human review for true cross-model coverage.
 #
 # It is a read-only TOOL, not a gate: it always runs when invoked. The CTO
 # playbook decides WHEN to call it — a per-task judgment on the change's
@@ -103,7 +103,7 @@ echo "codex-review.sh: reviewing $PROJECT range $RANGE [$RANGE_SRC] ($STAT) at e
 read -r -d '' PROMPT <<EOF || true
 $CODEX_BOUNDARY
 
-You are an independent cross-model reviewer. The changes under review were written by Claude (a different AI) in a headless dispatch for task $TASK. Catch correctness, edge-case, regression, security/privacy, and convention defects that a same-model review would share by construction.
+You are an independent reviewer. The changes under review were written by a headless dispatch worker for task $TASK. Catch correctness, edge-case, regression, security/privacy, and convention defects.
 
 Scope: review ONLY the changes in the git range $RANGE. Run \`git diff $RANGE\` and \`git log --oneline $RANGE\` to see exactly what changed, then review those changes against the surrounding code. Do not edit anything; this is read-only.
 

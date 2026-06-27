@@ -1,19 +1,25 @@
 #!/bin/bash
 # spawn-session.sh — open a new interactive claudex session for ONE inbox item
-# (user task) and auto-submit its /user-task prompt. Used by capture.sh when
-# policies.md intake_mode is "auto". The spawned session runs with
-# bypassPermissions: trusted harness infrastructure, same trust level as any
-# interactive claudex session. Flips the item new → spawned on a successful
-# spawn (atomic with the spawn, so the session reads the right status).
+# (user task). Some targets auto-submit; codex-desktop intentionally stages the
+# composer for manual Enter. Used by capture.sh when policies.md intake_mode is
+# "auto". The spawned session runs with bypassPermissions: trusted harness
+# infrastructure, same trust level as any interactive claudex session. Flips the
+# item new → spawned on a successful spawn (atomic with the spawn, so the session
+# reads the right status).
 #
 # spawn_target (policies.md, or CLAUDEX_SPAWN_TARGET):
 #   desktop  — claude://code/new opens the session in the Claude app with the
 #     /user-task prompt prefilled and rooted in claudex. Before opening, we sync
 #     Claude's external deeplink workspace trust, then bin/desktop-enter.sh sends
 #     Return with the Swift AX helper.
+#   codex-desktop — codex://new opens the Codex app with the $user-task prompt
+#     prefilled and rooted in claudex. It intentionally leaves the composer
+#     staged for a human Enter.
 #   terminal — generated .command opened with `open -a Terminal` (LaunchServices,
 #     no AppleEvents/TCC; works from launchd where osascript `do script` fails
 #     with -1712/-1743). Fully automatic, zero-tap, any Space.
+#   codex-terminal — same Terminal strategy, but starts Codex in this repo and
+#     explicitly invokes the shared $user-task skill.
 # CLAUDEX_SPAWN_CMD overrides the binary for tests (default: claude).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -50,6 +56,39 @@ if [ "$TARGET" = "desktop" ]; then
     2) echo "Return sent to Claude app, but start was not verified: $BASE" ;;
     *) echo "opened in Claude app — press Enter to start: $BASE" ;;
   esac
+  exit 0
+fi
+
+if [ "$TARGET" = "codex-desktop" ]; then
+  command -v jq >/dev/null || { echo "spawn-session.sh: jq required for codex-desktop target" >&2; exit 1; }
+  Q="$(jq -rn --arg s "\$user-task $BASE" '$s|@uri')"
+  P="$(jq -rn --arg s "$ROOT" '$s|@uri')"
+  URL="codex://new?prompt=$Q&path=$P"
+  open "$URL" || {
+    echo "spawn-session.sh: codex:// scheme not registered (is the Codex app installed?)" >&2
+    exit 1; }
+  mark_spawned
+  echo "spawned (codex-desktop, manual-enter): $BASE"
+  exit 0
+fi
+
+if [ "$TARGET" = "codex-terminal" ]; then
+  BIN="${CLAUDEX_SPAWN_CMD:-$(command -v codex 2>/dev/null || echo codex)}"
+  mkdir -p "$ROOT/.locks/spawn"
+  RUN="$ROOT/.locks/spawn/$BASE.command"
+  cat > "$RUN" <<EOF
+#!/bin/bash
+cd '$ROOT'
+echo "── claudex Codex user-task session ──"
+echo "   cwd : \$(pwd)"
+echo "   item: inbox/$BASE"
+exec $BIN --cd '$ROOT' --sandbox workspace-write --ask-for-approval never '\$user-task $BASE'
+EOF
+  chmod +x "$RUN"
+
+  open -a Terminal "$RUN"
+  mark_spawned
+  echo "spawned (codex-terminal): $BASE"
   exit 0
 fi
 

@@ -1,8 +1,15 @@
 # Codex driver migration
 
 claudex can run managed-project dispatches with either Claude Code or Codex.
-Claude remains the default. A project opts into Codex by adding this to its
-registry dossier frontmatter:
+
+When a project's dossier does not pin a `driver:`, the default follows the
+harness `spawn_target` (policies.md): a `codex-*` target (`codex-terminal`,
+`codex-desktop`) defaults headless dispatch to **codex**; a Claude target
+(`terminal`, `desktop`) defaults to **claude**. Precedence is
+`CLAUDEX_DRIVER` env > dossier `driver:` > spawn_target-derived default.
+
+A project can still pin the driver explicitly (overriding the spawn_target
+default either way) via its registry dossier frontmatter:
 
 ```yaml
 driver: codex

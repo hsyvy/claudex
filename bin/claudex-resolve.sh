@@ -2,7 +2,8 @@
 # claudex-resolve.sh — pure two-tier resolution of a dispatch outcome.
 #
 # Tier 1 (the run ENVELOPE) decides liveness and is terminal; Tier 2 (the worker
-# RECEIPT at .claude/state/result.json) only refines a live-and-clean run. A
+# RECEIPT at .agent-state/claudex/result.json or .claude/state/result.json)
+# only refines a live-and-clean run. A
 # receipt can never override a Tier-1 failure. This script has NO side effects,
 # so the acceptance triplet (clean / crashed / stale receipt) is unit-testable
 # offline. Spec: docs/claudex-core.md §4–§5.
@@ -49,7 +50,8 @@ if [ "$ISERR" = "true" ] || [ "$RC" != "0" ]; then
 fi
 
 # ── Tier 2: live & clean → consult the receipt (staleness-guarded by session id) ──
-RECEIPT="$PROJ/.claude/state/result.json"
+RECEIPT="$PROJ/.agent-state/claudex/result.json"
+[ -f "$RECEIPT" ] || RECEIPT="$PROJ/.claude/state/result.json"
 valid=false
 if [ -n "$PROJ" ] && [ -f "$RECEIPT" ] && jq -e . "$RECEIPT" >/dev/null 2>&1; then
   # Freshness is guaranteed upstream by dispatch's pre-run delete + the

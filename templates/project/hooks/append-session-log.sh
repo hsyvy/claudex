@@ -3,8 +3,8 @@
 # project, bypassing the harness. /sweep reconciles the global ledger from this.
 set -uo pipefail
 INPUT="$(cat)"
-DIR="${CLAUDE_PROJECT_DIR:-$(pwd)}"
-SESSION="$(echo "$INPUT" | jq -r '.session_id // "unknown"' 2>/dev/null)"
+DIR="${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
+SESSION="$(echo "$INPUT" | jq -r '.session_id // .thread_id // .conversation_id // "unknown"' 2>/dev/null)"
 DIRTY="false"
 if git -C "$DIR" rev-parse --git-dir >/dev/null 2>&1; then
   # porcelain catches untracked files too; non-repos stay "false"

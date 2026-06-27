@@ -14,6 +14,8 @@
 #   terminal — generated .command opened with `open -a Terminal` (LaunchServices,
 #     no AppleEvents/TCC; works from launchd where osascript `do script` fails
 #     with -1712/-1743). Fully automatic, zero-tap, any Space.
+#   codex-terminal — same Terminal strategy, but starts Codex in this repo and
+#     explicitly invokes the shared $user-task skill.
 # CLAUDEX_SPAWN_CMD overrides the binary for tests (default: claude).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -50,6 +52,26 @@ if [ "$TARGET" = "desktop" ]; then
     2) echo "Return sent to Claude app, but start was not verified: $BASE" ;;
     *) echo "opened in Claude app — press Enter to start: $BASE" ;;
   esac
+  exit 0
+fi
+
+if [ "$TARGET" = "codex-terminal" ]; then
+  BIN="${CLAUDEX_SPAWN_CMD:-$(command -v codex 2>/dev/null || echo codex)}"
+  mkdir -p "$ROOT/.locks/spawn"
+  RUN="$ROOT/.locks/spawn/$BASE.command"
+  cat > "$RUN" <<EOF
+#!/bin/bash
+cd '$ROOT'
+echo "── claudex Codex user-task session ──"
+echo "   cwd : \$(pwd)"
+echo "   item: inbox/$BASE"
+exec $BIN --cd '$ROOT' --sandbox workspace-write --ask-for-approval never '\$user-task $BASE'
+EOF
+  chmod +x "$RUN"
+
+  open -a Terminal "$RUN"
+  mark_spawned
+  echo "spawned (codex-terminal): $BASE"
   exit 0
 fi
 

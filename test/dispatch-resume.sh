@@ -26,10 +26,11 @@ WRONG="ffffffff-1122-3344-5566-778899aabbcc"   # a different full UUID (conflict
 
 # ── Build a throwaway claudex root that dispatch.sh can run against ──────────
 ROOT="$WORK/root"; PROJ="$WORK/proj"; CFG="$WORK/cfg"; FAKEBIN="$WORK/bin"
-mkdir -p "$ROOT/bin" "$ROOT/ledger/tasks" "$ROOT/ledger/runs" "$ROOT/registry" \
+mkdir -p "$ROOT/bin/lib" "$ROOT/ledger/tasks" "$ROOT/ledger/runs" "$ROOT/registry" \
          "$PROJ/.claude/state" "$FAKEBIN"
 cp "$REPO"/bin/dispatch.sh "$REPO"/bin/append.sh "$REPO"/bin/ledger-index.sh \
    "$REPO"/bin/claudex-resolve.sh "$ROOT/bin/" 2>/dev/null
+cp "$REPO"/bin/lib/claude-auth.sh "$ROOT/bin/lib/" 2>/dev/null
 printf '#!/bin/bash\nexit 0\n' > "$ROOT/bin/notify.sh"; chmod +x "$ROOT/bin/notify.sh"
 : > "$ROOT/ledger/events.jsonl"
 printf '{"demo":"%s"}\n' "$PROJ" > "$ROOT/paths.local.json"

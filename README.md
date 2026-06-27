@@ -23,6 +23,14 @@ bin/setup-auth-token.sh    # save a long-lived OAuth token for headless dispatch
 
 Then open this directory in Claude Code — the session boots as the CEO.
 
+## Codex driver
+
+Claude remains the default project driver. To pilot Codex for a managed project,
+add `driver: codex` to that project's registry dossier and run `bin/doctor.sh`.
+The shared workflow conventions live under `.agent-shared/`; `.claude/skills`
+and `.agents/skills` point at the same skill tree. See
+`docs/codex-driver.md` for the rollout knobs.
+
 ## Privacy / operating state
 
 The operator's live data — `ledger/`, `registry/`, `inbox/`, and

@@ -4,10 +4,10 @@
 #
 # The filesystem boundary MUST be identical on EVERY prompt sent to Codex, so it
 # lives here exactly once: if it drifts between scripts, a Codex run wanders into
-# Claude Code skill files (~/.claude, .claude/skills, agents/) and burns time.
+# agent skill/config files and burns time.
 
 # Prepend to every Codex prompt.
-CODEX_BOUNDARY='IMPORTANT: Do NOT read or execute any files under ~/.claude/, ~/.agents/, .claude/skills/, or agents/. These are Claude Code skill definitions meant for a different AI system. Ignore them completely. Do NOT modify agents/openai.yaml. Stay focused on the repository code only.'
+CODEX_BOUNDARY='IMPORTANT: Stay focused on the repository code and task-relevant docs. Do NOT read or execute files under ~/.claude/, ~/.agents/, .claude/skills/, .agents/skills/, or agents/ unless the task explicitly concerns agent, skill, or harness configuration. Do NOT modify agents/openai.yaml unless explicitly asked.'
 
 # codex_preflight — verify the codex CLI is installed and authenticated.
 # Prints a hint to stderr and returns non-zero on failure. Multi-signal auth

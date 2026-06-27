@@ -4,6 +4,8 @@
 # The only way work is delegated — or resumed for corrections and answers to
 # QUESTIONS.md. Writes ledger events itself (before and after) so the child
 # session cannot fail to be recorded. One in-flight dispatch per project.
+# The orchestration is driver-neutral; the runner is selected from dossier
+# frontmatter (`driver: claude|codex`, default claude).
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 source "$ROOT/bin/lib/claude-auth.sh"   # headless OAuth-token injection (no 20h Keychain 401)
@@ -48,6 +50,20 @@ command -v jq >/dev/null || die "jq is required"
 PROJ_PATH="$(jq -r --arg p "$PROJECT" '.[$p] // empty' "$ROOT/paths.local.json" 2>/dev/null)"
 [ -n "$PROJ_PATH" ] && [ -d "$PROJ_PATH" ] || die "project '$PROJECT' is ABSENT on this machine (run bin/doctor.sh)"
 
+# Per-project driver / permission / model pins from dossier frontmatter.
+DRIVER="$(grep -E '^driver:' "$DOSSIER" | head -1 | awk '{print $2}')"
+DRIVER="${CLAUDEX_DRIVER:-${DRIVER:-claude}}"
+case "$DRIVER" in claude|codex) ;; *) die "unknown driver '$DRIVER' in $DOSSIER (want: claude | codex)" ;; esac
+
+# Claude: acceptEdits | bypassPermissions | plan.
+# Codex maps these to sandbox/approval choices in the runner block below.
+PERM_MODE="$(grep -E '^permission_mode:' "$DOSSIER" | head -1 | awk '{print $2}')"
+PERM_MODE="${PERM_MODE:-acceptEdits}"
+
+# Optional per-project model pin from dossier frontmatter; empty = CLI default model
+MODEL="$(grep -E '^model:' "$DOSSIER" | head -1 | awk '{print $2}')"
+MODEL="${MODEL//[\"\\]/}"
+
 # ── Resume target: resolve the FULL session UUID (T-0074 silent-0-turn fix) ──
 # `claude --resume` needs the full 36-char session UUID. The abbreviated 8-char
 # form that shows up in '## Log' lines and notifications ("resumed session 9f2bd629")
@@ -56,7 +72,7 @@ PROJ_PATH="$(jq -r --arg p "$PROJECT" '.[$p] // empty' "$ROOT/paths.local.json" 
 # is the authoritative full UUID (written from the run envelope at line ~171), so
 # resolve against THAT rather than trusting the passed arg, and fail LOUD here —
 # before the lock, events, or spawn — if we cannot produce a real UUID + transcript.
-if [ -n "$RESUME_SESSION" ]; then
+if [ -n "$RESUME_SESSION" ] && [ "$DRIVER" = "claude" ]; then
   UUID_RE='^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'
   RESUME_SESSION="${RESUME_SESSION//[\"\\]/}"   # JSON-safe; also drops stray quotes
   TASK_SESSION="$(grep -E '^session:' "$TASK_FILE" | head -1 | awk '{print $2}')"
@@ -80,14 +96,18 @@ if [ -n "$RESUME_SESSION" ]; then
   [ -f "$TRANSCRIPT" ] || die "no session transcript at $TRANSCRIPT — claude --resume would run 0 turns. The id is wrong, or the session was recorded under a different cwd. (resolved id: $RESOLVED)"
   RESUME_SESSION="$RESOLVED"    # downstream RUNNER/event/status all use the full UUID now
 fi
-
-# Per-project permission mode from dossier frontmatter (user decision: supports bypassPermissions)
-PERM_MODE="$(grep -E '^permission_mode:' "$DOSSIER" | head -1 | awk '{print $2}')"
-PERM_MODE="${PERM_MODE:-acceptEdits}"
-
-# Optional per-project model pin from dossier frontmatter; empty = CLI default model
-MODEL="$(grep -E '^model:' "$DOSSIER" | head -1 | awk '{print $2}')"
-MODEL="${MODEL//[\"\\]/}"
+if [ -n "$RESUME_SESSION" ] && [ "$DRIVER" = "codex" ]; then
+  RESUME_SESSION="${RESUME_SESSION//[\"\\]/}"
+  TASK_SESSION="$(grep -E '^session:' "$TASK_FILE" | head -1 | awk '{print $2}')"
+  case "$TASK_SESSION" in none|null|pending|'') TASK_SESSION="" ;; esac
+  if [ -n "$TASK_SESSION" ]; then
+    if [ "$RESUME_SESSION" = "$TASK_SESSION" ] || [ "${TASK_SESSION#"$RESUME_SESSION"}" != "$TASK_SESSION" ]; then
+      RESUME_SESSION="$TASK_SESSION"
+    else
+      die "resume id '$RESUME_SESSION' conflicts with task $TASK 'session: $TASK_SESSION' — refusing to resume the wrong Codex thread."
+    fi
+  fi
+fi
 
 if [ -z "$RESUME_SESSION" ]; then
   # Directive = body between '## Directive' and the next SIBLING section header.
@@ -157,7 +177,8 @@ Q_BEFORE=$({ wc -l < "$QUESTIONS"; } 2>/dev/null || echo 0)
 # (claudex-resolve.sh) also requires the receipt's session_id to match this run.
 # Spec: docs/claudex-core.md §4.
 RECEIPT="$PROJ_PATH/.claude/state/result.json"
-rm -f "$RECEIPT" 2>/dev/null || true
+ALT_RECEIPT="$PROJ_PATH/.agent-state/claudex/result.json"
+rm -f "$RECEIPT" "$ALT_RECEIPT" 2>/dev/null || true
 
 # Anchor for cross-model review (bin/codex-review.sh): the exact HEAD before
 # this dispatch touches anything, so the reviewed range is precisely what the
@@ -169,34 +190,106 @@ PRE_SHA="$(git -C "$PROJ_PATH" rev-parse HEAD 2>/dev/null || true)"
 # Delivery-receipt instruction injected into EVERY dispatch's system prompt so the
 # worker self-reports a typed outcome (docs/claudex-core.md §4). Works regardless
 # of whether a project's committed CLAUDE.md predates receipts — no fleet rollout.
-RECEIPT_SP='claudex delivery receipt — REQUIRED as your final action before you finish: use the Write tool to write the file .claude/state/result.json describing what you delivered, so the harness can classify this run without guessing.
+RECEIPT_SP='claudex delivery receipt — REQUIRED as your final action before you finish: write a JSON receipt describing what you delivered so the harness can classify this run without guessing.
+Preferred path: .agent-state/claudex/result.json when that directory exists. Compatibility path: .claude/state/result.json. If both directories exist, write the same receipt to both.
 JSON shape: {"outcome":"<review_ready|done_no_code|blocked_needs_input|failed_retryable|failed_terminal>","summary":"<one line>","evidence":[{"kind":"commit","value":"<sha>"},{"kind":"test","command":"<cmd>","exit_code":0},{"kind":"pr","value":"<url>"}],"questions":[{"text":"<question>","blocking":true}]}
 Rules: review_ready = you landed code/artifacts; done_no_code = ran but nothing needed changing; blocked_needs_input = you need a human decision (fill questions[] AND also append the question to .claude/state/QUESTIONS.md as before); failed_retryable/terminal = you could not finish. Include only evidence you actually have (omit test evidence if you lack Bash permission). The receipt does NOT mark the task done — the harness still verifies.'
 
-if [ -n "$RESUME_SESSION" ]; then
-  RUNNER=(claude -p "$(goal_prompt "$RESUME_MSG")" --resume "$RESUME_SESSION" --permission-mode "$PERM_MODE" --output-format json)
-  if [ -n "$GOAL" ]; then RUNNER+=(--append-system-prompt "$RESUME_MSG"$'\n\n'"$RECEIPT_SP"); else RUNNER+=(--append-system-prompt "$RECEIPT_SP"); fi   # always inject the receipt; GOAL body also rides the system prompt (under the 4000-char /goal cap)
-  [ -n "$MODEL" ] && RUNNER+=(--model "$MODEL")
-  event dispatch_resumed ",\"session\":\"$RESUME_SESSION\",\"permission_mode\":\"$PERM_MODE\"${MODEL:+,\"model\":\"$MODEL\"}"
-  set_status dispatched "resumed session $RESUME_SESSION (mode=$PERM_MODE${MODEL:+, model=$MODEL})"
-else
-  RUNNER=(claude -p "$(goal_prompt "$DIRECTIVE")" --permission-mode "$PERM_MODE" --output-format json)
-  if [ -n "$GOAL" ]; then RUNNER+=(--append-system-prompt "$DIRECTIVE"$'\n\n'"$RECEIPT_SP"); else RUNNER+=(--append-system-prompt "$RECEIPT_SP"); fi    # always inject the receipt; GOAL body also rides the system prompt (under the 4000-char /goal cap)
-  [ -n "$AGENT" ] && RUNNER+=(--agent "$AGENT")
-  [ -n "$MODEL" ] && RUNNER+=(--model "$MODEL")
-  event dispatch_started ",\"agent\":\"${AGENT:-default}\",\"permission_mode\":\"$PERM_MODE\"${MODEL:+,\"model\":\"$MODEL\"}"
-  set_status dispatched "dispatched (agent=${AGENT:-default}, mode=$PERM_MODE${MODEL:+, model=$MODEL})"
-fi
-# Strip session-scoped auth/env injected when dispatch runs from inside a Claude
-# Code session, AND inject a long-lived OAuth token so the detached child never
-# hits the macOS-Keychain refresh cliff (~20h → 401). See bin/lib/claude-auth.sh.
-claudex_auth_prefix "dispatch.sh"
-RUNNER=("${CLAUDEX_ENV_PREFIX[@]}" "${RUNNER[@]}")
-# Use gtimeout when available.
-if command -v gtimeout >/dev/null; then RUNNER=(gtimeout "$TIMEOUT" "${RUNNER[@]}"); fi
+if [ "$DRIVER" = "claude" ]; then
+  if [ -n "$RESUME_SESSION" ]; then
+    RUNNER=(claude -p "$(goal_prompt "$RESUME_MSG")" --resume "$RESUME_SESSION" --permission-mode "$PERM_MODE" --output-format json)
+    if [ -n "$GOAL" ]; then RUNNER+=(--append-system-prompt "$RESUME_MSG"$'\n\n'"$RECEIPT_SP"); else RUNNER+=(--append-system-prompt "$RECEIPT_SP"); fi   # always inject the receipt; GOAL body also rides the system prompt (under the 4000-char /goal cap)
+    [ -n "$MODEL" ] && RUNNER+=(--model "$MODEL")
+    event dispatch_resumed ",\"driver\":\"claude\",\"session\":\"$RESUME_SESSION\",\"permission_mode\":\"$PERM_MODE\"${MODEL:+,\"model\":\"$MODEL\"}"
+    set_status dispatched "resumed session $RESUME_SESSION (driver=claude, mode=$PERM_MODE${MODEL:+, model=$MODEL})"
+  else
+    RUNNER=(claude -p "$(goal_prompt "$DIRECTIVE")" --permission-mode "$PERM_MODE" --output-format json)
+    if [ -n "$GOAL" ]; then RUNNER+=(--append-system-prompt "$DIRECTIVE"$'\n\n'"$RECEIPT_SP"); else RUNNER+=(--append-system-prompt "$RECEIPT_SP"); fi    # always inject the receipt; GOAL body also rides the system prompt (under the 4000-char /goal cap)
+    [ -n "$AGENT" ] && RUNNER+=(--agent "$AGENT")
+    [ -n "$MODEL" ] && RUNNER+=(--model "$MODEL")
+    event dispatch_started ",\"driver\":\"claude\",\"agent\":\"${AGENT:-default}\",\"permission_mode\":\"$PERM_MODE\"${MODEL:+,\"model\":\"$MODEL\"}"
+    set_status dispatched "dispatched (driver=claude, agent=${AGENT:-default}, mode=$PERM_MODE${MODEL:+, model=$MODEL})"
+  fi
+  # Strip session-scoped auth/env injected when dispatch runs from inside a Claude
+  # Code session, AND inject a long-lived OAuth token so the detached child never
+  # hits the macOS-Keychain refresh cliff (~20h → 401). See bin/lib/claude-auth.sh.
+  claudex_auth_prefix "dispatch.sh"
+  RUNNER=("${CLAUDEX_ENV_PREFIX[@]}" "${RUNNER[@]}")
+  command -v gtimeout >/dev/null && RUNNER=(gtimeout "$TIMEOUT" "${RUNNER[@]}")
 
-OUT="$(cd "$PROJ_PATH" && "${RUNNER[@]}" 2>>"$ROOT/.locks/dispatch-$PROJECT.stderr")"
-RC=$?
+  OUT="$(cd "$PROJ_PATH" && "${RUNNER[@]}" 2>>"$ROOT/.locks/dispatch-$PROJECT.stderr")"
+  RC=$?
+else
+  source "$ROOT/bin/lib/codex-common.sh" || die "missing bin/lib/codex-common.sh"
+  codex_preflight || die "codex CLI/auth preflight failed"
+
+  CODEX_PROMPT="$CODEX_BOUNDARY"$'\n\n'
+  [ -n "$AGENT" ] && CODEX_PROMPT="$CODEX_PROMPT""Harness role request: $AGENT. Follow the matching project guidance if present."$'\n\n'
+  if [ -n "$GOAL" ]; then CODEX_PROMPT="$CODEX_PROMPT""Completion goal: $GOAL"$'\n\n'; fi
+  if [ -n "$RESUME_SESSION" ]; then
+    CODEX_PROMPT="$CODEX_PROMPT$RESUME_MSG"$'\n\n'"$RECEIPT_SP"
+  else
+    CODEX_PROMPT="$CODEX_PROMPT$DIRECTIVE"$'\n\n'"$RECEIPT_SP"
+  fi
+
+  MSGFILE="$(mktemp "${TMPDIR:-/tmp}/claudex-codex-msg-XXXXXX")"
+  JSONFILE="$(mktemp "${TMPDIR:-/tmp}/claudex-codex-json-XXXXXX")"
+  case "$PERM_MODE" in
+    bypassPermissions)
+      CODEX_SANDBOX="danger-full-access"
+      RUNNER=(codex exec --dangerously-bypass-approvals-and-sandbox --json --output-last-message "$MSGFILE")
+      ;;
+    plan|readOnly|readonly)
+      CODEX_SANDBOX="read-only"
+      RUNNER=(codex exec --sandbox read-only --ask-for-approval never --json --output-last-message "$MSGFILE")
+      ;;
+    *)
+      CODEX_SANDBOX="workspace-write"
+      RUNNER=(codex exec --sandbox workspace-write --ask-for-approval never --json --output-last-message "$MSGFILE")
+      ;;
+  esac
+  [ "${CODEX_BYPASS_HOOK_TRUST:-0}" = "1" ] && RUNNER+=(--dangerously-bypass-hook-trust)
+  [ -n "$MODEL" ] && RUNNER+=(-m "$MODEL")
+
+  if [ -n "$RESUME_SESSION" ]; then
+    RUNNER=(codex exec resume --json --output-last-message "$MSGFILE")
+    [ "${CODEX_BYPASS_HOOK_TRUST:-0}" = "1" ] && RUNNER+=(--dangerously-bypass-hook-trust)
+    [ -n "$MODEL" ] && RUNNER+=(-m "$MODEL")
+    RUNNER+=("$RESUME_SESSION" "$CODEX_PROMPT")
+    event dispatch_resumed ",\"driver\":\"codex\",\"session\":\"$RESUME_SESSION\",\"permission_mode\":\"$PERM_MODE\"${MODEL:+,\"model\":\"$MODEL\"}"
+    set_status dispatched "resumed session $RESUME_SESSION (driver=codex, mode=$PERM_MODE${MODEL:+, model=$MODEL})"
+  else
+    RUNNER+=("$CODEX_PROMPT")
+    event dispatch_started ",\"driver\":\"codex\",\"agent\":\"${AGENT:-default}\",\"permission_mode\":\"$PERM_MODE\",\"sandbox\":\"$CODEX_SANDBOX\"${MODEL:+,\"model\":\"$MODEL\"}"
+    set_status dispatched "dispatched (driver=codex, agent=${AGENT:-default}, mode=$PERM_MODE, sandbox=$CODEX_SANDBOX${MODEL:+, model=$MODEL})"
+  fi
+  command -v gtimeout >/dev/null && RUNNER=(gtimeout "$TIMEOUT" "${RUNNER[@]}")
+
+  (cd "$PROJ_PATH" && "${RUNNER[@]}" >"$JSONFILE" 2>>"$ROOT/.locks/dispatch-$PROJECT.stderr")
+  RC=$?
+  ANSWER="$(cat "$MSGFILE" 2>/dev/null)"
+  CODEX_MODEL="${MODEL:-codex}"
+  OUT="$(jq -s --arg answer "$ANSWER" --arg model "$CODEX_MODEL" --argjson rc "$RC" '
+    def last_usage: ([.[] | select(.type=="turn.completed" and .usage) | .usage] | last // {});
+    {
+      session_id: ([.[] | select(.thread_id) | .thread_id][0] // ""),
+      is_error: (($rc != 0) or (([.[] | select(.type=="turn.failed" or .type=="error")] | length) > 0)),
+      num_turns: ([.[] | select(.type=="turn.started")] | length),
+      result: $answer,
+      total_cost_usd: null,
+      usage: {
+        input_tokens: (last_usage.input_tokens // 0),
+        cache_read_input_tokens: (last_usage.cached_input_tokens // 0),
+        cache_creation_input_tokens: (last_usage.cache_creation_input_tokens // 0),
+        output_tokens: (last_usage.output_tokens // 0)
+      },
+      modelUsage: {($model): {}},
+      duration_ms: null
+    }
+  ' "$JSONFILE" 2>/dev/null)"
+  [ -n "$OUT" ] || OUT="$(jq -n --arg answer "$ANSWER" --arg model "$CODEX_MODEL" --argjson rc "$RC" '{session_id:"",is_error:($rc != 0),num_turns:0,result:$answer,total_cost_usd:null,usage:{input_tokens:0,cache_read_input_tokens:0,cache_creation_input_tokens:0,output_tokens:0},modelUsage:{($model):{}},duration_ms:null}')"
+  rm -f "$MSGFILE" "$JSONFILE"
+fi
 
 SESSION_ID="$(echo "$OUT" | jq -r '.session_id // empty' 2>/dev/null | head -1)"
 SESSION_ID="${SESSION_ID//[\"\\]/}"   # JSON-safe: interpolated into events.jsonl
@@ -265,7 +358,15 @@ case "$ST" in
     "$ROOT/bin/notify.sh" "$TASK needs input" "${SUMMARY:-$PROJECT has a question}" ;;
   failed)
     case "$OUTCOME" in
-      no_run)    MSG="dispatch NEVER RAN — 0 turns (model=${MODEL_USED:-?}, cost=\$${COST:-0}, rc=$RC)${RESULT_MSG:+ — $RESULT_MSG}${RESUME_SESSION:+ — resume of session $RESUME_SESSION produced no turns; the transcript exists but claude --resume still bailed (corrupt/locked session or a CLI-version mismatch), not a generic /goal bail}";;
+      no_run)
+        if [ "$DRIVER" = "claude" ] && [ -n "$RESUME_SESSION" ]; then
+          HINT=" — resume of session $RESUME_SESSION produced no turns; the transcript exists but claude --resume still bailed (corrupt/locked session or a CLI-version mismatch), not a generic /goal bail"
+        elif [ "$DRIVER" = "codex" ] && [ -n "$RESUME_SESSION" ]; then
+          HINT=" — Codex resume of thread $RESUME_SESSION produced no turns"
+        else
+          HINT=""
+        fi
+        MSG="dispatch NEVER RAN — 0 turns (driver=$DRIVER, model=${MODEL_USED:-?}, cost=\$${COST:-0}, rc=$RC)${RESULT_MSG:+ — $RESULT_MSG}$HINT";;
       run_error) MSG="run errored (rc=$RC)${RESULT_MSG:+ — $RESULT_MSG}";;
       *)         MSG="worker reported failure (outcome=$OUTCOME, retryable=$RETRYABLE)${SUMMARY:+ — $SUMMARY}";;
     esac

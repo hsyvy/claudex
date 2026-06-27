@@ -1,0 +1,9 @@
+# claudex managed-project defaults for Codex.
+# Keep provider/auth/profile settings in user-level ~/.codex/config.toml.
+
+sandbox_mode = "workspace-write"
+approval_policy = "on-request"
+
+# Codex reads AGENTS.md natively. During migration, allow Claude-era repos that
+# only have CLAUDE.md to keep their guidance visible to Codex.
+project_doc_fallback_filenames = ["CLAUDE.md"]

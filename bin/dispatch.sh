@@ -5,7 +5,8 @@
 # QUESTIONS.md. Writes ledger events itself (before and after) so the child
 # session cannot fail to be recorded. One in-flight dispatch per project.
 # The orchestration is driver-neutral; the runner is selected from dossier
-# frontmatter (`driver: claude|codex`, default claude).
+# frontmatter (`driver: claude|codex`); when unset it defaults to the harness
+# spawn_target (policies.md): codex-* → codex, else claude.
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 source "$ROOT/bin/lib/claude-auth.sh"   # headless OAuth-token injection (no 20h Keychain 401)
@@ -51,8 +52,14 @@ PROJ_PATH="$(jq -r --arg p "$PROJECT" '.[$p] // empty' "$ROOT/paths.local.json" 
 [ -n "$PROJ_PATH" ] && [ -d "$PROJ_PATH" ] || die "project '$PROJECT' is ABSENT on this machine (run bin/doctor.sh)"
 
 # Per-project driver / permission / model pins from dossier frontmatter.
+# Default driver follows the harness spawn_target (policies.md): codex-* spawn
+# targets default headless dispatch to codex; Claude targets (terminal/desktop)
+# default to claude. Precedence: CLAUDEX_DRIVER env > dossier driver: > spawn_target.
+SPAWN_TARGET="$(grep -E '^spawn_target:' "$ROOT/policies.md" 2>/dev/null | head -1 | awk '{print $2}')"
+SPAWN_TARGET="${CLAUDEX_SPAWN_TARGET:-${SPAWN_TARGET:-terminal}}"
+case "$SPAWN_TARGET" in codex-*) DRIVER_DEFAULT=codex ;; *) DRIVER_DEFAULT=claude ;; esac
 DRIVER="$(grep -E '^driver:' "$DOSSIER" | head -1 | awk '{print $2}')"
-DRIVER="${CLAUDEX_DRIVER:-${DRIVER:-claude}}"
+DRIVER="${CLAUDEX_DRIVER:-${DRIVER:-$DRIVER_DEFAULT}}"
 case "$DRIVER" in claude|codex) ;; *) die "unknown driver '$DRIVER' in $DOSSIER (want: claude | codex)" ;; esac
 
 # Claude: acceptEdits | bypassPermissions | plan.

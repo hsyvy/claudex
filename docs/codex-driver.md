@@ -61,6 +61,17 @@ For compatibility, `.claude/state/result.json` is still read as a fallback.
 Set this in `policies.md` to open new user-task sessions in Codex:
 
 ```yaml
+spawn_target: codex-desktop
+```
+
+`codex-desktop` opens the Codex app through `codex://new?prompt=...&path=...`
+with the `$user-task <item>` prompt prefilled and the claudex repo selected.
+It intentionally stops there; press Enter in the staged composer to start the
+session.
+
+For fully automatic Codex CLI spawning, use:
+
+```yaml
 spawn_target: codex-terminal
 ```
 

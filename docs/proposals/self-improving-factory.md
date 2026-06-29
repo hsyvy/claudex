@@ -57,6 +57,8 @@ Per project, **read-only**, reads `recurring-failures.md` + dossier + `CHANGELOG
 ### #3 — Graduated autonomy dial: blast-radius tiers + spend ceiling + auto-rollback (the middle gear + guardrail (d)) · **M**
 *Source: Claude leg, deepest-supported.*
 
+> **Status: #3a RAILS BUILT (2026-06-29, switch OFF) · #3b EXECUTOR pending decision.** Built: `policies.md` autonomy schema (`autonomy: off` master switch + `autonomy_pilot` + spend-ceiling keys); `bin/blast-radius.sh` (auto-eligible vs human-gated; the `never_auto` one-way-door list is HARDCODED so a policies typo can't bless auth/secrets/schema/release; default-deny; `test/blast-radius.sh` 15/15); `bin/spend-check.sh` (per-project rolling spend vs ceiling from the event log). These DECIDE but don't ACT — zero autonomy risk. **Deferred (#3b):** the executor + canary-revert, and flipping `autonomy: on`. Blocked on an executor-design decision: claudex-self auto-execution must NOT violate "never dispatch to claudex" (single-writer), so the pilot executor must be in-session/state-isolated, not a headless self-dispatch.
+
 Extend `policies.md` past `off | suggest | auto` into a **risk-tiered auto**. A proposal auto-promotes only if **all** hold:
 
 - **(a) low blast radius** — docs / tests / lint / dead-code / dependency-patch. Reuse the *exact* cto §6 / fusion §1 escalation taxonomy: **auth / secrets / schema / migration / unsafe-IO / release = NEVER auto.** Default-deny unknown blast radius.

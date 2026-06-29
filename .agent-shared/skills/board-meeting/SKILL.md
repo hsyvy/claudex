@@ -29,6 +29,7 @@ Never read project files in this CEO context (rule 1: cross-project reading goes
 - `CHANGELOG.agent.md` — recent direction + conspicuous gaps (a feature shipped without tests/docs).
 - Source `TODO`/`FIXME`/`HACK` and **skipped/ignored tests** (`@Ignore`, `xit`, `skip`, `[Ignore]`) — grep, cite `file:line`.
 - The last N `ledger/runs/` records and `## Reviews` on recently-closed tasks for this project — repeated review FAILs, high retry counts, deferred minors.
+- **The quality scorecard** `registry/<project>.quality.json` (regenerate first: `bin/quality-score.sh <project>`) — the aggregated trend the per-task verdicts otherwise lose. A **low `review_pass_rate`**, a **high `resume_ratio`** (>1 = more corrections than first-tries), or a rising **`blockers_total`** is a first-class proposal seed: "review pass-rate is 31% over 16 reviews with 17 blockers — investigate the dominant defect class." Compare against `registry/<project>.quality-history.jsonl` for direction (improving vs drifting). This is the anti-drift signal — a *falling* trend is itself the evidence.
 - Dependency drift only if recorded (a committed lockfile note / changelog mention) — do not run package managers.
 
 If a candidate would need a test run / build to confirm, that confirmation becomes part of the *proposed task*, not work you do now.

@@ -48,6 +48,8 @@ Per project, **read-only**, reads `recurring-failures.md` + dossier + `CHANGELOG
 ### #2 — Per-project quality signal: scorecard + contract (proves compounding, not drift) · **S–M + M**
 *Source: Claude's scorecard + Codex's contract — adjudicated as two distinct artifacts, build both.*
 
+> **Status: scorecard BUILT (2026-06-29) · contract DEFERRED.** `bin/quality-score.sh` derives per-project metrics (review pass-rate, blocker/minor totals, resume-ratio, spend, throughput) from `ledger/events.jsonl` into gitignored `registry/<project>.quality.{json,-history.jsonl}` — honest raw metrics, no composite score (avoids fake precision), gaming-resistant (only the script writes; events are script-written). Wired into `/board-meeting` (a falling trend seeds a proposal) and `/sweep` step 5 (regenerate + surface drift). First run already flags viki (31% pass, 17 blockers, 2.1× resume) and zavi-mac (50%). The **contract** (declarative floor) is deferred — it overlaps #3's blast-radius gate and is best built alongside it.
+
 - **Scorecard** (`registry/<project>.quality.json`, **script-written, append-only**): a locked `bin/` sibling to `append.sh` derives review pass-rate, mean retries/task, `codex-review` FAIL count, recurring-failure count, and test trend from data `events.jsonl` **already holds**. A *drop* auto-becomes a `/board-meeting` item. Fits "scripts write truth, the model curates."
 - **Contract** (the declarative floor: required tests / lint / typecheck / security commands, changelog rules, release + rollback criteria): defines what "done" *demands*; the scorecard *proves* you're above it.
 - **Anti-gaming:** track *inputs* (retries, codex FAILs, reopened tasks) alongside outputs; the worker never writes its own score — only scripts do.

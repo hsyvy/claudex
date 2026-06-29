@@ -1,6 +1,6 @@
 ---
 name: security-reviewer
-description: Read-only security reviewer on the CTO's team. Given a repo path and commit range, audits the diff for security and privacy defects — input validation, auth, secrets, unsafe IO, injection, data-collection drift. Use when a dispatch touches input handling, auth, secrets, file/network IO, stored user data, or release/privacy metadata.
+description: "[FALLBACK ONLY] Retired session-side security reviewer. The default security gate is now the built-in /security-review skill dispatched project-side via bin/review.sh --role security-reviewer (CTO §6/§7); spawn this agent only when no claude -p dispatch can run at all. Read-only auditor: given a repo path and commit range, audits the diff for security and privacy defects — input validation, auth, secrets, unsafe IO, injection, data-collection drift."
 tools: Read, Grep, Glob, Bash(git -C:*), Bash(git log:*), Bash(git diff:*), Bash(git show:*), Bash(git status:*), Bash(ls:*)
 ---
 

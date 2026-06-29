@@ -3,15 +3,16 @@
 # under --permission-mode plan (cannot edit anything). Two forms:
 #
 #   review.sh <project> --role code-reviewer|security-reviewer <task-id> [<git-range>]
-#       Structured judge mode (the DEFAULT code/security review path for projects
-#       with a populated .agent-memory/ — see CTO §6/§7). The reviewer runs inside
-#       the repo, so it gets the repo's CLAUDE.md + .agent-memory/ + full git for
-#       free, and its cost is attributed to the ledger + task Log (ground-truth-
-#       measurable, unlike a session-side Agent spawn). The role doctrine (what to
-#       hunt for + the VERDICT format) is sourced verbatim from .claude/agents/
-#       <role>.md so there is a single source of truth — only the working-directory
-#       assumption is overridden (cwd IS the repo, not the harness). verifier is
-#       NOT a valid role: it checks harness artifacts and stays a session-side agent.
+#       Structured gate mode (the code/security review path — see CTO §6/§7). The
+#       review ENGINE is the built-in Claude Code skill: code-reviewer -> /code-review,
+#       security-reviewer -> /security-review. The skill runs inside the repo, so it
+#       gets the repo's CLAUDE.md + .agent-memory/ + full git for free, and its cost
+#       is attributed to the ledger + task Log (ground-truth-measurable, unlike a
+#       session-side Agent spawn). review.sh is the WRAPPER around the skill: it
+#       resolves the landed range, injects the task's acceptance criteria + in-repo
+#       defect classes, runs the skill under plan mode, and derives a PASS/FAIL
+#       verdict for the gate. verifier is NOT a valid role: it checks harness
+#       artifacts and stays a session-side agent.
 #
 #   review.sh <project> "<review prompt>" [task-id]
 #       Legacy free-form mode: the CTO's review fallback when session-side reviewer
@@ -76,15 +77,21 @@ if [ -n "$TASK" ]; then
 fi
 
 # --- Build the prompt -------------------------------------------------------
-# Legacy mode uses the caller's PROMPT verbatim. --role mode assembles the
-# prompt from the canonical agent doctrine + the task's acceptance criteria +
-# the resolved range, and corrects the one environmental assumption the agent
-# .md makes (it assumes the harness cwd + `git -C`; here cwd IS the repo).
+# Legacy mode uses the caller's PROMPT verbatim. --role mode assembles a prompt
+# that runs the built-in review skill (/code-review, /security-review) over the
+# resolved range, layers the task's acceptance criteria + defect classes on top
+# as gate context, and asks for a PASS/FAIL verdict (cwd IS the repo).
 if [ -n "$ROLE" ]; then
-  AGENT_MD="$ROOT/.claude/agents/$ROLE.md"
-  [ -f "$AGENT_MD" ] || die "missing agent doctrine file $AGENT_MD"
-  # Strip YAML frontmatter (everything up to and including the 2nd '---').
-  ROLE_BODY="$(awk 'BEGIN{f=0} /^---$/{f++; next} f>=2{print}' "$AGENT_MD")"
+  # The review ENGINE is the built-in Claude Code skill (/code-review,
+  # /security-review) — NOT the legacy .claude/agents/<role>.md doctrine. The
+  # skill is Anthropic-maintained and stays current; review.sh keeps only the
+  # harness WRAPPER around it (range resolution, acceptance criteria + defect-
+  # class injection, read-only plan-mode envelope, VERDICT extraction, ledger
+  # cost attribution). Map role -> skill + the effort the skill should run at.
+  case "$ROLE" in
+    code-reviewer)     SKILL="/code-review"; SKILL_EFFORT="${CODE_REVIEW_EFFORT:-high}" ;;
+    security-reviewer) SKILL="/security-review"; SKILL_EFFORT="" ;;  # /security-review takes no effort arg
+  esac
 
   # Resolve the range to review (anchor > merge-base), mirroring codex-review.sh.
   RANGE_SRC="explicit"
@@ -133,22 +140,22 @@ This project keeps curated memory in .agent-memory/. BEFORE reviewing, read .age
   TASK_LABEL="${TASK:-?}"
 
   read -r -d '' PROMPT <<EOF || true
-You are running as the claudex "$ROLE" judge, reviewing a landed change for task $TASK_LABEL in THIS repository ($PROJECT).
+You are running the claudex "$ROLE" review GATE for task $TASK_LABEL in THIS repository ($PROJECT). The review engine is the built-in $SKILL skill; your job is to run it over the landed change, then return a gate verdict.
 
-ENVIRONMENT NOTE — read first: unlike the standard setup in your role instructions below, your working directory IS the target repository. IGNORE any instruction to run git as \`git -C <repo-path>\` — use plain \`git\` ('.' is the repo). You are in read-only plan mode and cannot edit anything; report only.
+ENVIRONMENT — read first: your working directory IS the target repository (use plain \`git\`; '.' is the repo). You are in read-only plan mode: report only — do NOT edit, do NOT pass --fix.
 
-Scope: review ONLY the changes in the git range \`$RANGE\`. Run \`git diff $RANGE\` and \`git log --oneline $RANGE\` to see exactly what changed, then review those changes against the surrounding code.
+STEP 1 — Scope. Run \`git diff $RANGE\` and \`git log --oneline $RANGE\` so you are reviewing ONLY the commits in the git range \`$RANGE\`. That range — not the working tree — is the change under review.
+
+STEP 2 — Run the skill. Invoke the $SKILL skill${SKILL_EFFORT:+ at $SKILL_EFFORT effort} to review exactly that diff. Use the skill's analysis as the substance of your review.
 $MEM_PARA
 
-Acceptance criteria / what the change was supposed to do (from the task file):
+STEP 3 — Apply the claudex gate context on top of the skill's findings. The change was supposed to do this (from the task file):
 ---
 $CRITERIA
 ---
+Treat as a BLOCKER anything the skill flags as a correctness/security defect or regression, anything that violates these acceptance criteria, and any hit on a known defect class above. Everything else (cleanups, style, nits) is a MINOR.
 
-Produce your verdict in your FINAL message using EXACTLY the report format specified in your role instructions below. Lead with a single CONCRETE verdict line stating your actual decision — \`VERDICT: PASS\` or \`VERDICT: FAIL\` (one word; do NOT echo the \`PASS | FAIL\` template).
-
-================ ROLE INSTRUCTIONS ($ROLE) ================
-$ROLE_BODY
+STEP 4 — Final message. Lead with a single concrete verdict line — \`VERDICT: PASS\` or \`VERDICT: FAIL\` (one word; FAIL if there is any blocker; do NOT echo a \`PASS | FAIL\` template) — then list Blockers and Minors with file:line evidence.
 EOF
 fi
 

@@ -1,6 +1,6 @@
 ---
 name: code-reviewer
-description: Adversarial read-only code reviewer on the CTO's team. Given a repo path and commit range, reviews the landed diff cold — correctness, edge cases, regressions, convention violations — and returns PASS/FAIL with blockers and minors. Use on every dispatch that lands code, before the task can move to done.
+description: "[FALLBACK ONLY] Retired session-side code reviewer. The default code-review gate is now the built-in /code-review skill dispatched project-side via bin/review.sh --role code-reviewer (CTO §6/§7); spawn this agent only when no claude -p dispatch can run at all. Adversarial read-only reviewer: given a repo path and commit range, reviews the landed diff cold — correctness, edge cases, regressions, convention violations — and returns PASS/FAIL with blockers and minors."
 tools: Read, Grep, Glob, Bash(git -C:*), Bash(git log:*), Bash(git diff:*), Bash(git show:*), Bash(git status:*), Bash(ls:*)
 ---
 

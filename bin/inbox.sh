@@ -6,16 +6,24 @@
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
-SOURCE="cli"; NOTIFY=no; PROJECT=""
+SOURCE="cli"; NOTIFY=no; PROJECT=""; STATUS="new"
 while [ $# -gt 0 ]; do
   case "$1" in
     --source) SOURCE="${2:?--source needs a value}"; shift 2 ;;
     --project) PROJECT="${2:-}"; shift 2 ;;
+    --status) STATUS="${2:?--status needs a value}"; shift 2 ;;
     --notify) NOTIFY=yes; shift ;;
     --) shift; break ;;
     *) break ;;
   esac
 done
+
+# Default status is `new` — the only status capture.sh auto-spawns. Self-generated
+# items (e.g. /board-meeting proposals: --status proposed) MUST NOT be `new`, so they
+# stay inert in inbox/ until a human promotes them via /inbox (proposals never
+# auto-execute). Sanitize to a bare lowercase token.
+STATUS="$(printf '%s' "$STATUS" | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z0-9-')"
+[ -z "$STATUS" ] && STATUS="new"
 
 TEXT="${*:-}"
 [ -z "$TEXT" ] && [ ! -t 0 ] && TEXT="$(cat)"
@@ -56,7 +64,7 @@ while [ -e "$F" ]; do F="$ROOT/inbox/${STEM}-$(printf '%04d' "$((RANDOM % 10000)
   echo "captured: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
   [ -n "$PROJECT" ] && echo "project: $PROJECT"
   [ -n "$TITLE" ] && echo "title: $TITLE"
-  echo "status: new"
+  echo "status: $STATUS"
   echo "---"
   printf '%s\n' "$TEXT"
 } > "$F"

@@ -14,6 +14,7 @@ autonomy: off            # MASTER SWITCH for auto-promotion: off | on. off = eve
 autonomy_pilot: claudex  # space-separated projects where auto-promotion is allowed WHEN autonomy: on. Everything else stays human-gated even when on
 autonomy_spend_ceiling_usd: 10   # per-pilot-project rolling autonomous-spend cap; a project at/over this in the window is BREACHED → no further auto-runs until it decays
 autonomy_spend_window_hours: 24  # trailing window the ceiling is measured over (bin/spend-check.sh)
+autonomy_quality_floor: 0.7      # min review_pass_rate to allow auto-promotion; a project below floor is too shaky to self-edit (null/no-review-history passes)
 ```
 
 ## Autonomy (the dial — roadmap #3)

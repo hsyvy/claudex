@@ -197,6 +197,22 @@ PRE_SHA="$(git -C "$PROJ_PATH" rev-parse HEAD 2>/dev/null || true)"
 # Delivery-receipt instruction injected into EVERY dispatch's system prompt so the
 # worker self-reports a typed outcome (docs/claudex-core.md §4). Works regardless
 # of whether a project's committed CLAUDE.md predates receipts — no fleet rollout.
+# Known-trap injection — memory as an INPUT CONTRACT, not a suggestion. A fresh
+# headless worker cannot be relied on to go read the project's defect classes,
+# so the harness delivers them with the directive (the CEO-side analog of the
+# project-side review-gate injection). Fresh dispatches only: a resumed session
+# already carries its context. Capped so a bloated file can't blow the prompt;
+# the worker is told where the full file lives in-repo.
+MEMORY_SP=""
+RF_FILE="$PROJ_PATH/.agent-memory/maintenance/recurring-failures.md"
+RF_CAP=8000
+if [ -z "$RESUME_SESSION" ] && [ -f "$RF_FILE" ]; then
+  MEMORY_SP=$'\n\n''Known defect classes for this repo — from .agent-memory/maintenance/recurring-failures.md. Read these BEFORE changing anything; if your change touches one of these classes, say so in your work and verify against it:'$'\n\n'"$(head -c "$RF_CAP" "$RF_FILE")"
+  if [ "$(wc -c < "$RF_FILE")" -gt "$RF_CAP" ]; then
+    MEMORY_SP="$MEMORY_SP"$'\n\n'"[truncated at ${RF_CAP} chars — the full file is in-repo at .agent-memory/maintenance/recurring-failures.md]"
+  fi
+fi
+
 RECEIPT_SP='claudex delivery receipt — REQUIRED as your final action before you finish: write a JSON receipt describing what you delivered so the harness can classify this run without guessing.
 Preferred path: .agent-state/claudex/result.json when that directory exists. Compatibility path: .claude/state/result.json. If both directories exist, write the same receipt to both.
 JSON shape: {"outcome":"<review_ready|done_no_code|blocked_needs_input|failed_retryable|failed_terminal>","summary":"<one line>","evidence":[{"kind":"commit","value":"<sha>"},{"kind":"test","command":"<cmd>","exit_code":0},{"kind":"pr","value":"<url>"}],"questions":[{"text":"<question>","blocking":true}]}
@@ -211,7 +227,7 @@ if [ "$DRIVER" = "claude" ]; then
     set_status dispatched "resumed session $RESUME_SESSION (driver=claude, mode=$PERM_MODE${MODEL:+, model=$MODEL})"
   else
     RUNNER=(claude -p "$(goal_prompt "$DIRECTIVE")" --permission-mode "$PERM_MODE" --output-format json)
-    if [ -n "$GOAL" ]; then RUNNER+=(--append-system-prompt "$DIRECTIVE"$'\n\n'"$RECEIPT_SP"); else RUNNER+=(--append-system-prompt "$RECEIPT_SP"); fi    # always inject the receipt; GOAL body also rides the system prompt (under the 4000-char /goal cap)
+    if [ -n "$GOAL" ]; then RUNNER+=(--append-system-prompt "$DIRECTIVE"$'\n\n'"$RECEIPT_SP$MEMORY_SP"); else RUNNER+=(--append-system-prompt "$RECEIPT_SP$MEMORY_SP"); fi    # always inject the receipt + known defect classes; GOAL body also rides the system prompt (under the 4000-char /goal cap)
     [ -n "$AGENT" ] && RUNNER+=(--agent "$AGENT")
     [ -n "$MODEL" ] && RUNNER+=(--model "$MODEL")
     event dispatch_started ",\"driver\":\"claude\",\"agent\":\"${AGENT:-default}\",\"permission_mode\":\"$PERM_MODE\"${MODEL:+,\"model\":\"$MODEL\"}"
@@ -236,7 +252,7 @@ else
   if [ -n "$RESUME_SESSION" ]; then
     CODEX_PROMPT="$CODEX_PROMPT$RESUME_MSG"$'\n\n'"$RECEIPT_SP"
   else
-    CODEX_PROMPT="$CODEX_PROMPT$DIRECTIVE"$'\n\n'"$RECEIPT_SP"
+    CODEX_PROMPT="$CODEX_PROMPT$DIRECTIVE"$'\n\n'"$RECEIPT_SP$MEMORY_SP"
   fi
 
   MSGFILE="$(mktemp "${TMPDIR:-/tmp}/claudex-codex-msg-XXXXXX")"

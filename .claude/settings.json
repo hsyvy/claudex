@@ -9,6 +9,17 @@
         "matcher": "startup|resume|clear|compact",
         "hooks": [{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/bin/inbox-status.sh" }]
       }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/templates/agent-memory-kit/hooks/journal-append.sh commit" }]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/templates/agent-memory-kit/hooks/journal-append.sh session_end" }]
+      }
     ]
   }
 }

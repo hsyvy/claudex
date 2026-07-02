@@ -10,7 +10,7 @@ max_retries_per_task: 2
 capture_interval_mins: 1
 intake_mode: auto        # suggest = capture adds inbox items + notifies | auto = capture spawns one claudex user-task session per item
 spawn_target: terminal   # desktop = Claude app via claude://code/new?q=..., then Swift AX auto-Enter helper if trusted | codex-desktop = Codex app via codex://new?prompt=...&path=..., staged for manual Enter | terminal = zero-touch .command, any Space
-autonomy: off            # MASTER SWITCH for auto-promotion: off | on. off = every /board-meeting proposal is human-gated (current behavior); nothing auto-executes regardless of the keys below
+autonomy: on             # MASTER SWITCH for auto-promotion: off | on. off = every /board-meeting proposal is human-gated; nothing auto-executes regardless of the keys below. ON since 2026-07-02 (pilot: claudex only)
 autonomy_pilot: claudex  # space-separated projects where auto-promotion is allowed WHEN autonomy: on. Everything else stays human-gated even when on
 autonomy_spend_ceiling_usd: 10   # per-pilot-project rolling autonomous-spend cap; a project at/over this in the window is BREACHED → no further auto-runs until it decays
 autonomy_spend_window_hours: 24  # trailing window the ceiling is measured over (bin/spend-check.sh)

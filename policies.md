@@ -15,6 +15,7 @@ autonomy_pilot: claudex  # space-separated projects where auto-promotion is allo
 autonomy_spend_ceiling_usd: 10   # per-pilot-project rolling autonomous-spend cap; a project at/over this in the window is BREACHED → no further auto-runs until it decays
 autonomy_spend_window_hours: 24  # trailing window the ceiling is measured over (bin/spend-check.sh)
 autonomy_quality_floor: 0.7      # min review_pass_rate to allow auto-promotion; a project below floor is too shaky to self-edit (null/no-review-history passes)
+autoclose: on            # review→done auto-close lane (bin/auto-close-check.sh): /sweep closes a review task without per-task approval when all recorded gates are green, no human-gate marker is present, and any referenced PR is MERGED. off = every close-out is human-approved
 ```
 
 ## Autonomy (the dial — roadmap #3)
@@ -30,7 +31,19 @@ The graduated middle gear between "human approves every proposal" and "auto + by
 
 **Blast-radius taxonomy** (`bin/blast-radius.sh`): auto-eligible = `docs · tests · lint · dead-code · dep-patch`; **never-auto** (always human, even when `autonomy: on`) = `auth · secrets · schema · migration · unsafe-io · release`. Unknown/unclassifiable → human-gated (default-deny).
 
-**Scope today:** the rails (3–5) are built; auto-promotion itself (the executor + canary-revert, items 1/6) is gated behind `autonomy: off` pending the executor decision — claudex-self execution must not violate "never dispatch to claudex" (single-writer), so the pilot executor is in-session/state-isolated, not a headless self-dispatch.
+**Scope today:** the full lane (rails + in-session `/autopilot` executor) is built; `autonomy: on` since 2026-07-02 with pilot `claudex` only — claudex-self execution honors "never dispatch to claudex" (single-writer): the executor is in-session/state-isolated, not a headless self-dispatch.
+
+## Auto-close (the exit gate — review→done)
+
+The entry-side dial above governs what may *start* autonomously; `autoclose` governs what may *finish* without a per-task human approval. A `review` task auto-closes (during `/sweep`, via `bin/auto-close-check.sh --apply`) only when **all** hold — otherwise it stays `review` and the sweep report names the exact human action pending:
+
+1. `autoclose: on`, AND
+2. the **last** verifier verdict recorded in `## Reviews` is **VERIFIED** (always required), AND
+3. every recorded reviewer verdict's last mention is **PASS** (or explicitly skipped); `officer: cto` tasks *must* have a code-reviewer verdict, AND
+4. no human-gate marker (`NEEDS-HUMAN`, human smoke/gate/test, on-device, blocks done) in `## Reviews`/`## Outcome`, and no non-empty `## Open decision`, AND
+5. any PR referenced in the task is **MERGED** (live `gh` check — stale "pending-merge" prose can't hold a merged PR hostage; an open/closed-unmerged PR always gates; `delivery: branch-pr` requires a PR to exist).
+
+Verification-not-claims (CLAUDE.md rule 3) is preserved: the lane closes only on verdicts the gates already recorded plus live PR ground truth — never on a session's say-so. Default-deny: anything unparseable or ambiguous stays human-gated.
 
 ## Mode semantics
 

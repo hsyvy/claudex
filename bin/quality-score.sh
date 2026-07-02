@@ -32,7 +32,7 @@ projects() {
 
 now="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 today="$(date -u +%Y-%m-%d)"
-printf '%-32s %8s %7s %6s %6s %8s %9s\n' project reviews pass% resume blockers tasks cost_usd
+printf '%-32s %8s %7s %6s %6s %8s %9s %9s\n' project reviews pass% resume blockers tasks cost_usd '$/done'
 
 for p in $(projects); do
   [ -n "$ONLY" ] && [ "$p" != "$ONLY" ] && continue
@@ -48,6 +48,8 @@ for p in $(projects); do
     | ($rv | map(select(.verdict=="FAIL")) | length) as $fail
     | ($e | map(select(.event=="dispatch_started")) | length) as $ds
     | ($e | map(select(.event=="dispatch_resumed")) | length) as $dr
+    | ($e | map(select(.event=="status_changed" and .to=="done") | .task) | unique | length) as $done
+    | (($e | map(select(.event=="run_usage") | .cost_usd // 0 | numbers) | add // 0)) as $cost
     | {
         project: $p,
         as_of: $ts,
@@ -61,7 +63,9 @@ for p in $(projects); do
         dispatch_resumed: $dr,
         resume_ratio: (if $ds > 0 then (($dr*1000/$ds)|floor)/1000 else null end),
         tasks_touched: ($e | map(.task // empty) | unique | length),
-        cost_usd: ((($e | map(select(.event=="run_usage") | .cost_usd // 0 | numbers) | add // 0) * 100 | floor) / 100),
+        tasks_done: $done,
+        cost_usd: (($cost * 100 | floor) / 100),
+        cost_per_done_usd: (if $done > 0 then (($cost / $done) * 100 | floor) / 100 else null end),
         last_event: ($e | map(.ts) | max)
       }
   ' < "$EVENTS")"
@@ -81,12 +85,13 @@ for p in $(projects); do
     "$ROOT/bin/append.sh" "registry/$p.quality-history.jsonl" "$(jq -c --arg d "$today" '. + {date:$d}' <<<"$metrics")"
   fi
 
-  printf '%-32s %8s %6s%% %6s %8s %5s %9s\n' \
+  printf '%-32s %8s %6s%% %6s %8s %5s %9s %9s\n' \
     "$p" \
     "$(jq -r '.reviews_total' <<<"$metrics")" \
     "$(jq -r '.review_pass_rate // "—" | if type=="number" then (.*100|floor) else . end' <<<"$metrics")" \
     "$(jq -r '.resume_ratio // "—"' <<<"$metrics")" \
     "$(jq -r '.blockers_total' <<<"$metrics")" \
     "$(jq -r '.tasks_touched' <<<"$metrics")" \
-    "$(jq -r '.cost_usd' <<<"$metrics")"
+    "$(jq -r '.cost_usd' <<<"$metrics")" \
+    "$(jq -r '.cost_per_done_usd // "—"' <<<"$metrics")"
 done

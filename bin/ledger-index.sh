@@ -8,7 +8,8 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 # temp path to compare against truth without mutating the committed INDEX.
 OUT="${1:-$ROOT/ledger/INDEX.md}"
 
-fm() { grep -E "^$2:" "$1" 2>/dev/null | head -1 | sed "s/^$2:[[:space:]]*//"; }
+# One batched frontmatter read per task file (bin/claudex-data prints one line
+# per key, blank for missing). --raw = the old sed semantics (quotes kept).
 
 TMP="$(mktemp)"
 {
@@ -21,11 +22,12 @@ TMP="$(mktemp)"
 ROWS=0
 for f in $(ls "$ROOT/ledger/tasks"/T-*.md 2>/dev/null | sort); do
   [ -f "$f" ] || continue
-  status="$(fm "$f" status)"
+  { IFS= read -r id; IFS= read -r project; IFS= read -r status; IFS= read -r title; } <<EOF
+$("$ROOT/bin/claudex-data" fm get "$f" id project status title --raw)
+EOF
   [ "$status" = "done" ] && continue
-  title="$(fm "$f" title)"
   [ -z "$title" ] && title="$(grep -m1 '^# ' "$f" | sed 's/^# //')"
-  echo "| $(fm "$f" id) | $(fm "$f" project) | $status | $title |" >> "$TMP"
+  echo "| $id | $project | $status | $title |" >> "$TMP"
   ROWS=$((ROWS+1))
 done
 [ "$ROWS" -eq 0 ] && echo "" >> "$TMP" && echo "*No open tasks.*" >> "$TMP"

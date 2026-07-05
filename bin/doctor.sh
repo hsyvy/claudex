@@ -57,8 +57,8 @@ for dossier in "$ROOT"/registry/*.md; do
   base="$(basename "$dossier")"
   [ "$base" = "INDEX.md" ] && continue
   name="${base%.md}"
-  remote="$(grep -E '^remote:' "$dossier" | head -1 | sed 's/^remote:[[:space:]]*//')"
-  dp="$(grep -E '^default_path:' "$dossier" | head -1 | sed 's/^default_path:[[:space:]]*//' | sed "s|^~|$HOME|")"
+  remote="$("$ROOT/bin/claudex-data" fm get "$dossier" remote)"
+  dp="$("$ROOT/bin/claudex-data" fm get "$dossier" default_path | sed "s|^~|$HOME|")"
 
   # Prefer the dossier's default_path when it exists and its remote matches —
   # a twin clone of the same remote (e.g. a -bk backup) must not win over it.

@@ -32,7 +32,7 @@ EVENTS="$ROOT/ledger/events.jsonl"
 DOSSIER="$ROOT/registry/$PROJECT.md"
 EFFORT="${CODEX_EFFORT:-${CODEX_REVIEW_EFFORT:-high}}"
 case "$EFFORT" in low|medium|high|xhigh) ;; *) EFFORT="high" ;; esac
-TIMEOUT="$(grep -E '^dispatch_timeout_secs:' "$ROOT/policies.md" | awk '{print $2}' || echo 3600)"
+TIMEOUT="$("$ROOT/bin/claudex-data" config get "$ROOT/policies.md" dispatch_timeout_secs --default 3600 --int)"
 TIMEOUT="${TIMEOUT:-3600}"
 
 die() { echo "codex-review.sh: $1" >&2; exit 1; }
@@ -56,7 +56,7 @@ TASK_FILE="$ROOT/ledger/tasks/$TASK.md"
 # `codex_review: never` (confidentiality, or a project whose code must never leave
 # Claude). Otherwise WHETHER to run is the CTO's per-task judgment (§6) — invoking
 # this script IS that decision; it does not gate on a per-project opt-in flag.
-CODEX_SET="$(grep -E '^codex_review:' "$DOSSIER" 2>/dev/null | head -1 | awk '{print $2}')"
+CODEX_SET="$("$ROOT/bin/claudex-data" fm get "$DOSSIER" codex_review 2>/dev/null)"
 case "$CODEX_SET" in
   never|off|false)
     [ "${CODEX_REVIEW_FORCE:-0}" = "1" ] \

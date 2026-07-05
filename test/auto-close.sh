@@ -15,7 +15,7 @@ S="$WORK/root"
 mkdir -p "$S/bin" "$S/ledger/tasks" "$S/ledger/archive" "$S/stubbin"
 cp "$REPO/bin/auto-close-check.sh" "$REPO/bin/claudex-set-status.sh" \
    "$REPO/bin/claudex-event.sh" "$REPO/bin/claudex-events.sh" \
-   "$REPO/bin/append.sh" "$REPO/bin/ledger-index.sh" "$S/bin/"
+   "$REPO/bin/append.sh" "$REPO/bin/ledger-index.sh" "$REPO/bin/claudex-data" "$S/bin/"
 printf '#!/bin/bash\nexit 0\n' > "$S/bin/notify.sh"; chmod +x "$S/bin/notify.sh"
 : > "$S/ledger/events.jsonl"
 printf 'autoclose: on\n' > "$S/policies.md"

@@ -13,7 +13,7 @@ ERR=0
 WARNS=0
 note() { echo "FAIL: $1" >&2; ERR=1; }
 warn() { echo "WARN: $1" >&2; WARNS=$((WARNS+1)); }
-fm() { grep -E "^$2:" "$1" 2>/dev/null | head -1 | sed "s/^$2:[[:space:]]*//"; }
+fm() { "$ROOT/bin/claudex-data" fm get "$1" "$2" 2>/dev/null; }
 
 VALID="open dispatched review blocked-needs-input stalled failed done"
 
@@ -73,7 +73,7 @@ for f in "$ROOT"/ledger/usertasks/U-*.json; do
   for c in $(jq -r '.children[]?' "$f"); do
     cf="$ROOT/ledger/tasks/$c.md"; [ -f "$cf" ] || cf="$ROOT/ledger/archive/$c.md"
     if [ -f "$cf" ]; then
-      cp="$(grep -E '^usertask:' "$cf" | head -1 | sed 's/^usertask:[[:space:]]*//')"
+      cp="$(fm "$cf" usertask)"
       [ "$cp" = "$base" ] || note "$base: child $c declares usertask '$cp' (expected $base)"
     else
       note "$base: child $c has no task file"
@@ -84,7 +84,7 @@ done
 # (`parent:` is the officer task->task key — out of scope here, left untouched.)
 for f in "$ROOT"/ledger/tasks/T-*.md "$ROOT"/ledger/archive/T-*.md; do
   [ -f "$f" ] || continue
-  p="$(grep -E '^usertask:' "$f" | head -1 | sed 's/^usertask:[[:space:]]*//')"
+  p="$(fm "$f" usertask)"
   if [ -z "$p" ] || [ "$p" = none ]; then continue; fi
   tid="$(basename "$f" .md)"; uf="$ROOT/ledger/usertasks/$p.json"
   if [ -f "$uf" ]; then
@@ -102,7 +102,7 @@ done
 if [ -d "$ROOT/.agent-memory" ]; then
   while IFS= read -r f; do
     rel="${f#"$ROOT"/}"
-    sc="$(grep -E '^[[:space:]]*source_commit:' "$f" 2>/dev/null | head -1 | sed 's/.*source_commit:[[:space:]]*//' | tr -d '"' | sed 's/[[:space:]]*#.*//; s/[[:space:]]*$//')"
+    sc="$(fm "$f" source_commit)"   # indent-tolerant + unquote + comment strip, via claudex-data
     [ -n "$sc" ] || continue   # no frontmatter / no key → memory-sync's concern, not a malformed value
     if ! printf '%s' "$sc" | grep -qE '^[0-9a-f]{40}$'; then
       note "$rel: source_commit '$sc' is not a full 40-hex commit sha (branch names / short shas defeat staleness detection)"

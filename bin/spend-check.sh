@@ -15,9 +15,9 @@ command -v jq >/dev/null || { echo "spend-check.sh: jq required" >&2; exit 2; }
 PROJECT="${1:-}"
 [ -z "$PROJECT" ] && { echo "usage: spend-check.sh <project>" >&2; exit 2; }
 
-# Flat greppable keys from the policies yaml block (robust over a YAML parser).
-CEIL="$(grep -E '^autonomy_spend_ceiling_usd:' "$POLICIES" 2>/dev/null | head -1 | sed -E 's/^[^:]*:[[:space:]]*//; s/[[:space:]]*#.*$//')"
-WIN="$(grep -E '^autonomy_spend_window_hours:' "$POLICIES" 2>/dev/null | head -1 | sed -E 's/^[^:]*:[[:space:]]*//; s/[[:space:]]*#.*$//')"
+# Flat keys from the policies yaml block, via the one typed parser.
+CEIL="$("$ROOT/bin/claudex-data" config get "$POLICIES" autonomy_spend_ceiling_usd 2>/dev/null)"
+WIN="$("$ROOT/bin/claudex-data" config get "$POLICIES" autonomy_spend_window_hours 2>/dev/null)"
 # Defaults if absent/malformed.
 case "$CEIL" in ''|*[!0-9.]*) CEIL=10 ;; esac
 case "$WIN"  in ''|*[!0-9]*)  WIN=24 ;; esac

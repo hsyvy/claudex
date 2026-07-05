@@ -8,8 +8,8 @@ OUT="$ROOT/dashboard/data.json"
 command -v jq >/dev/null || { echo "dashboard-data.sh: jq required" >&2; exit 1; }
 mkdir -p "$ROOT/dashboard"
 
-fm() { grep -E "^$2:" "$1" 2>/dev/null | head -1 | sed "s/^$2:[[:space:]]*//"; }
-sec() { awk -v want="## $2" '$0==want{f=1;next} /^## /{f=0} f' "$1"; }
+fm() { "$ROOT/bin/claudex-data" fm get "$1" "$2" 2>/dev/null; }
+sec() { "$ROOT/bin/claudex-data" md section "$1" "$2" 2>/dev/null; }
 
 TMP_P="$(mktemp)"; TMP_T="$(mktemp)"; TMP_E="$(mktemp)"; TMP_L="$(mktemp)"; TMP_C="$(mktemp)"
 trap 'rm -f "$TMP_P" "$TMP_T" "$TMP_E" "$TMP_L" "$TMP_C"' EXIT
@@ -78,8 +78,8 @@ CAP_PRINT="$(launchctl print "gui/$UID_/$LABEL" 2>/dev/null || true)"
 CAP_LOADED=false; [ -n "$CAP_PRINT" ] && CAP_LOADED=true
 CAP_RUNS="$(printf '%s\n' "$CAP_PRINT" | awk -F'= ' '/^[[:space:]]*runs =/{gsub(/[^0-9]/,"",$2);print $2;exit}')"
 CAP_EXIT="$(printf '%s\n' "$CAP_PRINT" | awk -F'= ' '/last exit code =/{gsub(/[^0-9-]/,"",$2);print $2;exit}')"
-CAP_MODE="$(grep -E '^intake_mode:' "$ROOT/policies.md" 2>/dev/null | head -1 | awk '{print $2}')"
-CAP_INT="$(grep -E '^capture_interval_mins:' "$ROOT/policies.md" 2>/dev/null | head -1 | sed 's/[^0-9]//g')"
+CAP_MODE="$("$ROOT/bin/claudex-data" config get "$ROOT/policies.md" intake_mode 2>/dev/null)"
+CAP_INT="$("$ROOT/bin/claudex-data" config get "$ROOT/policies.md" capture_interval_mins --int 2>/dev/null)"
 LAST_CAP="$(grep -E ' capture: ' "$LOG" 2>/dev/null | tail -1)"
 CAP_TS="$(printf '%s' "$LAST_CAP" | awk '{print $1}')"
 CAP_SPAWNED="$(printf '%s' "$LAST_CAP" | sed -n 's/.*spawned=\([0-9]*\).*/\1/p')"

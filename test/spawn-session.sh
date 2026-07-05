@@ -21,7 +21,7 @@ contains() {
 WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
 ROOT="$WORK/root"; FAKEBIN="$WORK/bin"
 mkdir -p "$ROOT/bin" "$ROOT/inbox" "$FAKEBIN"
-cp "$REPO/bin/spawn-session.sh" "$ROOT/bin/"
+cp "$REPO/bin/spawn-session.sh" "$REPO/bin/claudex-data" "$ROOT/bin/"
 printf 'spawn_target: terminal\n' > "$ROOT/policies.md"
 
 cat > "$FAKEBIN/open" <<'EOF'

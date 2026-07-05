@@ -27,9 +27,14 @@ ITEM="${1:?usage: spawn-session.sh <inbox-item-file>}"
 BASE="$(basename "$ITEM")"
 [ -f "$ROOT/inbox/$BASE" ] || { echo "spawn-session.sh: no such inbox item: $BASE" >&2; exit 1; }
 
-mark_spawned() { sed -i '' 's/^status: new$/status: spawned/' "$ROOT/inbox/$BASE"; }
+# Flip status new -> spawned; a non-'new' item is left untouched (old sed no-op semantics).
+mark_spawned() {
+  if [ "$("$ROOT/bin/claudex-data" fm get "$ROOT/inbox/$BASE" status)" = "new" ]; then
+    "$ROOT/bin/claudex-data" fm set "$ROOT/inbox/$BASE" status spawned
+  fi
+}
 
-TARGET="$(grep -E '^spawn_target:' "$ROOT/policies.md" 2>/dev/null | head -1 | awk '{print $2}')"
+TARGET="$("$ROOT/bin/claudex-data" config get "$ROOT/policies.md" spawn_target 2>/dev/null)"
 TARGET="${CLAUDEX_SPAWN_TARGET:-${TARGET:-terminal}}"
 
 if [ "$TARGET" = "desktop" ]; then

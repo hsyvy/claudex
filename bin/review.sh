@@ -55,7 +55,7 @@ fi
 TASK="${TASK//[\"\\]/}"; ROLE="${ROLE//[\"\\]/}"
 
 EVENTS="$ROOT/ledger/events.jsonl"
-TIMEOUT="$(grep -E '^dispatch_timeout_secs:' "$ROOT/policies.md" | awk '{print $2}' || echo 3600)"
+TIMEOUT="$("$ROOT/bin/claudex-data" config get "$ROOT/policies.md" dispatch_timeout_secs --default 3600 --int)"
 TIMEOUT="${TIMEOUT:-3600}"
 
 die() { echo "review.sh: $1" >&2; exit 1; }
@@ -126,11 +126,10 @@ if [ -n "$ROLE" ]; then
   # harness, not the repo, so extract Goal + Directive + Verification and inject them.
   CRITERIA=""
   if [ -n "$TASK_FILE" ]; then
-    CRITERIA="$(awk '
-      /^## (Goal|Directive|Verification)/{p=1;print;next}
-      /^## /{p=0}
-      p{print}
-    ' "$TASK_FILE" | head -c 6000)"
+    CRITERIA="$(for sec in Goal Directive Verification; do
+      body="$("$ROOT/bin/claudex-data" md section "$TASK_FILE" "$sec")"
+      [ -n "$body" ] && printf '## %s\n%s\n' "$sec" "$body"
+    done | head -c 6000)"
   fi
   [ -n "$CRITERIA" ] || CRITERIA="(no task file found — review against the surrounding code and the project's .agent-memory/ defect classes)"
 

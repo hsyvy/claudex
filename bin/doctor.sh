@@ -10,6 +10,12 @@ echo "== claudex doctor =="
 command -v claude >/dev/null && echo "ok: claude CLI" || echo "MISSING: claude CLI"
 command -v codex >/dev/null && echo "ok: codex CLI" || echo "MISSING: codex CLI"
 command -v jq >/dev/null && echo "ok: jq" || { echo "MISSING: jq (brew install jq)"; exit 1; }
+# bin/claudex-data (the structured-data parser) is the only runtime dep beyond jq.
+if command -v python3 >/dev/null && python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 9) else 1)' 2>/dev/null; then
+  echo "ok: python3 ($(python3 -V 2>&1 | awk '{print $2}')) — bin/claudex-data"
+else
+  echo "MISSING: python3 >= 3.9 — bin/claudex-data needs it (xcode-select --install or brew install python)"
+fi
 command -v gtimeout >/dev/null && echo "ok: gtimeout" || echo "warn: no gtimeout (brew install coreutils) — dispatches run without timeout"
 
 # Headless dispatch auth: the long-lived OAuth token dispatch.sh/review.sh inject

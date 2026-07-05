@@ -1,0 +1,401 @@
+#!/usr/bin/env python3
+"""claudex-data — the ONE typed parser for claudex's structured text.
+
+Phase 0 of docs/proposals/bash-migration.md. Replaces (Phase 1) the ~22
+hand-rolled `grep -E '^key:' | awk/sed` frontmatter parsers and the 4 awk
+`## Section` state machines scattered across bin/*.sh. Bash keeps process
+orchestration; anything that PARSES structured data lives here.
+
+Self-contained: Python 3 stdlib only, single file, no build. Test sandboxes
+that `cp bin/claudex*` pick this file up automatically.
+
+USAGE
+  claudex-data fm get  <file> <key>... [--json] [--required] [--raw]
+  claudex-data fm set  <file> <key> <value> [<key> <value>...] [--add]
+  claudex-data md section <file> <name> [--strip-sentinels] [--max-chars N] [--required]
+  claudex-data config get <file> <key> [--default V] [--int]
+
+THE DIALECT (what this parses — and loudly refuses to guess beyond)
+  * Frontmatter = a leading `---` line-1 block closed by the next `---` line.
+    `fm` reads ONLY that block (a `status:` in the body never matches — this
+    is stricter than the old whole-file greps, deliberately).
+  * Keys: `name:` at any indent (agents nest under `metadata:` — the
+    memory-sync lesson). Plain-key lookup prefers a top-level match, then
+    falls back to the first match at any indent. Dotted keys (`metadata.type`)
+    walk exact nesting. `fm set` writes top-level keys only.
+  * Values: full remainder of the line (NOT first-token — `north_star:` has
+    spaces). Default processing: surrounding quotes removed; an unquoted
+    trailing ` # comment` stripped. `--raw` disables both.
+  * Lists: inline `[a, "b"]` AND block lists; per-item comment stripping;
+    a bare-comment item (`- # note`) is SKIPPED, never a phantom glob;
+    `[]` recognized inline or as a block scalar.
+  * `md section`: lines after `## <name>` up to the next `^## ` heading
+    (any heading — the old awks stopped only at a named set; parity checks
+    in Phase 1 own that diff). `--strip-sentinels` drops `none`/`pending`
+    placeholder lines.
+  * `config get`: whole-file scan for the first column-0 `key:` — policies.md
+    keeps its keys inside a ```yaml fence, so there is no frontmatter block.
+
+EXIT CODES (the point of this tool)
+  0  parsed; missing key/section = empty stdout (matches the old grep
+     semantics at every call site)
+  1  file missing, or --required miss, or fm set on an absent key
+  2  DIALECT VIOLATION — the file exists but breaks the contract
+     (unterminated frontmatter, mapping key read without a dotted path,
+     --int on a non-integer). The old greps could not distinguish "absent"
+     from "present but my regex missed it"; rc 2 is that distinction.
+"""
+
+import argparse
+import json
+import os
+import re
+import sys
+import tempfile
+
+PROG = "claudex-data"
+
+
+def die(msg, rc):
+    print(f"{PROG}: {msg}", file=sys.stderr)
+    sys.exit(rc)
+
+
+def read_file(path):
+    if not os.path.isfile(path):
+        die(f"no such file: {path}", 1)
+    try:
+        with open(path, "r", encoding="utf-8", errors="replace", newline="") as f:
+            return f.read()
+    except OSError as e:
+        die(f"cannot read {path}: {e}", 1)
+
+
+# ---------------------------------------------------------------- values
+
+_KEY_RE = re.compile(r"^(\s*)([A-Za-z0-9_][A-Za-z0-9_.-]*):(.*)$")
+_ITEM_RE = re.compile(r"^(\s*)-\s?(.*)$")
+
+
+def clean_scalar(v, raw=False):
+    """Trim; then (unless raw) unquote a leading-quoted scalar or strip an
+    unquoted trailing ` # comment` (YAML: a comment needs whitespace before #)."""
+    v = v.strip()
+    if raw or not v:
+        return v
+    if v[0] in "\"'":
+        end = v.find(v[0], 1)
+        if end != -1:
+            return v[1:end]
+    m = re.search(r"\s#", v)
+    if m:
+        v = v[: m.start()].rstrip()
+    return v
+
+
+def parse_inline_list(body, raw=False):
+    """Parse `[a, "b, c"]` → list. Comma split at depth 0 outside quotes."""
+    inner = body.strip()[1:-1]
+    items, buf, quote = [], "", None
+    for ch in inner:
+        if quote:
+            buf += ch
+            if ch == quote:
+                quote = None
+        elif ch in "\"'":
+            quote = ch
+            buf += ch
+        elif ch == ",":
+            items.append(buf)
+            buf = ""
+        else:
+            buf += ch
+    items.append(buf)
+    out = []
+    for it in items:
+        c = clean_scalar(it, raw)
+        if c:
+            out.append(c)
+    return out
+
+
+# ---------------------------------------------------------------- frontmatter
+
+def frontmatter_slice(text):
+    """Return (lines, fm_start, fm_end) where lines[fm_start:fm_end] are the
+    frontmatter body lines (exclusive of both --- fences), or None if the file
+    has no leading frontmatter. rc-2 on an unterminated block."""
+    lines = text.splitlines(keepends=True)
+    if not lines or lines[0].rstrip("\r\n") != "---":
+        return None
+    for i in range(1, len(lines)):
+        if lines[i].rstrip("\r\n") == "---":
+            return (lines, 1, i)
+    die("unterminated frontmatter block (opening --- without a closing ---)", 2)
+
+
+class Entry:
+    __slots__ = ("indent", "key", "rest", "idx")
+
+    def __init__(self, indent, key, rest, idx):
+        self.indent, self.key, self.rest, self.idx = indent, key, rest, idx
+
+
+def fm_entries(lines, start, end):
+    out = []
+    for i in range(start, end):
+        s = lines[i].rstrip("\r\n")
+        m = _KEY_RE.match(s)
+        if m and not m.group(1).lstrip(" ").startswith("-"):
+            out.append(Entry(len(m.group(1)), m.group(2), m.group(3), i))
+    return out
+
+
+def children_range(lines, start, end, entry):
+    """Body lines belonging to `entry`: contiguous following lines that are
+    blank or indented deeper than the entry."""
+    lo = entry.idx + 1
+    hi = lo
+    for i in range(lo, end):
+        s = lines[i].rstrip("\r\n")
+        if not s.strip():
+            hi = i + 1
+            continue
+        if len(s) - len(s.lstrip(" ")) > entry.indent:
+            hi = i + 1
+        else:
+            break
+    return lo, hi
+
+
+def find_entry(lines, start, end, key):
+    """Resolve a key: dotted path walks nesting; plain key prefers the
+    minimum-indent match, else first match anywhere in the block."""
+    entries = fm_entries(lines, start, end)
+    parts = key.split(".")
+    lo, hi = start, end
+    entry = None
+    for depth, part in enumerate(parts):
+        scoped = [e for e in entries if lo <= e.idx < hi and e.key == part]
+        if not scoped:
+            return None
+        if depth == 0 and len(parts) == 1:
+            min_indent = min(e.indent for e in scoped)
+            entry = next(e for e in scoped if e.indent == min_indent)
+        else:
+            entry = scoped[0]
+        lo, hi = children_range(lines, start, end, entry)
+    return entry
+
+
+def entry_value(lines, start, end, entry, raw=False):
+    """→ ('scalar', str) | ('list', [str]) | ('mapping', None)."""
+    rest = entry.rest.strip()
+    if rest:
+        if rest.startswith("[") and rest.endswith("]"):
+            return ("list", parse_inline_list(rest, raw))
+        return ("scalar", clean_scalar(entry.rest, raw))
+    lo, hi = children_range(lines, start, end, entry)
+    body = [lines[i].rstrip("\r\n") for i in range(lo, hi)]
+    nonblank = [b for b in body if b.strip()]
+    if not nonblank:
+        return ("scalar", "")
+    if all(not _ITEM_RE.match(b) for b in nonblank) and nonblank[0].strip() == "[]":
+        return ("list", [])
+    if _ITEM_RE.match(nonblank[0]):
+        items = []
+        for b in nonblank:
+            m = _ITEM_RE.match(b)
+            if not m:
+                break
+            c = clean_scalar(m.group(2), raw)
+            if c and not c.startswith("#"):
+                items.append(c)
+        return ("list", items)
+    return ("mapping", None)
+
+
+# ---------------------------------------------------------------- commands
+
+def cmd_fm_get(args):
+    text = read_file(args.file)
+    sl = frontmatter_slice(text)
+    results = {}
+    missing = []
+    for key in args.keys:
+        if sl is None:
+            results[key] = None
+            missing.append(key)
+            continue
+        lines, start, end = sl
+        entry = find_entry(lines, start, end, key)
+        if entry is None:
+            results[key] = None
+            missing.append(key)
+            continue
+        kind, val = entry_value(lines, start, end, entry, raw=args.raw)
+        if kind == "mapping":
+            die(f"key '{key}' in {args.file} is a mapping — read a leaf via a dotted path", 2)
+        results[key] = val
+    if args.required and missing:
+        die(f"missing key(s) in {args.file}: {', '.join(missing)}", 1)
+    if args.json:
+        out = results[args.keys[0]] if len(args.keys) == 1 else results
+        print(json.dumps(out, ensure_ascii=False))
+        return
+    for key in args.keys:
+        val = results[key]
+        if val is None:
+            if len(args.keys) > 1:
+                print("")
+        elif isinstance(val, list):
+            for item in val:
+                print(item)
+        else:
+            if val or len(args.keys) > 1:
+                print(val)
+
+
+def _dominant_eol(lines):
+    return "\r\n" if lines and lines[0].endswith("\r\n") else "\n"
+
+
+def cmd_fm_set(args):
+    if len(args.pairs) % 2 != 0:
+        die("fm set needs <key> <value> pairs", 1)
+    pairs = list(zip(args.pairs[::2], args.pairs[1::2]))
+    for key, _ in pairs:
+        if "." in key:
+            die(f"fm set writes top-level keys only (got '{key}')", 2)
+    text = read_file(args.file)
+    sl = frontmatter_slice(text)
+    if sl is None:
+        die(f"{args.file} has no leading frontmatter block", 2)
+    lines, start, end = sl
+    for key, value in pairs:
+        entry = None
+        for e in fm_entries(lines, start, end):
+            if e.key == key and e.indent == 0:
+                entry = e
+                break
+        if entry is not None:
+            eol = "\r\n" if lines[entry.idx].endswith("\r\n") else "\n"
+            lines[entry.idx] = f"{key}: {value}{eol}"
+        elif args.add:
+            eol = _dominant_eol(lines)
+            lines.insert(end, f"{key}: {value}{eol}")
+            end += 1
+        else:
+            die(f"key '{key}' not in {args.file} frontmatter (use --add to insert)", 1)
+    dirname = os.path.dirname(os.path.abspath(args.file)) or "."
+    fd, tmp = tempfile.mkstemp(prefix=".claudex-data.", dir=dirname)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="") as f:
+            f.write("".join(lines))
+        os.chmod(tmp, os.stat(args.file).st_mode)
+        os.replace(tmp, args.file)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
+
+
+_SENTINEL_RE = re.compile(r"^\s*(none|pending)\b", re.IGNORECASE)
+
+
+def cmd_md_section(args):
+    text = read_file(args.file)
+    head = re.compile(r"^##\s+" + re.escape(args.name) + r"\s*$")
+    out, inside, found = [], False, False
+    for line in text.splitlines():
+        if inside:
+            if re.match(r"^##\s", line):
+                break
+            out.append(line)
+        elif head.match(line):
+            inside = found = True
+    if not found:
+        if args.required:
+            die(f"no '## {args.name}' section in {args.file}", 1)
+        return
+    if args.strip_sentinels:
+        out = [l for l in out if not _SENTINEL_RE.match(l)]
+    while out and not out[0].strip():
+        out.pop(0)
+    while out and not out[-1].strip():
+        out.pop()
+    if not out:
+        return
+    body = "\n".join(out)
+    if args.max_chars is not None:
+        body = body[: args.max_chars]
+    print(body)
+
+
+def cmd_config_get(args):
+    text = read_file(args.file)
+    pat = re.compile(r"^" + re.escape(args.key) + r":(.*)$")
+    val = None
+    for line in text.splitlines():
+        m = pat.match(line)
+        if m:
+            val = clean_scalar(m.group(1))
+            break
+    if val is None or val == "":
+        if args.default is not None:
+            val = args.default
+        else:
+            return
+    if args.int and not re.fullmatch(r"-?\d+", val):
+        die(f"{args.key} in {args.file} is not an integer: '{val}'", 2)
+    print(val)
+
+
+# ---------------------------------------------------------------- main
+
+def main(argv):
+    p = argparse.ArgumentParser(prog=PROG, description=__doc__.splitlines()[0])
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    fm = sub.add_parser("fm", help="frontmatter read/write")
+    fmsub = fm.add_subparsers(dest="action", required=True)
+    g = fmsub.add_parser("get")
+    g.add_argument("file")
+    g.add_argument("keys", nargs="+", metavar="key")
+    g.add_argument("--json", action="store_true")
+    g.add_argument("--required", action="store_true")
+    g.add_argument("--raw", action="store_true")
+    g.set_defaults(fn=cmd_fm_get)
+    s = fmsub.add_parser("set")
+    s.add_argument("file")
+    s.add_argument("pairs", nargs="+", metavar="key value")
+    s.add_argument("--add", action="store_true")
+    s.set_defaults(fn=cmd_fm_set)
+
+    md = sub.add_parser("md", help="markdown section extraction")
+    mdsub = md.add_subparsers(dest="action", required=True)
+    m = mdsub.add_parser("section")
+    m.add_argument("file")
+    m.add_argument("name")
+    m.add_argument("--strip-sentinels", action="store_true")
+    m.add_argument("--max-chars", type=int, default=None)
+    m.add_argument("--required", action="store_true")
+    m.set_defaults(fn=cmd_md_section)
+
+    cfg = sub.add_parser("config", help="column-0 key lookup (policies.md)")
+    cfgsub = cfg.add_subparsers(dest="action", required=True)
+    c = cfgsub.add_parser("get")
+    c.add_argument("file")
+    c.add_argument("key")
+    c.add_argument("--default", default=None)
+    c.add_argument("--int", action="store_true")
+    c.set_defaults(fn=cmd_config_get)
+
+    args = p.parse_args(argv)
+    args.fn(args)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

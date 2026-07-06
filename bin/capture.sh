@@ -10,7 +10,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 count_new() { grep -El '^status: new$' "$ROOT"/inbox/*.md 2>/dev/null | wc -l | tr -d ' '; }
 
 BEFORE="$(count_new)"
-"$ROOT/bin/poll-reminders.sh" || true
+# Reminders polling disabled by user request; Obsidian polling stays on.
 "$ROOT/bin/poll-obsidian.sh" || true
 # future pollers (github issues, …) chain here, each guarded with "|| true"
 AFTER="$(count_new)"

@@ -41,7 +41,9 @@ for p in $(projects); do
   # fields/nulls. Verdicts come from BOTH review families (codex cross-review +
   # the built-in /code-review|/security-review run). blockers/minors are numeric
   # only on codex_review_done; sum where present.
-  metrics="$(jq -c --arg p "$p" --arg ts "$now" '
+  # -n is load-bearing: without it jq consumes the FIRST event as `.` and
+  # `[ inputs ]` silently drops it from every derivation.
+  metrics="$(jq -nc --arg p "$p" --arg ts "$now" '
     [ inputs ] | map(select(.project == $p)) as $e
     | ($e | map(select(.event=="codex_review_done" or .event=="review_run"))) as $rv
     | ($rv | map(select(.verdict=="PASS")) | length) as $pass

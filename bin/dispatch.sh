@@ -67,9 +67,20 @@ case "$DRIVER" in claude|codex) ;; *) die "unknown driver '$DRIVER' in $DOSSIER 
 PERM_MODE="$(grep -E '^permission_mode:' "$DOSSIER" | head -1 | awk '{print $2}')"
 PERM_MODE="${PERM_MODE:-acceptEdits}"
 
-# Optional per-project model pin from dossier frontmatter; empty = CLI default model
+# Optional per-project model pin from dossier frontmatter. When empty and the
+# driver is claude, inherit the INVOKING session's model (read from its own
+# transcript via CLAUDE_CODE_SESSION_ID) so workers run on whatever the CEO
+# session runs on; only if that's unavailable fall back to the CLI default.
 MODEL="$(grep -E '^model:' "$DOSSIER" | head -1 | awk '{print $2}')"
 MODEL="${MODEL//[\"\\]/}"
+if [ -z "$MODEL" ] && [ "$DRIVER" = "claude" ] && [ -n "${CLAUDE_CODE_SESSION_ID:-}" ]; then
+  SESSION_TRANSCRIPT="$HOME/.claude/projects/${ROOT//\//-}/$CLAUDE_CODE_SESSION_ID.jsonl"
+  if [ -f "$SESSION_TRANSCRIPT" ]; then
+    SESSION_MODEL="$(grep -o '"model":"[^"]*"' "$SESSION_TRANSCRIPT" | tail -1 | cut -d'"' -f4)"
+    # Accept only real claude model ids (skips "<synthetic>" error entries etc.)
+    case "$SESSION_MODEL" in claude-*) MODEL="$SESSION_MODEL" ;; esac
+  fi
+fi
 
 # ── Resume target: resolve the FULL session UUID (T-0074 silent-0-turn fix) ──
 # `claude --resume` needs the full 36-char session UUID. The abbreviated 8-char

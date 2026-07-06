@@ -32,7 +32,7 @@ case "$MODE" in plan|challenge|brainstorm|raw) ;; *) echo "$USAGE" >&2; exit 2 ;
 EVENTS="$ROOT/ledger/events.jsonl"
 EFFORT="${CODEX_EFFORT:-high}"
 case "$EFFORT" in low|medium|high|xhigh) ;; *) EFFORT="high" ;; esac
-TIMEOUT="$(grep -E '^dispatch_timeout_secs:' "$ROOT/policies.md" | awk '{print $2}' || echo 3600)"
+TIMEOUT="$("$ROOT/bin/claudex-data" config get "$ROOT/policies.md" dispatch_timeout_secs --default 3600 --int)"
 TIMEOUT="${TIMEOUT:-3600}"
 # Label for stderr/runfile names when there is no task and no real project.
 TAG="$([ "$PROJECT" = "-" ] && echo strategy || echo "$PROJECT")"

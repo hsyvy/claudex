@@ -21,8 +21,8 @@ VALID="open dispatched review blocked-needs-input stalled failed done"
 # Lifecycle graph — "from>to" edges. Mirrors docs/claudex-core.md §6.
 EDGES="open>dispatched dispatched>review dispatched>blocked-needs-input dispatched>stalled dispatched>failed blocked-needs-input>dispatched stalled>dispatched failed>dispatched review>done review>dispatched"
 
-CUR="$(grep -E '^status:' "$F" | head -1 | sed 's/^status:[[:space:]]*//')"
-PROJECT="$(grep -E '^project:' "$F" | head -1 | sed 's/^project:[[:space:]]*//')"
+CUR="$("$ROOT/bin/claudex-data" fm get "$F" status)"
+PROJECT="$("$ROOT/bin/claudex-data" fm get "$F" project)"
 
 case " $VALID " in *" $NEW "*) ;; *) echo "claudex-set-status.sh: '$NEW' is not a valid status" >&2; exit 2;; esac
 if [ "$CUR" != "$NEW" ]; then
@@ -33,7 +33,7 @@ if [ "$CUR" != "$NEW" ]; then
 fi
 
 TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-/usr/bin/sed -i '' "s/^status: .*/status: $NEW/" "$F"
+"$ROOT/bin/claudex-data" fm set "$F" status "$NEW"
 printf -- '- %s status -> %s%s\n' "$TS" "$NEW" "${REASON:+ ($REASON)}" >> "$F"
 "$ROOT/bin/claudex-event.sh" status_changed "$TASK" "${PROJECT:-unknown}" "from=$CUR" "to=$NEW" "reason=$REASON" >/dev/null 2>&1 || \
   echo "claudex-set-status.sh: WARNING — failed to append status_changed event" >&2

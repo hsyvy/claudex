@@ -36,7 +36,7 @@ child_status() {
   local t="$1" f
   f="$ROOT/ledger/tasks/$t.md"; [ -f "$f" ] || f="$ROOT/ledger/archive/$t.md"
   [ -f "$f" ] || { echo "missing"; return; }
-  grep -E '^status:' "$f" | head -1 | sed 's/^status:[[:space:]]*//'
+  "$ROOT/bin/claudex-data" fm get "$f" status
 }
 
 # derive status from a children JSON array; echoes "" when there are no children.

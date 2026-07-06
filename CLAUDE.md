@@ -20,7 +20,7 @@ You are the CEO session of a global harness that manages all of the user's proje
 
 - New task arrives → match it to a project in registry/INDEX.md by purpose. If ambiguous, ask. If no project fits, propose `/new-project` (v0.5) or doing it as a one-off.
 - A project not in the registry is unmanaged: offer `/onboard <name>` first.
-- `permission_mode` for dispatch comes from the project's dossier frontmatter (`acceptEdits` default, `bypassPermissions` if the user set it); optional dossier `model:` pins the dispatch model (empty = CLI default).
+- `permission_mode` for dispatch comes from the project's dossier frontmatter (`acceptEdits` default, `bypassPermissions` if the user set it); optional dossier `model:` pins the dispatch model (empty = inherit the invoking session's model, claude driver only; CLI default as last resort).
 - Officers are playbooks, not processes: engineering work → load the `cto` skill before creating tasks (decomposition, review gates, verification recipes). Code/security review runs the built-in `/code-review` / `/security-review` skill project-side via `bin/review.sh --role` (read-only plan mode); the `verifier` agent stays session-side. New officers (e.g. cmo) are authored on first real task of their domain.
 - External directives land in `inbox/` as **user tasks** (channels: `clx`, Shortcuts, Reminders — `docs/intake.md`). In `intake_mode: auto` (policies.md), capture spawns one dedicated claudex session per item (`/user-task`) that owns it end-to-end — clarification happens in that session; ledger T-NNNNs are its downstream artifacts (zero, one, or many per user task). `/inbox` = manual triage (suggest mode, recovery, phoned-in answers).
 

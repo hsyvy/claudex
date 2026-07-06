@@ -10,8 +10,10 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 command -v jq >/dev/null || { echo "claudex-validate.sh: jq required" >&2; exit 2; }
 . "$ROOT/bin/claudex-events.sh"
 ERR=0
+WARNS=0
 note() { echo "FAIL: $1" >&2; ERR=1; }
-fm() { grep -E "^$2:" "$1" 2>/dev/null | head -1 | sed "s/^$2:[[:space:]]*//"; }
+warn() { echo "WARN: $1" >&2; WARNS=$((WARNS+1)); }
+fm() { "$ROOT/bin/claudex-data" fm get "$1" "$2" 2>/dev/null; }
 
 VALID="open dispatched review blocked-needs-input stalled failed done"
 
@@ -71,7 +73,7 @@ for f in "$ROOT"/ledger/usertasks/U-*.json; do
   for c in $(jq -r '.children[]?' "$f"); do
     cf="$ROOT/ledger/tasks/$c.md"; [ -f "$cf" ] || cf="$ROOT/ledger/archive/$c.md"
     if [ -f "$cf" ]; then
-      cp="$(grep -E '^usertask:' "$cf" | head -1 | sed 's/^usertask:[[:space:]]*//')"
+      cp="$(fm "$cf" usertask)"
       [ "$cp" = "$base" ] || note "$base: child $c declares usertask '$cp' (expected $base)"
     else
       note "$base: child $c has no task file"
@@ -82,7 +84,7 @@ done
 # (`parent:` is the officer task->task key — out of scope here, left untouched.)
 for f in "$ROOT"/ledger/tasks/T-*.md "$ROOT"/ledger/archive/T-*.md; do
   [ -f "$f" ] || continue
-  p="$(grep -E '^usertask:' "$f" | head -1 | sed 's/^usertask:[[:space:]]*//')"
+  p="$(fm "$f" usertask)"
   if [ -z "$p" ] || [ "$p" = none ]; then continue; fi
   tid="$(basename "$f" .md)"; uf="$ROOT/ledger/usertasks/$p.json"
   if [ -f "$uf" ]; then
@@ -92,5 +94,49 @@ for f in "$ROOT"/ledger/tasks/T-*.md "$ROOT"/ledger/archive/T-*.md; do
   fi
 done
 
+# 6. .agent-memory curated files: the memory contract must be structurally sound
+#    (structural-index spec D2). A source_commit that is a branch name / foreign
+#    sha makes staleness UNDETECTABLE — trusted-but-unverifiable memory is the
+#    silent-false-clean class this tool exists to kill. Staleness itself is
+#    memory-sync's job (drift, not defect); this lints only malformed contracts.
+if [ -d "$ROOT/.agent-memory" ]; then
+  while IFS= read -r f; do
+    rel="${f#"$ROOT"/}"
+    sc="$(fm "$f" source_commit)"   # indent-tolerant + unquote + comment strip, via claudex-data
+    [ -n "$sc" ] || continue   # no frontmatter / no key → memory-sync's concern, not a malformed value
+    if ! printf '%s' "$sc" | grep -qE '^[0-9a-f]{40}$'; then
+      note "$rel: source_commit '$sc' is not a full 40-hex commit sha (branch names / short shas defeat staleness detection)"
+    elif ! git -C "$ROOT" cat-file -e "$sc^{commit}" 2>/dev/null; then
+      note "$rel: source_commit $sc not reachable in this repo's history"
+    fi
+  done < <(find "$ROOT/.agent-memory" -name '*.md' -not -path '*/journal/*' 2>/dev/null)
+  # Vacuous tracks: globs that can never flag stale. Reuse memory-sync's parser
+  # (it reads BOTH the flat and metadata:-nested frontmatter shapes agents write
+  # — do NOT reimplement; a second, naiver parser is the recorded defect class)
+  # and promote its structural advisories to hard failures.
+  MEMSYNC="$ROOT/templates/agent-memory-kit/bin/memory-sync.sh"
+  if [ -x "$MEMSYNC" ]; then
+    MS_OUT="$("$MEMSYNC" "$ROOT" 2>/dev/null || true)"
+    while IFS= read -r w; do
+      [ -n "$w" ] && note "memory contract: ${w#- }"
+    done < <(printf '%s\n' "$MS_OUT" | grep -E 'matches no path in repo history|parsed to no globs' || true)
+  fi
+fi
+
+# 7. Dossier hygiene (WARN, not FAIL — the thin-pointer migration is in flight):
+#    DESIGN §4 wants dossiers as thin pointers into each project's .agent-memory.
+#    A ballooning Routing-notes log and unflushed 'for-flush' tags are open flush
+#    loops — lessons captured CEO-side that the project's memory never absorbed.
+for f in "$ROOT"/registry/*.md; do
+  [ -f "$f" ] || continue
+  base="$(basename "$f")"
+  [ "$base" = "INDEX.md" ] && continue
+  rn="$(awk '/^## Routing notes/{f=1;next} /^## /{f=0} f' "$f" | grep -c '^- ' || true)"
+  [ "${rn:-0}" -gt 30 ] && warn "$base: Routing notes has $rn entries (DESIGN §4 thin-pointer cap ~30) — flush lessons into the project's .agent-memory and prune"
+  ff="$(grep -ci 'for-flush' "$f" || true)"
+  [ "${ff:-0}" -gt 0 ] && warn "$base: $ff unflushed 'for-flush' tag(s) — open flush loop; schedule a memory flush at next dispatch to this project"
+done
+
+if [ "$WARNS" -gt 0 ]; then echo "claudex validate: $WARNS warning(s)" >&2; fi
 if [ "$ERR" = 0 ]; then echo "claudex validate: OK"; else echo "claudex validate: FAILED" >&2; fi
 exit $ERR

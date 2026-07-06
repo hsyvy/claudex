@@ -7,7 +7,7 @@ LABEL="com.claudex.capture"
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 LOGDIR="$HOME/Library/Logs/claudex"
 
-MINS="$(grep -E '^capture_interval_mins:' "$ROOT/policies.md" 2>/dev/null | head -1 | sed 's/[^0-9]//g')"
+MINS="$("$ROOT/bin/claudex-data" config get "$ROOT/policies.md" capture_interval_mins --int 2>/dev/null)"
 [ -z "$MINS" ] && MINS=15
 SECS=$((MINS * 60))
 
